@@ -16,6 +16,7 @@ import { blockSentence, inferKind } from '@/components/proof/blocks/model';
 import { TermScope } from '@/components/glossary/context';
 import { Button, Card, cx, LinkButton, PageHeader, SectionTitle } from '@/components/ui';
 import { MathText, Prose } from '@/components/Math';
+import { FiltreParcours, type FiltreDeParcours } from '@/components/matieres';
 import { useGame } from '@/storage/store';
 import { toRoman } from './MapPage';
 
@@ -53,7 +54,7 @@ function HuntList() {
   const open = useOpen();
   const navigate = useNavigate();
   const next = useNext();
-  const [filter, setFilter] = useState<'tout' | 'analyse' | 'lie'>('tout');
+  const [filter, setFilter] = useState<FiltreDeParcours>('tout');
   const items = huntItems();
   const byTheorem = useMemo(() => {
     const m = new Map<string, HuntItem[]>();
@@ -66,7 +67,7 @@ function HuntList() {
 
   return (
     <div className="max-w-5xl mx-auto px-6 md:px-10 py-9">
-      <PageHeader eyebrow="Mode 6" title="Trouver l’erreur">
+      <PageHeader title="Trouver l’erreur">
         Une démonstration complète t’est proposée, mais une étape est fautive. Désigne-la, puis dis ce qui ne va pas : une affirmation fausse, une justification qui ne permet pas de conclure, une hypothèse jamais vérifiée, ou un résultat invoqué alors qu’il dépend de ce qu’on démontre. Chaque démonstration reprend un exercice du jeu ; le moteur de preuve confirme que seule l’étape désignée est fautive.
       </PageHeader>
 
@@ -85,25 +86,7 @@ function HuntList() {
         <span className="text-[13px] text-text-2 tabular" data-testid="erreurs-trouvees">
           {found} / {items.length} erreurs trouvées · {firstTry} du premier coup
         </span>
-        <span className="flex gap-1.5" role="group" aria-label="Parcours">
-          {(
-            [
-              ['tout', 'Tout'],
-              ['analyse', 'Analyse et EDP'],
-              ['lie', 'Géométrie de Lie'],
-            ] as const
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={filter === id}
-              onClick={() => setFilter(id)}
-              className={cx('rounded-md border px-2.5 py-1 text-[12.5px] cursor-pointer', filter === id ? 'border-accent bg-accent text-[var(--bg)]' : 'border-line hover:border-line-strong')}
-            >
-              {label}
-            </button>
-          ))}
-        </span>
+        <FiltreParcours value={filter} onChange={setFilter} />
       </div>
       <p className="mb-5 text-[13px] text-text-3">
         Chaque démonstration fautive contient la preuve complète d’un exercice : mieux vaut l’avoir résolu d’abord. Les résultats encore verrouillés sur la carte le sont aussi ici.
@@ -115,7 +98,7 @@ function HuntList() {
           if (!entries.length) return null;
           return (
             <section key={w.id}>
-              <h2 className="mb-2 font-mono text-[11px] uppercase tracking-wider text-text-3">
+              <h2 className="mb-2 text-[12px] font-medium text-text-3">
                 Monde {toRoman(w.n)} · {w.title}
               </h2>
               <ul className="grid gap-2 md:grid-cols-2">
@@ -129,20 +112,20 @@ function HuntList() {
                       {unlocked ? (
                         <Link to={huntPath(first.id)} className="flex h-full items-center justify-between gap-3 rounded-lg border border-line bg-surface px-3.5 py-2.5 hover:border-line-strong" data-hunt-theorem={c.id}>
                           <span className="min-w-0">
-                            <span className="font-mono text-[11px] text-text-3">{c.n}. </span>
+                            <span className="tabular text-[12px] text-text-3">{c.n}. </span>
                             <MathText text={c.name} />
                           </span>
-                          <span className="shrink-0 font-mono text-[11.5px] tabular" style={{ color: done === list.length ? 'var(--st-hyp)' : 'var(--text-3)' }}>
+                          <span className="shrink-0 tabular text-[12px]" style={{ color: done === list.length ? 'var(--st-hyp)' : 'var(--text-3)' }}>
                             {done} / {list.length}
                           </span>
                         </Link>
                       ) : (
                         <div className="flex h-full items-center justify-between gap-3 rounded-lg border border-dashed border-line px-3.5 py-2.5 text-text-3" title="Résultat encore verrouillé sur la carte">
                           <span className="min-w-0">
-                            <span className="font-mono text-[11px]">{c.n}. </span>
+                            <span className="tabular text-[12px]">{c.n}. </span>
                             <MathText text={c.name} />
                           </span>
-                          <span className="shrink-0 font-mono text-[11px]">verrouillé</span>
+                          <span className="shrink-0 tabular text-[12px]">verrouillé</span>
                         </div>
                       )}
                     </li>
@@ -255,7 +238,7 @@ function HuntRun({ item }: { item: HuntItem }) {
               <ul className="space-y-0.5 text-[13.5px]">
                 {givens.map((n) => (
                   <li key={n.id} className="flex gap-2">
-                    <span className="shrink-0 font-mono text-[12px] text-text-3">{ref(n.id)}</span>
+                    <span className="shrink-0 tabular text-[12px] text-text-3">{ref(n.id)}</span>
                     <span className="min-w-0"><MathText text={n.text} terms /></span>
                   </li>
                 ))}
@@ -293,7 +276,7 @@ function HuntRun({ item }: { item: HuntItem }) {
                     data-ligne={i}
                     data-fautive={faulty ? 'oui' : undefined}
                   >
-                    <span className="w-8 shrink-0 pt-0.5 font-mono text-[12px] text-text-3">({i + 1})</span>
+                    <span className="w-8 shrink-0 pt-0.5 tabular text-[12px] text-text-3">({i + 1})</span>
                     <Prose text={sentences[i]!} className="min-w-0" />
                   </button>
                 </li>
@@ -364,19 +347,19 @@ function HuntRun({ item }: { item: HuntItem }) {
             <Prose text={item.explanation} className="text-[14.5px]" terms />
             {item.counterexample && (
               <p className="mt-2 text-[14px]">
-                <span className="font-mono text-[11px] text-text-3">Contre-exemple : </span>
+                <span className="tabular text-[12px] text-text-3">Contre-exemple : </span>
                 <MathText text={item.counterexample} terms />
               </p>
             )}
             {correctJustification && (
               <p className="mt-2 text-[14px]">
-                <span className="font-mono text-[11px] text-text-3">Justification qui convient : </span>
+                <span className="tabular text-[12px] text-text-3">Justification qui convient : </span>
                 <MathText text={correctJustification} terms />
               </p>
             )}
             {missingNode && (
               <p className="mt-2 text-[14px]">
-                <span className="font-mono text-[11px] text-text-3">Il fallait d’abord établir : </span>
+                <span className="tabular text-[12px] text-text-3">Il fallait d’abord établir : </span>
                 <MathText text={text(missingNode)} terms />
               </p>
             )}

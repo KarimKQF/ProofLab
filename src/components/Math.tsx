@@ -11,6 +11,18 @@ import type { DicoTrack } from '@/content/dictionnaire/types';
 const cache = new Map<string, string>();
 const KATEX_OUTPUT: 'html' | 'htmlAndMathml' = import.meta.env.MODE === 'test' ? 'html' : 'htmlAndMathml';
 
+const FIN_KATEX = '</span></span>';
+/**
+ * Chrome autorise une coupure juste après une formule, même devant une virgule ou un « ? ».
+ * Le dernier bloc de la formule est donc rendu insécable avec ce qui le suit ; les autres
+ * blocs peuvent toujours passer à la ligne.
+ */
+function collerLaFin(html: string): string {
+  const i = html.lastIndexOf('<span class="base">');
+  if (i < 0 || !html.endsWith(FIN_KATEX)) return html;
+  return `${html.slice(0, i)}<span class="colle">${html.slice(i, -FIN_KATEX.length)}</span>${FIN_KATEX}`;
+}
+
 export function renderTex(tex: string, display: boolean): string {
   const key = `${display ? 'D' : 'I'}:${tex}`;
   let html = cache.get(key);
@@ -18,6 +30,7 @@ export function renderTex(tex: string, display: boolean): string {
     // htmlAndMathml : le MathML, masqué visuellement par KaTeX, est lu par les lecteurs d'écran.
     // Sous jsdom (tests), le MathML n'a pas de style et fait échouer le calcul des noms accessibles.
     html = katex.renderToString(tex, { throwOnError: false, displayMode: display, strict: 'ignore', output: KATEX_OUTPUT });
+    if (!display) html = collerLaFin(html);
     cache.set(key, html);
   }
   return html;
@@ -26,8 +39,26 @@ export function renderTex(tex: string, display: boolean): string {
 const escapeHtml = (s: string): string =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
+/**
+ * Typographie française, appliquée au rendu : apostrophe courbe, et espace insécable avant
+ * « ? », « ! », « : », « ; », « » », « % » ou après « « », pour qu'aucun signe n'ouvre une ligne.
+ */
+export function typographie(text: string): string {
+  return text
+    .split(/(`[^`]+`)/)
+    .map((part) =>
+      part.startsWith('`')
+        ? part
+        : part
+            .replace(/(?<=\p{L})'(?=[\p{L}\d«*]|$)/gu, '’')
+            .replace(/ (?=[?!:;»%])/g, '\u00a0')
+            .replace(/« /g, '«\u00a0'),
+    )
+    .join('');
+}
+
 function inlineMarkdown(text: string): string {
-  return escapeHtml(text)
+  return escapeHtml(typographie(text))
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>')
     .replace(/`([^`]+)`/g, '<code>$1</code>');
@@ -60,11 +91,14 @@ function makeLink(linker: TermLinker | null, terms: TermsOption | undefined, tra
   };
 }
 
+/** Parenthèse, guillemet ou « l’ » juste avant une formule : ils restent sur sa ligne. */
+const OUVRANT = /(?:[([«]\u00a0?)+$|(?:[([«]\u00a0?)*(?<!\p{L})\p{L}{1,9}’$/u;
+
 /** Découpe un texte en segments, en respectant \$ et les formules. */
 function inlineToHtml(src: string, link?: InlineLink): string {
   const parts = src.split(/(\$\$[\s\S]*?\$\$|\$[^$]+\$)/g);
   return parts
-    .map((p) => {
+    .map((p, i) => {
       if (p.startsWith('$$') && p.endsWith('$$') && p.length >= 4) return renderTex(p.slice(2, -2), true);
       if (p.startsWith('$') && p.endsWith('$') && p.length >= 2) {
         const tex = p.slice(1, -1);
@@ -75,7 +109,8 @@ function inlineToHtml(src: string, link?: InlineLink): string {
           : html;
       }
       const md = inlineMarkdown(p);
-      return link ? link.text(md) : md;
+      const html = link ? link.text(md) : md;
+      return /^\$[^$]/.test(parts[i + 1] ?? '') ? html.replace(OUVRANT, '<span class="colle">$&</span>') : html;
     })
     .join('');
 }

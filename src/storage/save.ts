@@ -130,6 +130,9 @@ export const SaveSchema = z.object({
   errorHunt: z.record(HuntRecordSchema).default({}),
   errorLog: z.array(ErrorEventSchema).default([]),
   notions: z.record(NotionCardSchema).default({}),
+  // Ajouts du 22 décembre 2026 : scènes guidées parcourues, et objectif suivi sur l'accueil.
+  seenScenes: z.record(z.number()).default({}),
+  goal: z.string().nullable().default(null),
 });
 
 export type SaveData = z.infer<typeof SaveSchema>;
@@ -165,6 +168,8 @@ export const emptySave = (now: number): SaveData => ({
   errorHunt: {},
   errorLog: [],
   notions: {},
+  seenScenes: {},
+  goal: null,
 });
 
 export function ensureExercise(save: SaveData, id: string): ExerciseProgress {
@@ -179,6 +184,8 @@ export const graphOf = (d: Draft | undefined): PlayerGraph | null =>
 const DB = 'prooflab';
 const STORE = 'kv';
 const KEY = 'save';
+/** Copie d'une sauvegarde que cette version ne sait pas lire : elle n'est jamais écrasée sans trace. */
+const KEY_ILLISIBLE = 'save-illisible';
 
 function open(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -210,7 +217,8 @@ export async function loadSave(now: number): Promise<SaveData> {
     if (raw) {
       const parsed = SaveSchema.safeParse(raw);
       if (parsed.success) return parsed.data;
-      console.warn('Sauvegarde locale illisible, nouvelle partie.', parsed.error.message);
+      console.warn('Sauvegarde locale illisible, mise de côté ; nouvelle partie.', parsed.error.message);
+      await tx('readwrite', (s) => s.put(raw, KEY_ILLISIBLE));
     }
   } catch (e) {
     console.warn('IndexedDB indisponible, progression non persistée.', e);

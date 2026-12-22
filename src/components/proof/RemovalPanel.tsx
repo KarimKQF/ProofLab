@@ -1,7 +1,6 @@
 /** Retirer une hypothèse : observer ce qui cesse d'être valable, et pourquoi. */
 import type { ProofSpec } from '@/content/schema';
 import { hypothesisRemovalReport, type NodeId } from '@/core/proof-engine/engine';
-import { Card, SectionTitle } from '@/components/ui';
 import { MathText, Prose } from '@/components/Math';
 import type { ProofSession } from './useProofSession';
 
@@ -18,9 +17,8 @@ export function RemovalPanel({
 }) {
   const { analysis } = session;
   return (
-    <Card className="p-3.5">
-      <SectionTitle className="mb-2">Retirer une hypothèse</SectionTitle>
-      <p className="text-xs text-text-3 mb-2.5">Observe ce qui cesse d’être valable, et pourquoi.</p>
+    <div>
+      <p className="mb-3 text-[13px] text-text-2">Retire une hypothèse et observe ce qui cesse d’être valable, et pourquoi.</p>
       <ul className="space-y-2.5">
         {spec.removable.map((r) => {
           const on = removed.has(r.hypothesis);
@@ -42,7 +40,7 @@ export function RemovalPanel({
                     <MathText text={r.explanation} terms />
                   </p>
                   <div className="rounded border border-line p-2">
-                    <span className="font-mono text-[11px] text-text-3">Contre-exemple</span>
+                    <span className="tabular text-[12px] text-text-3">Contre-exemple</span>
                     <Prose text={r.counterexample} className="text-[13px]" terms />
                   </div>
                 </div>
@@ -56,6 +54,6 @@ export function RemovalPanel({
           {analysis.goalReached ? 'Le but reste établi.' : 'La preuve est suspendue tant qu’une propriété est retirée : rien n’est perdu.'}
         </p>
       )}
-    </Card>
+    </div>
   );
 }

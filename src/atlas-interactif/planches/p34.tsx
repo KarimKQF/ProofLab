@@ -31,8 +31,8 @@ export default function P34() {
           <Dot key={x} x={x} y={0} color={C.orange} r={5} />
         ))}
         <Dot x={th} y={0} color={C.teal} r={6.5} />
-        {[-2, -1, 0, 1, 2].map((k) => (
-          <Label key={k} x={k * TAU} y={-0.6} text={k === 0 ? '0' : `${k > 0 ? '' : '−'}${Math.abs(k) === 1 ? '' : Math.abs(k)}2π`} color={C.muted} anchor="middle" size={11} />
+        {[-1, 0, 1].map((k) => (
+          <Label key={k} x={k * TAU} y={-0.6} text={k === 0 ? '0' : k > 0 ? '2π' : '−2π'} color={C.muted} anchor="middle" size={11} />
         ))}
       </Plot>
       <Caption>Orange : tous les θ + 2πk, qui donnent la même rotation que le point vert.</Caption>

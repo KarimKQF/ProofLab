@@ -172,7 +172,7 @@ export function MathViewStudio({
               <div className="mb-1.5 flex items-center justify-between gap-2">
                 <SectionTitle>{v.title}</SectionTitle>
                 {!full && (
-                  <button type="button" className="font-mono text-[11px] text-text-3 hover:text-text-2 underline cursor-pointer" onClick={() => setFull(v.id)} aria-label={`Agrandir la vue ${v.title}`}>
+                  <button type="button" className="tabular text-[12px] text-text-3 hover:text-text-2 underline cursor-pointer" onClick={() => setFull(v.id)} aria-label={`Agrandir la vue ${v.title}`}>
                     Plein écran
                   </button>
                 )}

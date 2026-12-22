@@ -56,7 +56,7 @@ describe('Trouver l’erreur — construction', () => {
     }
   });
 
-  it('la sélection couvre les 45 résultats et les quatre natures, sans doublon', () => {
+  it('la sélection couvre tous les résultats et les quatre natures, sans doublon', () => {
     const sel = selectHuntItems(EXERCISES);
     expect(new Set(sel.map((i) => i.id)).size).toBe(sel.length);
     expect(new Set(sel.map((i) => i.theoremId)).size).toBe(THEOREM_CATALOG.length);

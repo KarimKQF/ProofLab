@@ -49,7 +49,7 @@ export default function P55() {
               data-etape={s.id}
               className={cx('w-full rounded-md border px-2 py-2 text-left text-[12.5px] transition-colors', sel === i ? 'border-accent bg-accent/15' : seen.has(i) ? 'border-line-strong' : 'border-line')}
             >
-              <span className="font-mono text-[10.5px] text-text-3">{i + 1}. </span>
+              <span className="tabular text-[12px] text-text-3">{i + 1}. </span>
               {s.title}
             </button>
           </li>

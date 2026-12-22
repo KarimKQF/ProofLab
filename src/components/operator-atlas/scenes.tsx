@@ -6,7 +6,7 @@ const BLUE = '#1976c9';
 const ORANGE = '#bf6514';
 const GRAY = '#758294';
 const GREEN = '#168273';
-const f = (value: number) => value.toLocaleString('fr-FR', { maximumFractionDigits: 4 });
+const f = (value: number) => value.toLocaleString('fr-FR', { maximumFractionDigits: 4 }).replace('-', '−');
 const rad = (degrees: number) => degrees * Math.PI / 180;
 
 export const resolventNorm = (x: number, y: number) => {
@@ -33,7 +33,7 @@ function Slider({ label, value, onChange, min, max, step = 1, unit = '' }: {
 
 function Drawing({ title, children }: { title: string; children: ReactNode }) {
   const id = useId();
-  return <svg viewBox="0 0 640 320" role="img" aria-labelledby={id} className="w-full rounded-lg bg-surface-2 border border-line" style={{ maxHeight: 420 }}>
+  return <svg viewBox="0 0 640 320" role="img" aria-labelledby={id} className="dessin-operateur w-full rounded-lg bg-surface-2 border border-line" style={{ maxHeight: 420 }}>
     <title id={id}>{title}</title>
     <g fill="currentColor" fontFamily="inherit" fontSize="13">{children}</g>
   </svg>;
@@ -83,7 +83,7 @@ export function AdjointScene() {
       <Arrow x={165} dx={60} dy={0} color={BLUE} label="Au = u" /><Arrow x={165} dx={60 * c} dy={60 * s} color={ORANGE} label="v" />
       <Arrow x={480} dx={60} dy={0} color={GRAY} label="u" /><Arrow x={480} dx={60 * c} dy={60 * (shear * c + s)} color={BLUE} label="A*v" />
       <text x="90" y="30">Transformer u par A</text><text x="400" y="30">Transformer v par A*</text>
-      <text x="210" y="295">Même produit scalaire, deux transformations</text>
+      <text x="320" y="302" textAnchor="middle">Même produit scalaire, deux transformations</text>
     </Drawing>
   </Layout>;
 }
@@ -96,7 +96,7 @@ export function ResolventScene() {
     <Drawing title="Point z dans le plan complexe et distance au spectre moins un, un, trois">
       <line x1="35" x2="590" y1="165" y2="165" stroke={GRAY} /><line x1={px(0)} x2={px(0)} y1="30" y2="290" stroke={GRAY} />
       <text x="595" y="183">Re</text><text x={px(0) + 8} y="25">Im</text>
-      {[-1, 1, 3].map((value) => <g key={value}><circle cx={px(value)} cy="165" r="6" fill={ORANGE} /><text x={px(value) - 5} y="189">{value}</text></g>)}
+      {[-1, 1, 3].map((value) => <g key={value}><circle cx={px(value)} cy="165" r="6" fill={ORANGE} /><text x={px(value)} y="189" textAnchor="middle">{f(value)}</text></g>)}
       <line x1={px(x)} y1={165 - 80 * y} x2={px(closest)} y2="165" stroke={BLUE} strokeDasharray="5 4" strokeWidth="2" /><circle cx={px(x)} cy={165 - 80 * y} r="6" fill={BLUE} /><text x={px(x) + 10} y={160 - 80 * y} fill={BLUE}>z</text>
     </Drawing>
   </Layout>;
@@ -107,9 +107,9 @@ export function CompactScene() {
   return <Layout controls={<><Slider label="Rang de troncature N" value={n} onChange={setN} min={1} max={20} /><label className="flex gap-2 items-center text-sm"><input type="checkbox" checked={identity} onChange={(event) => setIdentity(event.target.checked)} />Comparer avec l’identité</label></>} result={<><strong>Erreur exacte sur toute la queue infinie : {f(compactTailNorm(n, identity))}.</strong> {identity ? 'L’identité n’est pas compacte sur ℓ².' : `Pour K, cette erreur vaut 1/(N+1) = 1/${n + 1} et tend vers zéro.`}</>}>
     <Drawing title="Coefficients conservés et omis d’une troncature diagonale">
       <line x1="35" x2="610" y1="260" y2="260" stroke={GRAY} />
-      {Array.from({ length: 24 }, (_, i) => { const k = i + 1; const h = 205 * (identity ? 1 : 1 / k); return <g key={k}><rect x={40 + i * 23} y={260 - h} width="15" height={h} rx="2" fill={k <= n ? BLUE : ORANGE} /><text x={41 + i * 23} y="281" fontSize="11">{k}</text></g>; })}
-      <text x="40" y="25" fill={BLUE}>Bleu : coordonnées conservées</text><text x="335" y="25" fill={ORANGE}>Orange : coordonnées omises</text>
-      <text x="345" y="308" fontSize="12">L’opérateur possède une infinité de coordonnées.</text>
+      {Array.from({ length: 24 }, (_, i) => { const k = i + 1; const h = 205 * (identity ? 1 : 1 / k); return <g key={k}><rect x={40 + i * 23} y={260 - h} width="15" height={h} rx="2" fill={k <= n ? BLUE : ORANGE} />{(k === 1 || k % 4 === 0) && <text x={47.5 + i * 23} y="281" fontSize="11" textAnchor="middle">{k}</text>}</g>; })}
+      <text x="40" y="25" fill={BLUE}>Bleu : gardées</text><text x="335" y="25" fill={ORANGE}>Orange : omises</text>
+      <text x="40" y="308" fontSize="12">L’opérateur possède une infinité de coordonnées.</text>
     </Drawing>
   </Layout>;
 }
@@ -220,7 +220,7 @@ export function DirichletScene() {
   const evaluate = (x: number, inverse: boolean, count: number) => coefficients.slice(0, count).reduce((sum, c, i) => sum + Math.sqrt(2 / Math.PI) * c * Math.sin((i + 1) * x) / (inverse ? (i + 1) ** 2 : 1), 0);
   const points = (inverse: boolean, count: number) => Array.from({ length: 161 }, (_, i) => `${65 + i / 160 * 510},${170 - 28 * evaluate(Math.PI * i / 160, inverse, count)}`).join(' ');
   return <Layout controls={<><Slider label="Coefficient du deuxième mode a" value={a} onChange={setA} min={-2} max={2} step={0.25} /><Slider label="Coefficient du troisième mode b" value={b} onChange={setB} min={-2} max={2} step={0.25} /><Slider label="Nombre de modes conservés N" value={n} onChange={setN} min={1} max={3} /></>} result={<><strong>Erreur exacte ‖u − u_N‖₂ : {f(dirichletTail(a, b, n))}.</strong> Coefficients de la solution : 1 ; {f(a / 4)} ; {f(b / 9)}. {n === 3 ? 'Tous les modes du second membre choisi sont conservés.' : 'L’erreur se calcule par orthogonalité des modes omis.'}</>}>
-    <Drawing title="Second membre et reconstruction spectrale de la solution de Dirichlet"><line x1="65" x2="575" y1="170" y2="170" stroke={GRAY} /><line x1="65" x2="65" y1="45" y2="285" stroke={GRAY} /><polyline points={points(false, 3)} fill="none" stroke={GRAY} strokeWidth="2" /><polyline points={points(true, 3)} fill="none" stroke={BLUE} strokeWidth="3" /><polyline points={points(true, n)} fill="none" stroke={ORANGE} strokeWidth="3" strokeDasharray="6 4" /><text x="65" y="25" fill={GRAY}>f</text><text x="170" y="25" fill={BLUE}>Solution u</text><text x="340" y="25" fill={ORANGE}>Troncature u_N</text><text x="55" y="195">0</text><text x="570" y="195">π</text><text x="590" y="173">x</text><text x="30" y="61">4</text><text x="25" y="283">−4</text><text x="100" y="308">Base orthonormée : eₙ(x) = √(2/π) sin(nx).</text></Drawing>
+    <Drawing title="Second membre et reconstruction spectrale de la solution de Dirichlet"><line x1="65" x2="575" y1="170" y2="170" stroke={GRAY} /><line x1="65" x2="65" y1="45" y2="285" stroke={GRAY} /><polyline points={points(false, 3)} fill="none" stroke={GRAY} strokeWidth="2" /><polyline points={points(true, 3)} fill="none" stroke={BLUE} strokeWidth="3" /><polyline points={points(true, n)} fill="none" stroke={ORANGE} strokeWidth="3" strokeDasharray="6 4" /><text x="65" y="25" fill={GRAY}>f</text><text x="170" y="25" fill={BLUE}>Solution u</text><text x="340" y="25" fill={ORANGE}>Somme de N modes</text><text x="55" y="195">0</text><text x="570" y="195">π</text><text x="590" y="173">x</text><text x="30" y="61">4</text><text x="25" y="283">−4</text><text x="100" y="308">Base orthonormée : eₙ(x) = √(2/π) sin(nx).</text></Drawing>
   </Layout>;
 }
 

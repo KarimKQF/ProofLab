@@ -44,7 +44,7 @@ export default function P72() {
             </div>
             <div className="flex flex-wrap justify-center gap-1">
               {col.plates.map((n) => (
-                <Link key={n} to={`/atlas/${n}`} className="rounded border border-line px-1.5 py-0.5 font-mono text-[11px] hover:border-line-strong">
+                <Link key={n} to={`/atlas/${n}`} className="rounded border border-line px-1.5 py-0.5 tabular text-[12px] hover:border-line-strong">
                   Planche {n}
                 </Link>
               ))}

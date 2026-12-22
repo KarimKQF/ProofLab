@@ -238,7 +238,7 @@ export function ProjectionLab() {
 
   return (
     <LabShell
-      eyebrow="A"
+      eyebrow="A" guide="projection"
       title="Projection sur un convexe fermé"
       intro="Un point n’apparaît que si les hypothèses qui en garantissent l’existence ont été démontrées. Passe du plan à l’espace, compare avec et sans hypothèse, et rejoue la démonstration du théorème étape par étape."
     >

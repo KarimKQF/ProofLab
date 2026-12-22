@@ -63,7 +63,7 @@ export function ExamPage() {
 
   return (
     <div className="max-w-3xl mx-auto px-6 md:px-10 py-9">
-      <PageHeader eyebrow="Mode 5" title="Examen">
+      <PageHeader title="Examen">
         Énoncés nouveaux, aucun indice automatique, grille à cinq critères : Hypothèses, Méthode, Validité des étapes, Justifications, Conclusion.
       </PageHeader>
       <Card className="p-5">
@@ -208,7 +208,7 @@ function ExamRun({ items, minutes, startedAt, onExit }: { items: ExamItem[]; min
           {items.map((item, i) => {
             const r = results[i]!;
             const head = (
-              <span className="font-mono text-[11px] text-text-3">
+              <span className="tabular text-[12px] text-text-3">
                 <MathText text={CATALOG_BY_ID.get(item.exercise.theoremId)!.name} /> · {LEVEL_LABEL[item.exercise.level]}
               </span>
             );
@@ -285,7 +285,7 @@ function ExamRun({ items, minutes, startedAt, onExit }: { items: ExamItem[]; min
   return (
     <div className="max-w-[1500px] mx-auto px-5 md:px-8 py-7">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-        <div className="font-mono text-xs text-text-3">Examen · Énoncé {index + 1} / {items.length}{item.kind === 'enonce' ? ' · Rédaction libre' : ''}</div>
+        <div className="tabular text-[12px] text-text-3">Examen · Énoncé {index + 1} / {items.length}{item.kind === 'enonce' ? ' · Rédaction libre' : ''}</div>
         <div className="flex items-center gap-2">
           {remaining !== null && (
             <span className="font-mono text-sm tabular" role="timer" aria-label="Temps restant">

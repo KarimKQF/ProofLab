@@ -39,3 +39,9 @@ export const lie = (pdfPage: number, label: string): Exercise['source'] => ({ do
 /** Statut d'une démonstration reprise du cours de géométrie de Lie. */
 export const FROM_LIE: Exercise['verification'] = { origin: 'cours-lie', review: 'machine' };
 export const complement = (label: string): Exercise['source'] => ({ doc: 'complement', label });
+/** Source dans le cours de probabilités et processus gaussiens, page du PDF. */
+export const proba = (pdfPage: number, label: string): Exercise['source'] => ({ doc: 'cours-proba', pdfPage, label });
+export const FROM_PROBA: Exercise['verification'] = { origin: 'cours-proba', review: 'machine' };
+/** Article arXiv 2609.08720v1 (S. Raulot). */
+export const article = (pdfPage: number, label: string): Exercise['source'] => ({ doc: 'article', pdfPage, label });
+export const FROM_ARTICLE: Exercise['verification'] = { origin: 'article', review: 'machine' };

@@ -2,23 +2,28 @@
  * Boîte à outils commune aux laboratoires : graphiques SVG, curseurs, points
  * déplaçables au pointeur ET au clavier, statut épistémique des affirmations.
  */
-import { createContext, useCallback, useContext, useMemo, useRef, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { PageHeader, SectionTitle, cx } from '@/components/ui';
 import { MathText } from '@/components/Math';
+import { auDoigt, useRetenirLaPage } from '@/components/doigt';
 import { ProofWorkspace } from '@/components/proof/ProofWorkspace';
 import type { ProofSpec } from '@/content/schema';
 import { useGame } from '@/storage/store';
+import { GuideLabo } from './GuideLabo';
 
 export function LabShell({
   title,
   eyebrow,
   intro,
+  guide,
   children,
 }: {
   title: ReactNode;
   eyebrow?: ReactNode;
   intro?: ReactNode;
+  /** Clé du guide « trois gestes » (voir `content/guides-labos.ts`). */
+  guide?: string;
   children: ReactNode;
 }) {
   return (
@@ -27,13 +32,14 @@ export function LabShell({
         eyebrow={
           <>
             <Link to="/labos" className="hover:text-text-2">Laboratoires</Link>
-            {eyebrow ? <> · {eyebrow}</> : null}
+            {eyebrow ? <> · Laboratoire {eyebrow}</> : null}
           </>
         }
         title={title}
       >
         {intro}
       </PageHeader>
+      {guide && <GuideLabo id={guide} />}
       {children}
     </div>
   );
@@ -76,10 +82,10 @@ export function Slider({
   );
 }
 
-/** Nombre au format français. */
+/** Nombre au format français, avec un vrai signe moins (et non un trait d'union). */
 export const fr = (v: number, digits = 3): string => {
   if (!Number.isFinite(v)) return '—';
-  return v.toLocaleString('fr-FR', { maximumFractionDigits: digits, minimumFractionDigits: 0 });
+  return v.toLocaleString('fr-FR', { maximumFractionDigits: digits, minimumFractionDigits: 0 }).replace('-', '−');
 };
 
 export type ClaimStatus = 'exact' | 'numerique' | 'illustratif' | 'demontre' | 'manquant';
@@ -97,7 +103,8 @@ export function Claim({ status, children, className }: { status: ClaimStatus; ch
   const m = CLAIM_META[status];
   return (
     <span className={cx('inline-flex items-baseline gap-1.5 text-[12px]', className)}>
-      <span className="font-mono text-[10.5px] uppercase tracking-wider rounded px-1 py-px border" style={{ color: m.color, borderColor: m.color }}>
+      <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-line px-1.5 text-[11px] text-text-2">
+        <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: m.color }} />
         {m.label}
       </span>
       {children && <span className="text-text-2">{children}</span>}
@@ -115,7 +122,39 @@ interface PlotScale {
   w: number;
   h: number;
   svg: React.RefObject<SVGSVGElement | null>;
+  /** Agrandissement des textes quand la figure est réduite (téléphone) ; 1 sur un écran large. */
+  texte: number;
+  /** Rayon de prise d'un point déplaçable, dans l'unité du dessin : assez grand pour un doigt. */
+  prise: number;
 }
+
+/** Un texte de 12 unités doit rester lisible : au moins cette taille à l'écran, en pixels. */
+const TEXTE_MIN = 9.6;
+/** Rayon de prise au doigt, en pixels. */
+const DOIGT = 22;
+
+/** Agrandissement des textes d'un dessin affiché à la fraction `reduction` de sa taille propre. */
+const agrandir = (reduction: number): number => Math.min(2.2, Math.max(1, TEXTE_MIN / (12 * reduction)));
+
+/** Largeur affichée du dessin rapportée à sa largeur propre, suivie en continu. */
+function useReduction(svg: React.RefObject<SVGSVGElement | null>, width: number): number {
+  const [k, setK] = useState(1);
+  useEffect(() => {
+    const el = svg.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(([entry]) => {
+      const w = entry!.contentRect.width;
+      // Arrondi : la figure n'est pas redessinée à chaque pixel.
+      if (w > 0) setK(Math.round((w / width) * 20) / 20 || 0.05);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [svg, width]);
+  return k;
+}
+
+/** Même agrandissement pour un dessin SVG qui n'utilise pas <Plot>. */
+export const useTexte = (svg: React.RefObject<SVGSVGElement | null>, width: number): number => agrandir(useReduction(svg, width));
 
 const PlotContext = createContext<PlotScale | null>(null);
 
@@ -125,12 +164,32 @@ export function usePlot(): PlotScale {
   return ctx;
 }
 
+/**
+ * Graduations « rondes » ; le nombre de décimales suit le pas, et le pas grandit tant que les
+ * étiquettes ne tiennent pas dans la longueur disponible.
+ */
+export function graduations([a, b]: [number, number], longueur: number, place: (label: string) => number): { v: number; label: string }[] {
+  for (let n = 8; ; n -= 1) {
+    const raw = (b - a) / n;
+    const mag = 10 ** Math.floor(Math.log10(raw));
+    const norm = raw / mag;
+    const step = (norm < 1.5 ? 1 : norm < 3.5 ? 2 : norm < 7.5 ? 5 : 10) * mag;
+    const digits = Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
+    const out: { v: number; label: string }[] = [];
+    for (let k = Math.ceil(a / step - 1e-9); k * step <= b + 1e-9 * Math.abs(step); k++) {
+      const v = Math.abs(k * step) < step * 1e-9 ? 0 : k * step;
+      out.push({ v, label: fr(v, digits) });
+    }
+    if (n <= 2 || Math.max(0, ...out.map((t) => place(t.label))) <= (step / (b - a)) * longueur) return out;
+  }
+}
+
 export function Plot({
   xDomain,
   yDomain,
   width = 640,
   height = 420,
-  padding = 34,
+  padding: marge = 34,
   grid = true,
   ariaLabel,
   children,
@@ -145,55 +204,49 @@ export function Plot({
   children: ReactNode;
 }) {
   const svg = useRef<SVGSVGElement>(null);
+  const reduction = useReduction(svg, width);
+  const texte = agrandir(reduction);
+  const corps = 11 * texte;
+  const large = (label: string) => label.length * 0.6 * corps;
+  const xt = graduations(xDomain, width - 2 * marge, (label) => large(label) + 6);
+  const yt = graduations(yDomain, height - 2 * marge, () => 1.25 * corps);
+  // Marges : place pour les textes agrandis et pour les étiquettes de l'axe vertical, à proportions constantes (un cercle reste un cercle).
+  const padding = Math.max(marge * Math.min(1.5, texte), grid ? 7 + Math.max(0, ...yt.map((t) => large(t.label))) : 0);
+  const dessous = (height - ((height - 2 * marge) * (width - 2 * padding)) / (width - 2 * marge)) / 2;
   const scale = useMemo<PlotScale>(() => {
     const [x0, x1] = xDomain;
     const [y0, y1] = yDomain;
     const iw = width - 2 * padding;
-    const ih = height - 2 * padding;
+    const ih = height - 2 * dessous;
     return {
       sx: (x) => padding + ((x - x0) / (x1 - x0)) * iw,
-      sy: (y) => height - padding - ((y - y0) / (y1 - y0)) * ih,
+      sy: (y) => height - dessous - ((y - y0) / (y1 - y0)) * ih,
       ix: (px) => x0 + ((px - padding) / iw) * (x1 - x0),
-      iy: (py) => y0 + ((height - padding - py) / ih) * (y1 - y0),
+      iy: (py) => y0 + ((height - dessous - py) / ih) * (y1 - y0),
       w: width,
       h: height,
       svg,
+      texte,
+      prise: auDoigt() ? DOIGT / reduction : 0,
     };
-  }, [xDomain, yDomain, width, height, padding]);
-
-  // Graduations « rondes » ; le nombre de décimales affichées suit le pas, quelle que soit l'échelle.
-  const ticks = (a: number, b: number): { values: number[]; digits: number } => {
-    const raw = (b - a) / 8;
-    const mag = 10 ** Math.floor(Math.log10(raw));
-    const norm = raw / mag;
-    const step = (norm < 1.5 ? 1 : norm < 3.5 ? 2 : norm < 7.5 ? 5 : 10) * mag;
-    const digits = Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
-    const values: number[] = [];
-    for (let k = Math.ceil(a / step - 1e-9); k * step <= b + 1e-9 * Math.abs(step); k++) {
-      const v = k * step;
-      values.push(Math.abs(v) < step * 1e-9 ? 0 : v);
-    }
-    return { values, digits };
-  };
-  const xt = ticks(xDomain[0], xDomain[1]);
-  const yt = ticks(yDomain[0], yDomain[1]);
+  }, [xDomain, yDomain, width, height, padding, dessous, texte, reduction]);
 
   const { sx, sy } = scale;
   return (
     <PlotContext.Provider value={scale}>
-      <svg ref={svg} viewBox={`0 0 ${width} ${height}`} className="w-full touch-none select-none" role="img" aria-label={ariaLabel}>
+      <svg ref={svg} viewBox={`0 0 ${width} ${height}`} className="w-full select-none" style={{ touchAction: 'pan-y' }} role="img" aria-label={ariaLabel}>
         {grid &&
-          xt.values.map((t) => (
-            <g key={`x${t}`}>
-              <line x1={sx(t)} x2={sx(t)} y1={sy(yDomain[0])} y2={sy(yDomain[1])} stroke="var(--line)" strokeWidth={t === 0 ? 1.2 : 0.6} />
-              <text x={sx(t)} y={height - padding + 15} textAnchor="middle" fontSize={11} fill="var(--text-3)" fontFamily="var(--font-mono)">{fr(t, xt.digits)}</text>
+          xt.map(({ v, label }) => (
+            <g key={`x${v}`}>
+              <line x1={sx(v)} x2={sx(v)} y1={sy(yDomain[0])} y2={sy(yDomain[1])} stroke="var(--line)" strokeWidth={v === 0 ? 1.2 : 0.6} />
+              <text x={sx(v)} y={height - dessous + 15 * texte} textAnchor="middle" fontSize={corps} fill="var(--text-3)" fontFamily="var(--font-mono)">{label}</text>
             </g>
           ))}
         {grid &&
-          yt.values.map((t) => (
-            <g key={`y${t}`}>
-              <line x1={sx(xDomain[0])} x2={sx(xDomain[1])} y1={sy(t)} y2={sy(t)} stroke="var(--line)" strokeWidth={t === 0 ? 1.2 : 0.6} />
-              <text x={padding - 6} y={sy(t) + 3.5} textAnchor="end" fontSize={11} fill="var(--text-3)" fontFamily="var(--font-mono)">{fr(t, yt.digits)}</text>
+          yt.map(({ v, label }) => (
+            <g key={`y${v}`}>
+              <line x1={sx(xDomain[0])} x2={sx(xDomain[1])} y1={sy(v)} y2={sy(v)} stroke="var(--line)" strokeWidth={v === 0 ? 1.2 : 0.6} />
+              <text x={padding - 6} y={sy(v) + 3.5 * texte} textAnchor="end" fontSize={corps} fill="var(--text-3)" fontFamily="var(--font-mono)">{label}</text>
             </g>
           ))}
         {children}
@@ -216,11 +269,11 @@ export function sample(f: (x: number) => number, a: number, b: number, n = 600):
 }
 
 export function Dot({ x, y, r = 4.5, color = 'var(--text)', label, dx = 8, dy = -8 }: { x: number; y: number; r?: number; color?: string; label?: string; dx?: number; dy?: number }) {
-  const { sx, sy } = usePlot();
+  const { sx, sy, texte } = usePlot();
   return (
     <g>
       <circle cx={sx(x)} cy={sy(y)} r={r} fill={color} />
-      {label && <text x={sx(x) + dx} y={sy(y) + dy} fontSize={13} fill={color} fontFamily="var(--font-mono)">{label}</text>}
+      {label && <text x={sx(x) + dx * texte} y={sy(y) + dy * texte} fontSize={13 * texte} fill={color} fontFamily="var(--font-mono)">{label}</text>}
     </g>
   );
 }
@@ -266,7 +319,8 @@ export function DraggablePoint({
   bounds?: [number, number, number, number];
   r?: number;
 }) {
-  const { sx, sy, ix, iy, svg } = usePlot();
+  const { sx, sy, ix, iy, svg, texte, prise } = usePlot();
+  const poignee = useRetenirLaPage();
 
   const clamp = useCallback(
     (px: number, py: number): [number, number] => {
@@ -304,13 +358,14 @@ export function DraggablePoint({
 
   return (
     <g
+      ref={poignee}
       tabIndex={0}
       role="slider"
       aria-label={name}
       aria-valuetext={`x = ${fr(x, 2)}, y = ${fr(y, 2)}`}
       aria-valuenow={0}
       onKeyDown={onKey}
-      style={{ cursor: 'grab', outline: 'none' }}
+      style={{ cursor: 'grab', outline: 'none', touchAction: 'none' }}
       className="focus-visible:[&>circle:first-child]:stroke-[var(--accent)]"
       onPointerDown={(e) => {
         (e.currentTarget as SVGGElement).setPointerCapture(e.pointerId);
@@ -324,9 +379,9 @@ export function DraggablePoint({
       }}
       onPointerUp={(e) => (e.currentTarget as SVGGElement).releasePointerCapture(e.pointerId)}
     >
-      <circle cx={sx(x)} cy={sy(y)} r={r + 6} fill="transparent" stroke="transparent" strokeWidth={2} />
+      <circle cx={sx(x)} cy={sy(y)} r={Math.max(r + 6, prise)} fill="transparent" stroke="transparent" strokeWidth={2} />
       <circle cx={sx(x)} cy={sy(y)} r={r} fill={color} stroke="var(--bg)" strokeWidth={2} />
-      {label && <text x={sx(x) + 11} y={sy(y) - 9} fontSize={14} fill={color} fontFamily="var(--font-mono)">{label}</text>}
+      {label && <text x={sx(x) + 11 * texte} y={sy(y) - 9 * texte} fontSize={14 * texte} fill={color} fontFamily="var(--font-mono)">{label}</text>}
     </g>
   );
 }

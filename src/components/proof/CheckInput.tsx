@@ -63,7 +63,7 @@ export function CheckInput({
         <div className="flex gap-2">
           {check.expected.map((_, i) => (
             <label key={i} className="flex-1">
-              <span className="font-mono text-[11px] text-text-3">{check.labels?.[i] ?? `x${i + 1}`}</span>
+              <span className="tabular text-[12px] text-text-3">{check.labels?.[i] ?? `x${i + 1}`}</span>
               <input
                 className={fieldClass}
                 value={values[i] ?? ''}

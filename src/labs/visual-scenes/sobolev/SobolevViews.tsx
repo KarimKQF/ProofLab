@@ -168,7 +168,7 @@ export function TraceView({ state, highlight, onHighlight }: { state: SobolevSta
             type="button"
             aria-pressed={highlight === sd.id}
             onClick={() => onHighlight(highlight === sd.id ? null : sd.id)}
-            className="rounded border px-2 py-0.5 font-mono text-[12px] cursor-pointer"
+            className="rounded border px-2 py-0.5 tabular text-[12px] cursor-pointer"
             style={{ borderColor: SIDE_COLOR[sd.id], color: SIDE_COLOR[sd.id], background: highlight === sd.id ? 'var(--surface-3)' : undefined }}
           >
             {sd.label}

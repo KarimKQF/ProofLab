@@ -44,7 +44,7 @@ export default function P68() {
       <line x1={255} y1={62} x2={255} y2={116} stroke="var(--text-3)" strokeWidth={1.4} />
       <text x={159} y={34} textAnchor="middle" fontSize={11} fill="var(--text-3)">prédire</text>
       <text x={159} y={134} textAnchor="middle" fontSize={11} fill="var(--text-3)">prédire</text>
-      <text x={60} y={92} textAnchor="end" fontSize={11} fill="var(--text-3)">transformer</text>
+      <text x={72} y={93} fontSize={11} fill="var(--text-3)">transformer</text>
     </svg>
   );
   const fig = (

@@ -47,7 +47,7 @@ export function MeasuresPanel({ measures }: { measures: Measure[] }) {
           <div className="flex items-baseline justify-between gap-3">
             <dt>
               <MathText text={m.label} />
-              {m.status === 'numerique' && <span className="ml-1.5 font-mono text-[10px] uppercase text-miss">num.</span>}
+              {m.status === 'numerique' && <span className="ml-1.5 tabular text-[12px] uppercase text-miss">num.</span>}
             </dt>
             <dd className={cx('tabular', m.id.startsWith('ip') && (m.numeric ?? 0) > 1e-9 && 'text-invalid')}>
               <MathText text={m.value} />
@@ -83,7 +83,7 @@ export function HypothesesPanel({ hypotheses, conclusions }: { hypotheses: Hypot
           <li key={h.id} className="rounded-md border border-line p-2.5 text-[13.5px]" style={{ borderLeft: `3px solid ${HYP_COLOR[h.state]}` }} data-hypothesis={h.id} data-state={h.state}>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <MathText text={h.label} />
-              <span className="font-mono text-[11px]" style={{ color: HYP_COLOR[h.state] }}>
+              <span className="tabular text-[12px]" style={{ color: HYP_COLOR[h.state] }}>
                 {HYPOTHESIS_LABEL[h.state]}
               </span>
             </div>
@@ -96,7 +96,7 @@ export function HypothesesPanel({ hypotheses, conclusions }: { hypotheses: Hypot
           <li key={c.id} className="rounded-md border border-line p-2.5 text-[13.5px]" style={{ borderLeft: `3px solid ${CONC_COLOR[c.state]}` }} data-conclusion={c.id} data-state={c.state}>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <MathText text={c.label} />
-              <span className="font-mono text-[11px]" style={{ color: CONC_COLOR[c.state] }}>
+              <span className="tabular text-[12px]" style={{ color: CONC_COLOR[c.state] }}>
                 {CONCLUSION_LABEL[c.state]}
               </span>
             </div>
@@ -182,7 +182,7 @@ export function ProofAnimator({
                 data-stage={s.nodeId}
                 data-status={s.status}
                 className={cx(
-                  'rounded border px-2 py-1 text-[12px] font-mono cursor-pointer disabled:cursor-not-allowed disabled:opacity-40',
+                  'rounded border px-2 py-1 tabular text-[12px] cursor-pointer disabled:cursor-not-allowed disabled:opacity-40',
                   i === index ? 'border-accent bg-surface-3 text-text' : 'border-line text-text-2',
                 )}
                 style={{ borderLeft: `3px solid ${s.status === 'etablie' ? 'var(--st-proved)' : s.status === 'hypothese' ? 'var(--st-access)' : 'var(--text-3)'}` }}

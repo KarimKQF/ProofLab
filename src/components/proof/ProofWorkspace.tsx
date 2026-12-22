@@ -107,26 +107,27 @@ export function ProofWorkspace(props: WorkspaceProps) {
 
   return (
     <div>
-      <div className="mb-3 flex flex-wrap items-center gap-2" role="tablist" aria-label="Vue de la preuve">
-        {(
-          [
-            ['blocs', 'Blocs logiques'],
-            ['graphe', 'Graphe des dépendances'],
-          ] as const
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={view === id}
-            data-vue-preuve={id}
-            onClick={() => choose(id)}
-            className={cx('rounded-md border px-3 py-1.5 text-[13px] transition-colors cursor-pointer', view === id ? 'border-accent bg-accent text-[var(--bg)]' : 'border-line hover:border-line-strong')}
-          >
-            {label}
-          </button>
-        ))}
-        <span className="text-[12px] text-text-3">Les deux vues montrent la même preuve.</span>
+      <div className="mb-3 flex justify-end">
+        <div className="inline-flex rounded-lg border border-line p-0.5" role="tablist" aria-label="Vue de la preuve" title="Les deux vues montrent la même preuve.">
+          {(
+            [
+              ['blocs', 'Blocs'],
+              ['graphe', 'Graphe'],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={view === id}
+              data-vue-preuve={id}
+              onClick={() => choose(id)}
+              className={cx('cursor-pointer rounded-md px-3 py-1 text-[13px] transition-colors', view === id ? 'bg-surface-3 font-medium' : 'text-text-2 hover:text-text')}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
       {view === 'blocs' ? (
         <ProofBlocks
@@ -195,7 +196,7 @@ function GraphView(props: WorkspaceProps & { session: ProofSession; showHint: (l
           </Card>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <StatusLegend />
-            <div className="flex items-center gap-3 font-mono text-[11px] text-text-3">
+            <div className="flex items-center gap-3 tabular text-[12px] text-text-3">
               <span data-testid="valid-steps">{session.validSteps} valide{session.validSteps > 1 ? 's' : ''}</span>
               <span>{refused} refus</span>
               {graph.placed.length > 0 && !solved && (
@@ -230,7 +231,7 @@ function GraphView(props: WorkspaceProps & { session: ProofSession; showHint: (l
                         )}
                         data-testid={`bank-${n.id}`}
                       >
-                        <span className="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-wider text-text-3">
+                        <span className="flex items-center justify-between gap-2 text-[12px] font-medium text-text-3">
                           <span>{n.id === spec.goal ? 'But' : NODE_KIND_LABEL[n.kind]}</span>
                           {placed && <span>Posée {refOf(n.id)}</span>}
                         </span>
@@ -280,7 +281,7 @@ function GraphView(props: WorkspaceProps & { session: ProofSession; showHint: (l
                   <div key={level}>
                     {hintLevel >= level ? (
                       <div className="anim-rise">
-                        <div className="font-mono text-[11px] text-text-3 mb-0.5">
+                        <div className="tabular text-[12px] text-text-3 mb-0.5">
                           {level}. {HINT_NAMES[level - 1]}
                         </div>
                         <p className="text-sm">
@@ -305,7 +306,12 @@ function GraphView(props: WorkspaceProps & { session: ProofSession; showHint: (l
             </Card>
           )}
 
-          {mode !== 'examen' && spec.removable.length > 0 && <RemovalPanel spec={spec} session={session} removed={removed} toggle={toggleRemoved} />}
+          {mode !== 'examen' && spec.removable.length > 0 && (
+            <Card className="p-3.5">
+              <SectionTitle className="mb-2">Et sans… ?</SectionTitle>
+              <RemovalPanel spec={spec} session={session} removed={removed} toggle={toggleRemoved} />
+            </Card>
+          )}
         </div>
       </div>
     </div>
@@ -387,7 +393,7 @@ function Inspector({
             <li key={c.id}>
               <label className="flex items-start gap-2 text-[13px] cursor-pointer">
                 <input type="checkbox" className="mt-1 shrink-0" checked={premises.includes(c.id)} onChange={() => toggle(c.id)} data-testid={`premise-${c.id}`} />
-                {refOf(c.id) && <span className="mt-px shrink-0 rounded bg-surface-3 px-1 font-mono text-[11px] leading-[18px] text-text-2">{refOf(c.id)}</span>}
+                {refOf(c.id) && <span className="mt-px shrink-0 rounded bg-surface-3 px-1 tabular text-[12px] leading-[18px] text-text-2">{refOf(c.id)}</span>}
                 <span>
                   <MathText text={nodeText(c, passedChecks)} />
                 </span>
@@ -462,7 +468,7 @@ function FeedbackPanel({ feedback, spec, inline = false }: { feedback: Feedback 
         </p>
         {v.counterexample && (
           <p className="text-text">
-            <span className="font-mono text-[11px] text-text-3">Contre-exemple : </span>
+            <span className="tabular text-[12px] text-text-3">Contre-exemple : </span>
             <MathText text={v.counterexample} terms />
           </p>
         )}

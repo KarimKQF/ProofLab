@@ -1,156 +1,319 @@
-import { useEffect, useMemo, useState } from 'react';
+/**
+ * Accueil : une seule chose à faire (« Continuer »), le chemin vers l'objectif choisi, puis
+ * les matières et quelques scènes. Les statistiques détaillées vivent dans le tableau de bord.
+ */
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { EXERCISES, THEOREM_CATALOG } from '@/content';
-import { LinkButton, ProgressBar, SectionTitle } from '@/components/ui';
-import { useGame } from '@/storage/store';
+import { CATALOG_BY_ID, EXERCISE_BY_ID, EXERCISES, THEOREM_CATALOG } from '@/content';
+import { LEVEL_LABEL } from '@/content/schema';
+import { OBJECTIF_BY_ID, OBJECTIFS } from '@/content/objectifs';
+import { SCENES } from '@/content/scenes';
+import { coursDeLaFamille, coursDeLaScene, coursDuResultat, FAMILLES, famillePrincipale, type CoursId } from '@/content/matieres';
+import { cheminVers, nbValides, prochainExercice } from '@/core/parcours/chemin';
+import { Button, cx, LinkButton, ProgressBar } from '@/components/ui';
+import { MathText } from '@/components/Math';
+import { Pastille, teinteDe } from '@/components/matieres';
+import { ETATS, useEtats } from '@/components/etats';
+import { Vignette } from '@/components/vignettes/Vignette';
 import { useReviewQueue } from '@/components/useReviewQueue';
-import { theoremMastery } from '@/core/progression/mastery';
-import { Tex } from '@/components/Math';
+import { useNotionQueue } from '@/components/NotionReview';
+import { useGame } from '@/storage/store';
 
-/** Scène d'accueil : une vraie projection, calculée à chaque image. */
-function HeroScene() {
-  const reduce = useGame((s) => s.save.settings.reduceMotion);
-  const [t, setT] = useState(1.1);
-  useEffect(() => {
-    if (reduce || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let raf = 0;
-    const start = performance.now();
-    const loop = (now: number) => {
-      setT(1.1 + (now - start) / 5200);
-      raf = requestAnimationFrame(loop);
+const VIGNETTE_FAMILLE: Record<string, CoursId> = {
+  analyse: 'mesure',
+  algebre: 'groupes',
+  geometrie: 'riemann',
+  probabilites: 'probabilites',
+  methodes: 'logique',
+};
+
+interface Suite {
+  eyebrow: string;
+  theoremId: string;
+  title: string;
+  detail: string;
+  to: string;
+  action: string;
+}
+
+/** La prochaine chose à faire : la preuve commencée, sinon le prochain exercice du chemin. */
+function useSuite(chemin: string[]): Suite | null {
+  const save = useGame((s) => s.save);
+  return useMemo(() => {
+    const draft = Object.entries(save.drafts)
+      .filter(([key, d]) => {
+        const id = key.replace(/:variante$/, '');
+        return EXERCISE_BY_ID.has(id) && d.graph.placed.length > 0 && (key.endsWith(':variante') ? !save.exercises[id]?.variantSolved : !save.exercises[id]?.solved);
+      })
+      .sort(([, a], [, b]) => b.updatedAt - a.updatedAt)[0];
+    if (draft) {
+      const variant = draft[0].endsWith(':variante');
+      const ex = EXERCISE_BY_ID.get(draft[0].replace(/:variante$/, ''))!;
+      const n = draft[1].graph.placed.length;
+      return {
+        eyebrow: 'Preuve commencée',
+        theoremId: ex.theoremId,
+        title: ex.title,
+        detail: `${CATALOG_BY_ID.get(ex.theoremId)!.name} · ${LEVEL_LABEL[ex.level]}${variant ? ' · Variante' : ''} · ${n} étape${n > 1 ? 's' : ''} posée${n > 1 ? 's' : ''}`,
+        to: `/preuve/${ex.id}${variant ? '?variante=1' : ''}`,
+        action: 'Reprendre la preuve',
+      };
+    }
+    const next = prochainExercice(chemin, save.exercises, save.settings.unlockAll);
+    const ex = next ? EXERCISE_BY_ID.get(next.exerciseId) : undefined;
+    if (!next || !ex) return null;
+    const started = nbValides(next.theoremId, save.exercises) > 0;
+    return {
+      eyebrow: started ? 'Pour approfondir' : 'Prochaine étape',
+      theoremId: next.theoremId,
+      title: CATALOG_BY_ID.get(next.theoremId)!.name,
+      detail: `${LEVEL_LABEL[next.level]} · ${ex.title}`,
+      to: started ? `/preuve/${ex.id}` : `/theoreme/${next.theoremId}`,
+      action: started ? 'Construire la preuve' : Object.keys(save.exercises).length ? 'Continuer' : 'Commencer',
     };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
-  }, [reduce]);
+  }, [save, chemin]);
+}
 
-  // K : disque fermé de centre c et de rayon r. Projection explicite.
-  const c = { x: 210, y: 150 };
-  const r = 92;
-  const x = { x: 210 + 165 * Math.cos(t), y: 150 + 118 * Math.sin(1.7 * t) };
-  const dx = x.x - c.x;
-  const dy = x.y - c.y;
-  const d = Math.hypot(dx, dy);
-  const inside = d <= r;
-  const p = inside ? x : { x: c.x + (r * dx) / d, y: c.y + (r * dy) / d };
-  const z = { x: c.x + 52 * Math.cos(2.4), y: c.y + 52 * Math.sin(2.4) };
-  const inner = (x.x - p.x) * (z.x - p.x) + (x.y - p.y) * (z.y - p.y);
-
+function Continuer({ suite }: { suite: Suite | null }) {
+  const reviews = useReviewQueue().length;
+  const notions = useNotionQueue().length;
+  const due = reviews + notions;
+  const famille = suite ? famillePrincipale(coursDuResultat(suite.theoremId)) : 'methodes';
   return (
-    <svg viewBox="0 0 420 300" className="w-full" role="img" aria-label="Projection d'un point sur un disque fermé : le segment joignant le point à son projeté fait un angle obtus avec toute direction vers le disque.">
-      <circle cx={c.x} cy={c.y} r={r} fill="var(--st-hyp-bg)" stroke="var(--st-hyp)" strokeWidth={1.4} />
-      <text x={c.x - 12} y={c.y + 76} fill="var(--st-hyp)" fontFamily="var(--font-mono)" fontSize={13}>K</text>
-      {!inside && <line x1={x.x} y1={x.y} x2={p.x} y2={p.y} stroke="var(--st-access)" strokeWidth={1.4} />}
-      {!inside && <line x1={p.x} y1={p.y} x2={z.x} y2={z.y} stroke="var(--st-proved)" strokeWidth={1.4} strokeDasharray="4 4" />}
-      <circle cx={z.x} cy={z.y} r={3.5} fill="var(--st-proved)" />
-      <text x={z.x - 16} y={z.y + 3} fill="var(--st-proved)" fontFamily="var(--font-mono)" fontSize={12}>z</text>
-      <circle cx={p.x} cy={p.y} r={4.5} fill="var(--st-miss)" />
-      <text x={p.x + 8} y={p.y - 8} fill="var(--st-miss)" fontFamily="var(--font-serif)" fontStyle="italic" fontSize={14}>
-        P<tspan baselineShift="sub" fontSize={10}>K</tspan>x
-      </text>
-      <circle cx={x.x} cy={x.y} r={4.5} fill="var(--text)" />
-      <text x={x.x + 8} y={x.y - 8} fill="var(--text)" fontFamily="var(--font-mono)" fontSize={12}>x</text>
-      <text x={8} y={292} fill="var(--text-3)" fontFamily="var(--font-mono)" fontSize={11} className="tabular">
-        {inside ? 'x ∈ K : le projeté est x lui-même' : `⟨x − P_K x, z − P_K x⟩ = ${(inner / 1000).toFixed(2).replace('.', ',')} ≤ 0`}
-      </text>
-    </svg>
+    <section className="tuile overflow-hidden" style={teinteDe(famille)} aria-label="Continuer" data-testid="continuer">
+      <div className="grid items-stretch md:grid-cols-[minmax(0,1fr)_minmax(260px,40%)]">
+        <div className="flex flex-col justify-center gap-1 p-6 md:p-8">
+          {suite ? (
+            <>
+              <p className="text-[13px] text-text-2">{suite.eyebrow}</p>
+              <h2 className="font-serif text-[27px] leading-tight md:text-[31px]">
+                <MathText text={suite.title} />
+              </h2>
+              <p className="text-[14.5px] text-text-2">
+                <MathText text={suite.detail} />
+              </p>
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <LinkButton to={suite.to} variant="primary" className="px-6 py-3 text-[15.5px]">
+                  {suite.action}
+                </LinkButton>
+                {due > 0 && (
+                  <LinkButton to="/revision" className="px-4 py-3">
+                    {due} révision{due > 1 ? 's' : ''} aujourd’hui
+                  </LinkButton>
+                )}
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="text-[13px] text-text-2">Objectif atteint</p>
+              <h2 className="font-serif text-[27px] leading-tight">Tous les exercices de ce chemin sont validés.</h2>
+              <p className="text-[14.5px] text-text-2">Choisis un autre objectif ci-dessous, ou passe un examen.</p>
+              <div className="mt-4 flex flex-wrap gap-3">
+                <LinkButton to="/examen" variant="primary" className="px-6 py-3">Passer un examen</LinkButton>
+                {due > 0 && <LinkButton to="/revision" className="px-4 py-3">{due} révision{due > 1 ? 's' : ''} aujourd’hui</LinkButton>}
+              </div>
+            </>
+          )}
+        </div>
+        {suite && (
+          <div className="teinte hidden items-center justify-center p-5 md:flex">
+            <Vignette id={suite.theoremId} className="max-w-[340px]" />
+          </div>
+        )}
+      </div>
+    </section>
   );
 }
 
-const MODES = [
-  { to: '/labos', title: 'Exploration', body: 'Déplace des points, modifie des paramètres, observe des conséquences exactes.' },
-  { to: '/carte', title: 'Construction de preuve', body: 'Assemble un graphe de propositions et justifie chaque arête.' },
-  { to: '/carte', title: 'Preuve libre', body: 'Rédige ta démonstration en LaTeX ; les limites de l’évaluation sont affichées.' },
-  { to: '/contre-exemples', title: 'Contre-exemples', body: 'Trouve l’hypothèse manquante ou construis ce qui fait tomber l’assertion.' },
-  { to: '/trouver-erreur', title: 'Trouver l’erreur', body: 'Une démonstration complète contient une étape fautive : désigne-la et dis ce qui ne va pas.' },
-  { to: '/examen', title: 'Examen', body: 'Énoncés nouveaux, sans indice, notés sur une grille à cinq critères.' },
-];
+/** Le chemin vers l'objectif : un résultat par étape, la prochaine étape au centre. */
+function Chemin({ chemin, courant }: { chemin: string[]; courant?: string }) {
+  const etats = useEtats();
+  const box = useRef<HTMLOListElement>(null);
+  useEffect(() => {
+    const host = box.current;
+    const el = host?.querySelector<HTMLElement>('[data-courant="true"]');
+    if (host && el) host.scrollLeft = el.offsetLeft - host.clientWidth / 2 + el.clientWidth / 2;
+  }, [courant, chemin]);
+  return (
+    <ol ref={box} className="relative flex gap-0 overflow-x-auto pb-3 pt-1" data-testid="chemin-objectif">
+      {chemin.map((id, i) => {
+        const t = CATALOG_BY_ID.get(id)!;
+        const e = etats.get(id)!;
+        const done = e.mastery.solved > 0;
+        const here = id === courant;
+        const g = ETATS[e.id];
+        return (
+          <li key={id} className="flex shrink-0 items-start" data-courant={here}>
+            {i > 0 && (
+              <svg viewBox="0 0 26 12" className="mt-[38px] h-3 w-[26px] shrink-0" aria-hidden>
+                <path d="M1 6h20M17 2l5 4-5 4" fill="none" stroke={done || here ? 'var(--st-proved)' : 'var(--line-strong)'} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            )}
+            <Link
+              to={`/theoreme/${id}`}
+              className={cx('group block w-[134px] rounded-xl p-1.5 text-center hover:bg-surface-2', here && 'bg-surface-2')}
+              style={teinteDe(famillePrincipale(coursDuResultat(id)))}
+              aria-current={here ? 'step' : undefined}
+            >
+              <span className={cx('teinte block rounded-lg p-1.5', here && 'teinte-forte')} style={here ? { outline: '2px solid var(--accent)', outlineOffset: 1 } : undefined}>
+                <Vignette id={id} className={cx(!done && !here && 'opacity-55')} />
+              </span>
+              <span className="mt-1.5 block text-[12.5px] leading-tight">
+                <MathText text={t.name} />
+              </span>
+              <span className="mt-0.5 block tabular text-[12px]" style={{ color: g.color }}>
+                <span aria-hidden>{g.glyph}</span> {here ? 'Tu es ici' : e.unlocked ? g.label : 'À venir'}
+              </span>
+            </Link>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
 
 export function HomePage() {
+  const goal = useGame((s) => s.save.goal);
+  const setGoal = useGame((s) => s.setGoal);
   const exercises = useGame((s) => s.save.exercises);
-  const lastVisited = useGame((s) => s.save.lastVisited);
-  const now = useGame((s) => s.now);
-  const queue = useReviewQueue();
+  const seen = useGame((s) => s.save.seenScenes);
+  const [choosing, setChoosing] = useState(false);
 
-  const { solved, mastered } = useMemo(() => {
-    const n = now();
-    return {
-      solved: Object.values(exercises).filter((e) => e.solved).length,
-      mastered: THEOREM_CATALOG.filter((t) => theoremMastery(t.id, exercises, n).status === 'maitrise').length,
-    };
-  }, [exercises, now]);
-
-  const total = EXERCISES.length || 102;
+  const objectif = OBJECTIF_BY_ID.get(goal ?? '') ?? OBJECTIFS[0]!;
+  const chemin = useMemo(() => cheminVers(objectif.cibles), [objectif]);
+  const suite = useSuite(chemin);
+  const acquis = chemin.filter((id) => nbValides(id, exercises) > 0).length;
+  const solved = Object.values(exercises).filter((e) => e.solved).length;
+  const scenes = useMemo(() => {
+    const first = SCENES.find((s) => s.id === objectif.scene);
+    const rest = SCENES.filter((s) => s !== first).sort((a, b) => Number(Boolean(seen[a.id])) - Number(Boolean(seen[b.id])));
+    return (first ? [first, ...rest] : rest).slice(0, 4);
+  }, [objectif, seen]);
 
   return (
-    <div className="lab-grid min-h-screen">
-      <div className="max-w-6xl mx-auto px-6 md:px-10 py-10 md:py-14">
-        <div className="grid md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-10 items-center">
-          <div>
-            <p className="font-mono text-xs text-text-3 mb-4">Analyse fonctionnelle · Opérateurs · EDP</p>
-            <h1 className="font-serif text-5xl md:text-6xl leading-[1.04] tracking-tight">ProofLab</h1>
-            <p className="font-serif text-xl text-text-2 mt-5 max-w-xl leading-snug">
-              Tu ne franchis pas un niveau en connaissant la réponse. Tu le franchis en démontrant pourquoi elle est vraie.
+    <div className="mx-auto max-w-6xl px-5 py-8 md:px-10 md:py-10">
+      <header className="mb-6">
+        <h1 className="font-serif text-[34px] leading-tight md:text-[40px]">ProofLab</h1>
+        <p className="mt-1 max-w-2xl font-serif text-[17px] text-text-2">
+          Tu ne franchis pas un niveau en connaissant la réponse. Tu le franchis en démontrant pourquoi elle est vraie.
+        </p>
+      </header>
+
+      <Continuer suite={suite} />
+
+      <section className="mt-9" aria-labelledby="titre-objectif">
+        <div className="mb-2 flex flex-wrap items-end justify-between gap-x-5 gap-y-2">
+          <div className="min-w-0">
+            <h2 id="titre-objectif" className="font-serif text-[22px] leading-tight">Objectif : {objectif.title}</h2>
+            <p className="text-[13.5px] text-text-2">
+              <MathText text={objectif.body} />
             </p>
-            <div className="flex flex-wrap gap-3 mt-7">
-              <LinkButton to={lastVisited ?? '/carte'} variant="primary" className="px-5 py-2.5">
-                {lastVisited ? 'Reprendre' : 'Commencer'}
-              </LinkButton>
-              <LinkButton to="/carte" className="px-5 py-2.5">
-                Ouvrir la carte
-              </LinkButton>
-              {queue.length > 0 && (
-                <LinkButton to="/revision" className="px-5 py-2.5">
-                  Révisions du jour ({queue.length})
-                </LinkButton>
-              )}
-            </div>
           </div>
-          <div className="rounded-lg border border-line bg-surface p-4">
-            <HeroScene />
+          <div className="flex gap-2">
+            <Button onClick={() => setChoosing((v) => !v)} aria-expanded={choosing}>
+              Changer d’objectif
+            </Button>
+            <LinkButton to="/carte">Ouvrir la carte</LinkButton>
           </div>
         </div>
-
-        <div className="grid sm:grid-cols-3 gap-4 mt-12">
-          <div className="rounded-lg border border-line bg-surface p-4">
-            <SectionTitle className="mb-1.5">Exercices validés</SectionTitle>
-            <p className="font-serif text-3xl tabular">
-              {solved}
-              <span className="text-text-3 text-lg"> / {total}</span>
-            </p>
-            <div className="mt-3">
-              <ProgressBar value={solved / total} label="Exercices validés" />
-            </div>
+        {choosing && (
+          <ul className="anim-rise mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {OBJECTIFS.map((o) => (
+              <li key={o.id}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setGoal(o.id);
+                    setChoosing(false);
+                  }}
+                  aria-pressed={o.id === objectif.id}
+                  data-objectif={o.id}
+                  className="tuile flex h-full w-full cursor-pointer items-center gap-3 p-3 text-left"
+                  style={{ ...teinteDe(famillePrincipale(o.cours)), ...(o.id === objectif.id ? { borderColor: 'var(--accent)' } : {}) }}
+                >
+                  <span className="teinte w-[92px] shrink-0 rounded-lg p-1">
+                    <Vignette id={o.vignette} />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block font-serif text-[16.5px] leading-tight">{o.title}</span>
+                    <span className="mt-0.5 block text-[12.5px] leading-snug text-text-2">
+                      <MathText text={o.body} />
+                    </span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="mb-3 flex items-center gap-3">
+          <div className="w-44">
+            <ProgressBar value={acquis / chemin.length} label="Résultats de l’objectif entamés avec succès" />
           </div>
-          <div className="rounded-lg border border-line bg-surface p-4">
-            <SectionTitle className="mb-1.5">Théorèmes maîtrisés</SectionTitle>
-            <p className="font-serif text-3xl tabular">
-              {mastered}
-              <span className="text-text-3 text-lg"> / {THEOREM_CATALOG.length}</span>
-            </p>
-            <div className="mt-3">
-              <ProgressBar value={mastered / THEOREM_CATALOG.length} label="Théorèmes maîtrisés" color="var(--st-proved)" />
-            </div>
-          </div>
-          <div className="rounded-lg border border-line bg-surface p-4">
-            <SectionTitle className="mb-1.5">Le fil conducteur</SectionTitle>
-            <p className="text-sm text-text-2">
-              <Tex>{String.raw`V\hookrightarrow H\simeq H'\hookrightarrow V'`}</Tex> : huit mondes et trente-quatre résultats d’analyse ; puis la géométrie de Lie, <Tex>{String.raw`\mathfrak g=T_eG\xrightarrow{\exp}G`}</Tex>, en trois mondes et onze résultats. Chaque résultat est démontré avant d’être utilisé.
-            </p>
-          </div>
+          <span className="text-[12.5px] tabular text-text-3">
+            {acquis} / {chemin.length} résultats ouverts par une preuve
+          </span>
         </div>
+        <Chemin chemin={chemin} courant={suite?.theoremId} />
+      </section>
 
-        <SectionTitle className="mt-12 mb-3">Six manières de travailler</SectionTitle>
-        <ul className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
-          {MODES.map((m) => (
-            <li key={m.title}>
-              <Link to={m.to} className="block h-full rounded-lg border border-line bg-surface p-3.5 hover:border-line-strong transition-colors">
-                <div className="font-serif text-[17px] mb-1">{m.title}</div>
-                <p className="text-[13px] leading-snug text-text-2">{m.body}</p>
+      <section className="mt-8" aria-labelledby="titre-matieres">
+        <div className="mb-3 flex items-baseline justify-between gap-3">
+          <h2 id="titre-matieres" className="font-serif text-[22px]">Par matière</h2>
+          <Link to="/matieres" className="text-[13.5px] text-accent hover:underline">Tous les cours →</Link>
+        </div>
+        <ul className="grid grid-cols-2 gap-3 md:grid-cols-5">
+          {FAMILLES.map((f) => (
+            <li key={f.id} className="last:col-span-2 md:last:col-span-1">
+              <Link to={`/matieres?famille=${f.id}`} className="tuile h-full overflow-hidden" style={teinteDe(f.id)} data-famille={f.id}>
+                <span className="teinte flex justify-center px-5 py-3">
+                  <Vignette id={VIGNETTE_FAMILLE[f.id]!} kind="cours" className="max-w-[150px]" />
+                </span>
+                <span className="block p-3">
+                  <span className="block font-serif text-[16.5px] leading-tight">{f.title}</span>
+                  <span className="mt-1 block text-[12.5px] leading-snug text-text-2">{f.body}</span>
+                  <span className="mt-1.5 block text-[12px] text-text-3">{coursDeLaFamille(f.id).length} cours</span>
+                </span>
               </Link>
             </li>
           ))}
         </ul>
-      </div>
+      </section>
+
+      <section className="mt-8" aria-labelledby="titre-scenes">
+        <div className="mb-3 flex items-baseline justify-between gap-3">
+          <h2 id="titre-scenes" className="font-serif text-[22px]">À voir en deux minutes</h2>
+          <Link to="/scenes" className="text-[13.5px] text-accent hover:underline">Toutes les scènes →</Link>
+        </div>
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {scenes.map((s) => {
+            const fam = famillePrincipale(coursDeLaScene(s));
+            return (
+              <li key={s.id}>
+                <Link to={`/scenes/${s.id}`} className="tuile h-full overflow-hidden" style={teinteDe(fam)}>
+                  <span className="teinte flex justify-center px-6 py-3">
+                    <Vignette id={s.vignette} className="max-w-[170px]" />
+                  </span>
+                  <span className="block p-3">
+                    <span className="flex items-center justify-between gap-2">
+                      <Pastille id={fam} />
+                      {seen[s.id] && <span className="text-[12px] text-proved">✓ vue</span>}
+                    </span>
+                    <span className="mt-1 block font-serif text-[16px] leading-tight">{s.title}</span>
+                    <span className="mt-1 block text-[12.5px] leading-snug text-text-2">
+                      <MathText text={s.question} />
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <p className="mt-9 border-t border-line pt-4 text-[13px] text-text-3">
+        {solved} exercice{solved > 1 ? 's' : ''} validé{solved > 1 ? 's' : ''} sur {EXERCISES.length}, {THEOREM_CATALOG.length} résultats dans le jeu.{' '}
+        <Link to="/tableau" className="underline hover:text-text">Tableau de bord</Link>. Fonctionne hors ligne : la progression reste sur cet appareil.
+      </p>
     </div>
   );
 }

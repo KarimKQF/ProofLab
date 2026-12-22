@@ -25,6 +25,12 @@ const PlatePage = lazy(() => import('./pages/AtlasPage').then((m) => ({ default:
 const ErrorHuntPage = lazy(() => import('./pages/ErrorHuntPage').then((m) => ({ default: m.ErrorHuntPage })));
 const TrapsPage = lazy(() => import('./pages/TrapsPage').then((m) => ({ default: m.TrapsPage })));
 const DictionaryPage = lazy(() => import('./pages/DictionaryPage').then((m) => ({ default: m.DictionaryPage })));
+const MatieresPage = lazy(() => import('./pages/MatieresPage').then((m) => ({ default: m.MatieresPage })));
+const CoursPage = lazy(() => import('./pages/MatieresPage').then((m) => ({ default: m.CoursPage })));
+const DemontrerPage = lazy(() => import('./pages/DemontrerPage').then((m) => ({ default: m.DemontrerPage })));
+const ScenesPage = lazy(() => import('./pages/ScenesPage').then((m) => ({ default: m.ScenesPage })));
+const ScenePage = lazy(() => import('./pages/ScenesPage').then((m) => ({ default: m.ScenePage })));
+const NotesPage = lazy(() => import('./pages/NotesPage').then((m) => ({ default: m.NotesPage })));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
 
 function RouteTracker() {
@@ -82,6 +88,11 @@ export function App() {
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/carte" element={<MapPage />} />
+            <Route path="/matieres" element={<MatieresPage />} />
+            <Route path="/matieres/:id" element={<CoursPage />} />
+            <Route path="/demontrer" element={<DemontrerPage />} />
+            <Route path="/scenes" element={<ScenesPage />} />
+            <Route path="/scenes/:id" element={<ScenePage />} />
             <Route path="/theoreme/:id" element={<TheoremPage />} />
             <Route path="/preuve/:id" element={<ExercisePage />} />
             <Route path="/preuve-libre/:id" element={<FreeProofPage />} />
@@ -94,6 +105,7 @@ export function App() {
             <Route path="/revision" element={<ReviewPage />} />
             <Route path="/tableau" element={<DashboardPage />} />
             <Route path="/carnet" element={<NotebookPage />} />
+            <Route path="/notes" element={<NotesPage />} />
             <Route path="/reglages" element={<SettingsPage />} />
             <Route path="/libre" element={<FreeModePage />} />
             <Route path="/labos" element={<LabsPage />} />

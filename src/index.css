@@ -4,6 +4,9 @@
 @import '@fontsource-variable/source-serif-4';
 @import '@fontsource-variable/jetbrains-mono';
 
+/* Les notes privées sont ignorées par git, donc par la détection automatique de Tailwind. */
+@source './prive';
+
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 /* ─────────────── Jetons de couleur ─────────────── */
@@ -36,6 +39,16 @@
   /* Échelle divergente des cartes de chaleur (valeurs négatives / positives). */
   --div-neg: #3987e5;
   --div-pos: #d95926;
+
+  /* Familles de matières (palette catégorielle validée, toujours avec une icône et un nom). */
+  --fam-analyse: #338ced;
+  --fam-algebre: #e76624;
+  --fam-geometrie: #00a888;
+  --fam-probabilites: #d28e05;
+  --fam-methodes: #e24d8b;
+  --ombre: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px -12px rgba(0, 0, 0, 0.55);
+  --fond-3d-1: #1c2432;
+  --fond-3d-2: #0d1118;
 }
 
 [data-theme='light'] {
@@ -65,6 +78,15 @@
   --grid: rgba(37, 99, 201, 0.05);
   --div-neg: #2a78d6;
   --div-pos: #eb6834;
+
+  --fam-analyse: #257de0;
+  --fam-algebre: #f47230;
+  --fam-geometrie: #00b894;
+  --fam-probabilites: #f2a600;
+  --fam-methodes: #ee7fac;
+  --ombre: 0 1px 2px rgba(20, 30, 50, 0.06), 0 10px 26px -14px rgba(20, 30, 50, 0.22);
+  --fond-3d-1: #ffffff;
+  --fond-3d-2: #e6ebf3;
 }
 
 @theme inline {
@@ -83,6 +105,11 @@
   --color-proved: var(--st-proved);
   --color-access: var(--st-access);
   --color-invalid: var(--st-invalid);
+  --color-analyse: var(--fam-analyse);
+  --color-algebre: var(--fam-algebre);
+  --color-geometrie: var(--fam-geometrie);
+  --color-probabilites: var(--fam-probabilites);
+  --color-methodes: var(--fam-methodes);
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --font-serif: 'Source Serif 4 Variable', ui-serif, Georgia, serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
@@ -240,4 +267,146 @@ input[type='range'] {
 .term-math {
   text-decoration: none;
   border-bottom: 1px dotted color-mix(in srgb, var(--accent) 65%, transparent);
+}
+
+/* ─────────────── Refonte guidée (22 décembre 2026) ─────────────── */
+
+/* Dans la couche « components » : les utilitaires Tailwind (flex, hidden, max-w-…) gardent le dernier mot. */
+@layer components {
+/* Toile 3D : fond doux, étiquettes lisibles sur n'importe quelle surface. */
+.canvas-3d-fond {
+  background: radial-gradient(120% 100% at 50% 32%, var(--fond-3d-1) 0%, var(--fond-3d-2) 100%);
+}
+.etiquette-3d {
+  text-shadow:
+    0 0 3px var(--fond-3d-2),
+    0 0 3px var(--fond-3d-2),
+    0 0 6px var(--fond-3d-2);
+}
+
+/* Carte cliquable : se soulève légèrement au survol. */
+.tuile {
+  display: block;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  transition:
+    transform 0.16s ease,
+    border-color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+a.tuile:hover,
+button.tuile:hover {
+  transform: translateY(-2px);
+  border-color: var(--line-strong);
+  box-shadow: var(--ombre);
+}
+
+/* Fond teinté par la famille : `--teinte` est posée par le composant. */
+.teinte {
+  background: color-mix(in srgb, var(--teinte, var(--accent)) 11%, var(--surface));
+}
+.teinte-forte {
+  background: color-mix(in srgb, var(--teinte, var(--accent)) 20%, var(--surface));
+}
+.encre-teinte {
+  color: color-mix(in srgb, var(--teinte, var(--accent)) 62%, var(--text));
+}
+
+/* Vignettes : dessins au trait qui suivent le thème. */
+.vignette {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.vignette text {
+  font-family: var(--font-serif);
+  font-style: italic;
+}
+}
+
+/* Réglage actif d'une scène guidée : attire l'œil sans clignoter en boucle. */
+@keyframes appel {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 7px color-mix(in srgb, var(--accent) 0%, transparent);
+  }
+}
+.appel {
+  animation: appel 1.5s ease-out 2;
+}
+
+/* Planches d'opérateurs : sur téléphone, le dessin est réduit de moitié, pas ses textes. */
+@media (max-width: 640px) {
+  .dessin-operateur text {
+    font-size: 21px;
+  }
+}
+
+/* Ne se coupe pas : fin d'une formule et signe qui la suit, « ( » ou « l’ » et formule. */
+.colle {
+  white-space: nowrap;
+}
+
+/* Curseurs plus faciles à attraper. */
+input[type='range'] {
+  height: 26px;
+  cursor: pointer;
+}
+
+/* Figures SVG des planches : jamais plus hautes que l'écran utile. */
+[data-plate-scene] [data-panel] svg[role='img'] {
+  max-height: min(58vh, 560px);
+}
+
+/* Panneaux d'une planche : en grille sur grand écran, en rang à faire glisser sur téléphone. */
+@layer components {
+  .panneaux {
+    display: grid;
+    gap: 12px;
+  }
+  @media (max-width: 767px) {
+    .panneaux {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      margin-inline: -16px;
+      padding-inline: 16px;
+      scroll-padding-inline: 16px;
+    }
+    .panneaux > figure {
+      flex: 0 0 88%;
+      scroll-snap-align: start;
+    }
+    .panneaux > figure:only-child {
+      flex-basis: 100%;
+    }
+  }
+}
+
+/* Barre du bas (téléphone) : laisse la place au geste système. */
+.barre-bas {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (max-width: 767px) {
+  body {
+    scroll-padding-bottom: 76px;
+  }
+}
+
+/* Scènes guidées : la figure prend la hauteur utile de l'écran. */
+.scene-figure {
+  --h-scene: min(66vh, 640px);
+}
+.scene-figure svg[role='img'] {
+  display: block;
+  max-height: var(--h-scene);
+}
+@media (max-width: 1023px) {
+  .scene-figure {
+    --h-scene: 46vh;
+  }
 }

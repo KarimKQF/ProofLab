@@ -236,7 +236,7 @@ function FreeProof({ exercise, variant }: { exercise: Exercise; variant: boolean
                 {aiError && <p className="text-sm text-invalid mt-2" role="alert">{aiError}</p>}
                 {aiText && (
                   <div className="mt-3 rounded border border-line p-3">
-                    <p className="font-mono text-[11px] text-text-3 mb-1">Relecture non formelle</p>
+                    <p className="tabular text-[12px] text-text-3 mb-1">Relecture non formelle</p>
                     <Prose text={aiText} className="text-[14px]" />
                   </div>
                 )}

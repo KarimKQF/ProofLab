@@ -25,7 +25,7 @@ function TaskList() {
   );
   return (
     <div className="max-w-5xl mx-auto px-6 md:px-10 py-9">
-      <PageHeader eyebrow="Mode 4" title="Contre-exemples">
+      <PageHeader title="Contre-exemples">
         Une assertion trop générale ou fausse t’est présentée. Trouve l’hypothèse manquante ou construis ce qui la fait tomber. Chaque réponse est décidée exactement.
       </PageHeader>
       <div className="flex gap-2 mb-4" role="group" aria-label="Filtre">
@@ -36,7 +36,7 @@ function TaskList() {
         {tasks.map((c) => (
           <li key={c.id}>
             <Link to={`/contre-exemples/${c.id}`} className="block h-full rounded-lg border border-line bg-surface p-4 hover:border-line-strong transition-colors">
-              <div className="flex justify-between font-mono text-[11px] text-text-3 mb-1">
+              <div className="flex justify-between tabular text-[12px] text-text-3 mb-1">
                 <span>{c.theoremId ? <MathText text={CATALOG_BY_ID.get(c.theoremId)?.name ?? ''} /> : 'Transversal'}</span>
                 <span style={{ color: progress[c.id]?.solved ? 'var(--st-hyp)' : undefined }}>{progress[c.id]?.solved ? '◆ Résolu' : 'À faire'}</span>
               </div>

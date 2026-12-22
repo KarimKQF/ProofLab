@@ -2,7 +2,9 @@
  * Catalogue fixe : parcours, mondes, identifiants des résultats, graphe de dépendances et
  * références aux documents sources (pages du PDF). Parcours « analyse » : polycopié
  * d'analyse fonctionnelle et EDP (page imprimée = page PDF − 4). Parcours « lie » : cours
- * de géométrie différentielle et groupes de Lie (page imprimée = page PDF − 20).
+ * de géométrie différentielle et groupes de Lie (page imprimée = page PDF − 20). Parcours
+ * « spin » : compléments rédigés pour le jeu, jusqu'à l'article arXiv 2609.08720. Parcours
+ * « proba » : cours de probabilités et processus gaussiens (page imprimée = page PDF − 9).
  *
  * `requires` : résultats que la démonstration utilise (arêtes du DAG, servent au
  * déverrouillage et au contrôle d'utilisation prématurée).
@@ -10,11 +12,16 @@
  * exigés pour déverrouiller le théorème.
  */
 
-export type TrackId = 'analyse' | 'lie';
+export type TrackId = 'analyse' | 'lie' | 'spin' | 'proba';
+
+/** Vocabulaire du parcours : la géométrie spinorielle partage celui de la géométrie de Lie. */
+export const vocabulaireDe = (track: TrackId): 'analyse' | 'lie' => (track === 'lie' || track === 'spin' ? 'lie' : 'analyse');
 
 export const TRACKS: { id: TrackId; title: string; subtitle: string }[] = [
   { id: 'analyse', title: 'Analyse fonctionnelle et EDP', subtitle: 'Polycopié « Compléments d’analyse fonctionnelle, opérateurs et EDP »' },
   { id: 'lie', title: 'Géométrie de Lie', subtitle: 'Cours « Géométrie différentielle, groupes de Lie, symétries » et son atlas visuel' },
+  { id: 'spin', title: 'Géométrie spinorielle', subtitle: 'De la formule de Stokes à l’opérateur de Dirac d’un bord : de quoi lire l’article arXiv 2609.08720' },
+  { id: 'proba', title: 'Probabilités', subtitle: 'Conditionner, moyenner, observer : les probabilités par la mesure et les projections' },
 ];
 
 export interface WorldInfo {
@@ -37,6 +44,11 @@ export const WORLDS: WorldInfo[] = [
   { n: 9, id: 'w9', title: 'Variétés et champs de vecteurs', subtitle: 'Niveaux réguliers, crochet de Lie, Frobenius', track: 'lie' },
   { n: 10, id: 'w10', title: 'Groupes et algèbres de Lie', subtitle: 'Orbites, algèbres matricielles, exponentielle, SO(3) et SU(2)', track: 'lie' },
   { n: 11, id: 'w11', title: 'Symétries et structure symplectique', subtitle: 'Réduction d’ordre, Noether, flots hamiltoniens', track: 'lie' },
+  { n: 12, id: 'w12', title: 'Surfaces et bord', subtitle: 'Stokes, connexion de Levi-Civita, courbure moyenne', track: 'spin' },
+  { n: 13, id: 'w13', title: 'Spineurs', subtitle: 'Algèbre de Clifford, opérateur de Dirac, formule de Lichnerowicz', track: 'spin' },
+  { n: 14, id: 'w14', title: 'Dirac sur un domaine à bord', subtitle: 'Conditions au bord, formule de Reilly, première valeur propre', track: 'spin' },
+  { n: 15, id: 'w15', title: 'Lire un article', subtitle: 'Données initiales et théorème de Raulot (2026)', track: 'spin' },
+  { n: 16, id: 'w16', title: 'Probabilités par la mesure', subtitle: 'Espérance conditionnelle, grands nombres, conditionnement gaussien', track: 'proba' },
 ];
 
 export interface CatalogEntry {
@@ -44,17 +56,17 @@ export interface CatalogEntry {
   n: number;
   world: number;
   name: string;
-  /** « Question résolue en EDP » (carte des 34 résultats, polycopié p. PDF 37). */
+  /** À quoi sert le résultat, en une phrase. */
   use: string;
   requires: string[];
   alsoAllowed?: string[];
   /** Outils admis (hors parcours) sur lesquels repose la démonstration. */
   tools?: string[];
-  /** Page PDF où figure l'énoncé dans le document source. */
-  pdfPage: number;
+  /** Page PDF où figure l'énoncé dans le document source (absente pour un complément). */
+  pdfPage?: number;
   section: string;
-  /** Document source (polycopié par défaut). */
-  doc?: 'polycopie' | 'cours-lie';
+  /** Document source (polycopié par défaut) ; intitulés et décalages dans `sources.ts`. */
+  doc?: 'polycopie' | 'cours-lie' | 'cours-proba' | 'article' | 'complement';
   /** Laboratoire interactif associé, s'il existe. */
   lab?: 'projection' | 'riesz-lax-milgram' | 'convergences' | 'compacite' | 'galerkin' | 'sobolev-trace' | 'groupes-lie';
   /** Planches de l'atlas visuel de géométrie de Lie qui illustrent ce résultat. */
@@ -116,6 +128,24 @@ export const THEOREM_CATALOG: CatalogEntry[] = [
   { id: 'symetries-edo', n: 43, world: 11, name: 'Symétries de Lie et réduction d’une EDO', use: 'Abaisser l’ordre d’une EDO grâce à un groupe de symétries.', requires: ['crochet-lie', 'exponentielle'], pdfPage: 148, section: '39–42', doc: 'cours-lie', atlas: [42, 43, 44, 45, 46, 47] },
   { id: 'noether', n: 44, world: 11, name: 'Théorème de Noether', use: 'Associer une intégrale première à une symétrie variationnelle.', requires: ['symetries-edo'], pdfPage: 188, section: '53', doc: 'cours-lie', atlas: [58, 60, 61] },
   { id: 'flot-hamiltonien', n: 45, world: 11, name: 'Flots hamiltoniens et intégration symplectique', use: 'Préserver la forme symplectique, à l’échelle continue et discrète.', requires: ['crochet-lie', 'noether'], tools: ['formule-cartan'], pdfPage: 199, section: '56, 59', doc: 'cours-lie', lab: 'groupes-lie', atlas: [62, 63, 64, 66, 87] },
+
+  // ───────── Parcours « Géométrie spinorielle » ─────────
+  { id: 'stokes', n: 46, world: 12, name: 'Formule de Stokes', use: 'Transformer une intégrale sur un domaine en intégrale sur son bord.', requires: [], tools: ['theoreme-fondamental', 'tonelli'], pdfPage: 64, section: '13.1', doc: 'cours-lie', atlas: [13, 14, 15, 16] },
+  { id: 'levi-civita', n: 47, world: 12, name: 'Connexion de Levi-Civita', use: 'Dériver et transporter des vecteurs sur un espace courbe.', requires: ['crochet-lie'], pdfPage: 71, section: '15.3', doc: 'cours-lie', atlas: [17, 18, 19, 20] },
+  { id: 'courbure-moyenne', n: 48, world: 12, name: 'Courbure moyenne et variation de l’aire', use: 'Mesurer comment l’aire d’un bord change quand on le pousse.', requires: ['levi-civita'], tools: ['formule-jacobi'], section: '', doc: 'complement', atlas: [20] },
+  { id: 'clifford', n: 49, world: 13, name: 'Algèbre de Clifford et groupe spin', use: 'Faire agir les vecteurs comme des matrices, et relever les rotations.', requires: ['revetement-su2'], section: '', doc: 'complement', atlas: [36] },
+  { id: 'dirac-cercle', n: 50, world: 13, name: 'Opérateur de Dirac du cercle', use: 'Voir sur un exemple complet comment la structure spin change le spectre.', requires: ['clifford', 'adjoint'], tools: ['parseval'], section: '', doc: 'complement', atlas: [79] },
+  { id: 'lichnerowicz', n: 51, world: 13, name: 'Formule de Lichnerowicz', use: 'Relier l’opérateur de Dirac à la courbure scalaire.', requires: ['clifford', 'levi-civita', 'stokes'], section: '', doc: 'complement', atlas: [20] },
+  { id: 'conditions-bord', n: 52, world: 14, name: 'Conditions au bord pour l’opérateur de Dirac', use: 'Choisir la moitié du spineur que l’on a le droit de fixer au bord.', requires: ['clifford', 'stokes'], section: '', doc: 'complement' },
+  { id: 'reilly-spinorielle', n: 53, world: 14, name: 'Formule de Reilly spinorielle', use: 'Comparer l’intérieur d’un domaine et son bord.', requires: ['lichnerowicz', 'courbure-moyenne'], section: '', doc: 'complement' },
+  { id: 'borne-bord', n: 54, world: 14, name: 'Borne de Hijazi–Montiel–Zhang', use: 'Minorer la première valeur propre de Dirac d’un bord par sa courbure moyenne.', requires: ['reilly-spinorielle', 'conditions-bord'], tools: ['cauchy-schwarz', 'probleme-mit'], section: '', doc: 'complement' },
+  { id: 'donnees-initiales', n: 55, world: 15, name: 'Données initiales et condition dominante', use: 'Traduire $\\mu\\ge|J|$ en positivité d’un terme de courbure.', requires: ['lichnerowicz'], section: '', doc: 'complement' },
+  { id: 'raulot', n: 56, world: 15, name: 'Bord d’un jeu de données initiales (Raulot, 2026)', use: 'Lire l’article : une borne spectrale pour la courbure moyenne d’espace-temps.', requires: ['borne-bord', 'donnees-initiales'], pdfPage: 2, section: 'théorème 1', doc: 'article' },
+
+  // ───────── Parcours « Probabilités » (cours de probabilités et processus gaussiens) ─────────
+  { id: 'esperance-conditionnelle', n: 57, world: 16, name: 'Espérance conditionnelle', use: 'Prédire au mieux une variable avec une information partielle.', requires: ['projection'], pdfPage: 14, section: 'chapitre 2', doc: 'cours-proba' },
+  { id: 'grands-nombres', n: 58, world: 16, name: 'Loi des grands nombres', use: 'Justifier qu’une moyenne empirique approche une espérance.', requires: [], tools: ['cauchy-schwarz', 'tonelli'], pdfPage: 17, section: 'chapitre 3', doc: 'cours-proba' },
+  { id: 'vecteurs-gaussiens', n: 59, world: 16, name: 'Conditionnement gaussien', use: 'Mettre à jour une loi gaussienne après une observation.', requires: ['esperance-conditionnelle'], pdfPage: 20, section: 'chapitre 4', doc: 'cours-proba' },
 ];
 
 /** Outils classiques admis : invocables partout, jamais soumis au contrôle de dépendance. */
@@ -147,6 +177,8 @@ export const AUX_TOOLS: Record<string, string> = {
   'formule-cartan': 'Formule de Cartan pour la dérivée de Lie',
   'relevement-homotopies': 'Propriété de relèvement des homotopies d’un revêtement',
   'sphere-simplement-connexe': 'La sphère S³ est simplement connexe',
+  parseval: 'Séries de Fourier : les exponentielles forment une base hilbertienne',
+  'probleme-mit': 'Problème au bord MIT pour l’opérateur de Dirac',
 };
 
 export const CATALOG_BY_ID = new Map(THEOREM_CATALOG.map((t) => [t.id, t]));

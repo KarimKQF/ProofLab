@@ -12,7 +12,7 @@ import { CircleAround, zColor } from './Scene2D';
 type P2 = [number, number];
 
 function Seq({ pts, color, labels = 3, prefix }: { pts: P2[]; color: string; labels?: number; prefix: string }) {
-  const { sx, sy } = usePlot();
+  const { sx, sy, texte } = usePlot();
   const sub = ['₁', '₂', '₃', '₄', '₅', '₆', '₇', '₈'];
   return (
     <g>
@@ -20,7 +20,7 @@ function Seq({ pts, color, labels = 3, prefix }: { pts: P2[]; color: string; lab
         <g key={i} className="anim-rise" style={{ animationDelay: `${i * 0.12}s` }}>
           <circle cx={sx(p[0])} cy={sy(p[1])} r={Math.max(2.5, 5 - i * 0.35)} fill={color} />
           {i < labels && (
-            <text x={sx(p[0]) + 7} y={sy(p[1]) + 14} fontSize={12} fill={color} fontFamily="var(--font-mono)">
+            <text x={sx(p[0]) + 7 * texte} y={sy(p[1]) + 14 * texte} fontSize={12 * texte} fill={color} fontFamily="var(--font-mono)">
               {prefix}
               {sub[i]}
             </text>
@@ -32,12 +32,12 @@ function Seq({ pts, color, labels = 3, prefix }: { pts: P2[]; color: string; lab
 }
 
 function Ring({ at, color, label }: { at: P2; color: string; label?: string }) {
-  const { sx, sy } = usePlot();
+  const { sx, sy, texte } = usePlot();
   return (
     <g>
       <circle cx={sx(at[0])} cy={sy(at[1])} r={6} fill="none" stroke={color} strokeWidth={2} />
       {label && (
-        <text x={sx(at[0]) + 9} y={sy(at[1]) - 8} fontSize={12.5} fill={color} fontFamily="var(--font-mono)">
+        <text x={sx(at[0]) + 9 * texte} y={sy(at[1]) - 8 * texte} fontSize={12.5 * texte} fill={color} fontFamily="var(--font-mono)">
           {label}
         </text>
       )}

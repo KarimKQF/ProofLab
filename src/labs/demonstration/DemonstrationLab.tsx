@@ -16,6 +16,7 @@ import { allowedTheorems } from '@/content/catalog';
 import { trackOfTheorem } from '@/content/dictionnaire';
 import { Button, Card, cx, LinkButton, PageHeader, REVIEW_LABEL, SectionTitle, VERIFICATION_LABEL } from '@/components/ui';
 import { MathText, Prose } from '@/components/Math';
+import { FiltreParcours, type FiltreDeParcours } from '@/components/matieres';
 import { TermScope } from '@/components/glossary/context';
 import { ProofWorkspace } from '@/components/proof/ProofWorkspace';
 import type { ProofSession } from '@/components/proof/useProofSession';
@@ -99,7 +100,7 @@ function findDemo(params: URLSearchParams): DemoItem | null {
 
 export function DemonstrationLab() {
   const [params, setParams] = useSearchParams();
-  const [filter, setFilter] = useState<'tout' | 'analyse' | 'lie'>('tout');
+  const [filter, setFilter] = useState<FiltreDeParcours>('tout');
   const current = findDemo(params);
 
   const byTheorem = useMemo(() => {
@@ -140,32 +141,14 @@ export function DemonstrationLab() {
 
       <div className={cx('grid gap-5', !current && 'lg:grid-cols-[minmax(250px,300px)_minmax(0,1fr)]')}>
         <div className={cx('space-y-3', !showList && 'hidden')}>
-          <div className="flex gap-1.5" role="group" aria-label="Parcours">
-            {(
-              [
-                ['tout', 'Tout'],
-                ['analyse', 'Analyse et EDP'],
-                ['lie', 'Géométrie de Lie'],
-              ] as const
-            ).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={filter === id}
-                onClick={() => setFilter(id)}
-                className={cx('rounded-md border px-2.5 py-1 text-[12.5px] cursor-pointer', filter === id ? 'border-accent bg-accent text-[var(--bg)]' : 'border-line hover:border-line-strong')}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          <FiltreParcours value={filter} onChange={setFilter} />
           <Card className="max-h-[70vh] overflow-auto p-2" data-testid="liste-demonstrations">
             {WORLDS.filter((w) => filter === 'tout' || w.track === filter).map((w) => {
               const items = THEOREM_CATALOG.filter((c) => c.world === w.n && byTheorem.has(c.id));
               if (!items.length) return null;
               return (
                 <div key={w.id} className="mb-2">
-                  <div className="px-2 pb-1 pt-2 font-mono text-[10.5px] uppercase tracking-wider text-text-3">
+                  <div className="px-2 pb-1 pt-2 text-[12px] font-medium text-text-3">
                     Monde {toRoman(w.n)} · {w.title}
                   </div>
                   <ul>
@@ -178,7 +161,7 @@ export function DemonstrationLab() {
                             className={cx('w-full rounded px-2 py-1 text-left text-[13px] hover:bg-surface-2 cursor-pointer', current?.key === d.key && 'bg-surface-2 text-accent')}
                             data-demo={d.key}
                           >
-                            <span className="font-mono text-[11px] text-text-3">{c.n}.</span> <MathText text={c.name} />
+                            <span className="tabular text-[12px] text-text-3">{c.n}.</span> <MathText text={c.name} />
                             <span className="ml-1 text-[11.5px] text-text-3">· {d.label}</span>
                           </button>
                         </li>
@@ -224,7 +207,7 @@ function Welcome({ onPick }: { onPick: (d: DemoItem) => void }) {
           Commencer par une démonstration courte →
         </button>
       </p>
-      <p className="text-text-3">{DEMOS.length} démonstrations jouables, dans les deux parcours.</p>
+      <p className="text-text-3">{DEMOS.length} démonstrations jouables, dans les quatre parcours.</p>
     </Card>
   );
 }
@@ -298,7 +281,7 @@ function DemoRun({ item }: { item: DemoItem }) {
   return (
     <TermScope track={track}>
       <Card className="mb-4 p-4">
-        <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2 font-mono text-[11px] text-text-3">
+        <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2 tabular text-[12px] text-text-3">
           <span>
             Résultat {cat.n} · <Link to={`/theoreme/${cat.id}`} className="hover:text-text-2 hover:underline"><MathText text={cat.name} /></Link> · {item.label}
           </span>
@@ -314,7 +297,7 @@ function DemoRun({ item }: { item: DemoItem }) {
         <Prose text={item.statement} className="font-serif text-[16px] leading-relaxed" terms={{ exclude: [`resultat-${item.theoremId}`] }} />
         {item.scopeNote && (
           <p className="mt-2 text-[13px] text-text-2" data-testid="portee-demo">
-            <span className="font-mono text-[11px] text-text-3">Portée : </span>
+            <span className="tabular text-[12px] text-text-3">Portée : </span>
             <MathText text={item.scopeNote} />
           </p>
         )}
@@ -340,7 +323,7 @@ function DemoRun({ item }: { item: DemoItem }) {
               )}
               data-effacement={l}
             >
-              <span className="font-mono text-[11px] opacity-75">{i + 1}.</span> {FADING_META[l].label}
+              <span className="tabular text-[12px] opacity-75">{i + 1}.</span> {FADING_META[l].label}
               {fading.reached.includes(l) && <span aria-label="étape réussie"> ✓</span>}
             </button>
           ))}

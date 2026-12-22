@@ -19,6 +19,13 @@ export type DicoDomain =
   | 'varietes'
   | 'groupes'
   | 'symetries'
+  | 'riemann'
+  | 'fibres'
+  | 'representations'
+  | 'spin'
+  | 'probabilites'
+  | 'processus'
+  | 'statistique'
   | 'outils'
   | 'resultats';
 
@@ -33,6 +40,13 @@ export const DOMAIN_LABEL: Record<DicoDomain, string> = {
   varietes: 'Variétés et champs de vecteurs',
   groupes: 'Groupes et algèbres de Lie',
   symetries: 'Symétries et structure symplectique',
+  riemann: 'Géométrie riemannienne',
+  fibres: 'Fibrés et connexions',
+  representations: 'Représentations',
+  spin: 'Géométrie spinorielle',
+  probabilites: 'Probabilités',
+  processus: 'Processus stochastiques',
+  statistique: 'Statistique et apprentissage',
   outils: 'Outils admis',
   resultats: 'Résultats du jeu',
 };
@@ -48,6 +62,13 @@ export const DOMAIN_ORDER: DicoDomain[] = [
   'varietes',
   'groupes',
   'symetries',
+  'riemann',
+  'fibres',
+  'representations',
+  'spin',
+  'probabilites',
+  'processus',
+  'statistique',
   'outils',
   'resultats',
 ];
@@ -75,6 +96,11 @@ export interface DicoEntry {
   /** Intitulé affiché (texte mixte). */
   term: string;
   domain: DicoDomain;
+  /**
+   * Cours auxquels la notion appartient (le principal d'abord), séparés par des espaces.
+   * Les entrées d'origine sont classées dans `matieres/classement-notions.ts`.
+   */
+  cours?: string;
   /** Réservé à un parcours (homonymes) ; absent : les deux parcours. */
   track?: DicoTrack;
   /** Formes repérées dans les énoncés, en minuscules (« continue », « continuité »…). */

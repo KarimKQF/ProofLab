@@ -4,10 +4,10 @@
  * déplacement ; mesures → intégration. Un exemple vivant sur le cercle relie les trois
  * premiers objets : p, v = c·Jp, α = dθ, α(v) = c.
  */
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PlateScene } from '../PlateScene';
-import { Arrow, C, Caption, Circle, DragOnCurve, f2, Label, Plot, Slider } from '../kit2d';
+import { Arrow, C, Caption, Circle, DragOnCurve, f2, Label, Plot, Slider, useTexte } from '../kit2d';
 import { TAU } from '../math';
 import { MathText } from '@/components/Math';
 
@@ -36,28 +36,34 @@ export default function P23() {
     setVisited((v) => new Set([...v, id]));
   };
   const node = NODES.find((n) => n.id === sel)!;
+  const svg = useRef<SVGSVGElement>(null);
+  // Sur un téléphone, les cases et leurs textes grandissent, et les verbes passent au-dessus des cases.
+  const t = useTexte(svg, 560);
+  const serre = t > 1.2;
   const W = 150;
-  const H = 46;
-  const pos = (n: Node): [number, number] => [12 + n.x * 196, 22 + (1 - n.y) * 118];
+  const H = 46 * t;
+  const haut = serre ? 14 * t : 22;
+  const pas = H + 72;
+  const pos = (n: Node): [number, number] => [12 + n.x * 196, haut + (1 - n.y) * pas];
 
   const map = (
     <div>
-      <svg viewBox="0 0 560 196" className="w-full" role="group" aria-label="Carte des objets géométriques">
+      <svg ref={svg} viewBox={`0 0 560 ${haut + pas + H + 10}`} className="w-full" role="group" aria-label="Carte des objets géométriques">
         <defs>
           <marker id="fleche23" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
             <path d="M0,0 L8,4 L0,8 Z" fill="var(--text-3)" />
           </marker>
         </defs>
-        {EDGES.map(([f, t, lab]) => {
+        {EDGES.map(([f, vers, lab]) => {
           const A = pos(NODES.find((n) => n.id === f)!);
-          const B = pos(NODES.find((n) => n.id === t)!);
+          const B = pos(NODES.find((n) => n.id === vers)!);
           const horiz = A[1] === B[1];
           const [x1, y1, x2, y2] = horiz ? [A[0] + W, A[1] + H / 2, B[0] - 2, B[1] + H / 2] : [A[0] + W / 2, A[1] + H, B[0] + W / 2, B[1] - 2];
           return (
-            <g key={f + t}>
+            <g key={f + vers}>
               <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--text-3)" strokeWidth={1.4} markerEnd="url(#fleche23)" />
               {lab && (
-                <text x={(x1 + x2) / 2} y={y1 - 6} textAnchor="middle" fontSize={11} fill="var(--text-3)">
+                <text x={(x1 + x2) / 2} y={serre ? A[1] - 5 * t : y1 - 6} textAnchor="middle" fontSize={11 * t} fill="var(--text-3)">
                   {lab}
                 </text>
               )}
@@ -70,10 +76,10 @@ export default function P23() {
           return (
             <g key={n.id} role="button" tabIndex={0} aria-pressed={on} aria-label={n.title} data-node={n.id} style={{ cursor: 'pointer' }} onClick={() => choose(n.id)} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), choose(n.id))}>
               <rect x={x} y={y} width={W} height={H} rx={7} fill={n.color} fillOpacity={on ? 0.32 : 0.1} stroke={n.color} strokeWidth={on ? 2.4 : 1.4} />
-              <text x={x + W / 2} y={y + 19} textAnchor="middle" fontSize={13} fill="var(--text)">
+              <text x={x + W / 2} y={y + 19 * t} textAnchor="middle" fontSize={13 * t} fill="var(--text)">
                 {n.title}
               </text>
-              <text x={x + W / 2} y={y + 36} textAnchor="middle" fontSize={11} fill="var(--text-2)" fontStyle="italic">
+              <text x={x + W / 2} y={y + 36 * t} textAnchor="middle" fontSize={11 * t} fill="var(--text-2)" fontStyle="italic">
                 {n.id === 'variete' ? 'p ∈ M' : n.id === 'directions' ? 'v ∈ TₚM' : n.id === 'mesures' ? 'α ∈ T*ₚM' : n.id === 'deplacement' ? 'flot et transport' : 'formes et Stokes'}
               </text>
             </g>
@@ -87,7 +93,7 @@ export default function P23() {
         <p className="mt-1 text-text-2">{node.text}</p>
         <p className="mt-1.5 flex flex-wrap gap-1.5">
           {node.plates.map((n) => (
-            <Link key={n} to={`/atlas/${n}`} className="rounded border border-line px-1.5 py-0.5 font-mono text-[11.5px] hover:border-line-strong">
+            <Link key={n} to={`/atlas/${n}`} className="rounded border border-line px-1.5 py-0.5 tabular text-[12px] hover:border-line-strong">
               Planche {n}
             </Link>
           ))}

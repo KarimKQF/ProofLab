@@ -322,8 +322,23 @@ export const OUTILS: DicoEntry[] = [
     forms: ['parseval', 'égalité de parseval', 'identité de parseval'],
     definition: t`Pour une base hilbertienne $(e_k)$ : $\|u\|^2=\sum_k|\langle u,e_k\rangle|^2$ et $\langle u,v\rangle=\sum_k\langle u,e_k\rangle\overline{\langle v,e_k\rangle}$.`,
     complements: [
+      { kind: 'exemple', text: t`Séries de Fourier : les $\frac1{\sqrt{2\pi}}e^{ik\theta}$, $k\in\mathbb Z$, forment une base hilbertienne de $L^2(0,2\pi)$.` },
       { kind: 'exemple', text: t`Sur la base propre du laplacien de Dirichlet : $\|\nabla u\|_{L^2}^2=\sum_k\lambda_k|\langle u,e_k\rangle|^2$ pour $u\in H^1_0$.` },
     ],
     related: ['base-hilbertienne', 'resultat-plancherel'],
+  },
+  {
+    id: 'outil-probleme-mit',
+    term: 'Problème au bord MIT',
+    domain: 'outils',
+    cours: 'spin edp',
+    forms: ['problème au bord mit', 'problème mit'],
+    definition: t`Sur un domaine compact spin $\Omega$ de bord $\Sigma$, avec $P_+=\frac12(1+i\nu\cdot)$ : pour tout spineur lisse $\varphi_+$ de l'image de $P_+$ le long de $\Sigma$, il existe un unique spineur lisse $\psi$ avec $D\psi=0$ dans $\Omega$ et $P_+\psi=\varphi_+$ sur $\Sigma$.`,
+    complements: [
+      { kind: 'attention', text: 'Admis : la preuve demande la théorie des problèmes au bord elliptiques pour les opérateurs du premier ordre (Bär–Ballmann).' },
+      { kind: 'montrer', text: t`L'unicité, elle, se démontre dans le jeu : c'est la formule de Green appliquée à $\psi$.` },
+    ],
+    prerequisites: ['operateur-dirac', 'projecteur'],
+    related: ['resultat-conditions-bord', 'resultat-borne-bord', 'condition-bord-chirale'],
   },
 ];

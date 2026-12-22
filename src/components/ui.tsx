@@ -68,7 +68,7 @@ export function Card({ className, children, ...rest }: { className?: string; chi
 }
 
 export function SectionTitle({ children, className }: { children: ReactNode; className?: string }) {
-  return <h2 className={cx('font-mono text-[11px] uppercase tracking-[0.14em] text-text-3', className)}>{children}</h2>;
+  return <h2 className={cx('text-[13.5px] font-medium text-text-2', className)}>{children}</h2>;
 }
 
 export function PageHeader({
@@ -82,7 +82,7 @@ export function PageHeader({
 }) {
   return (
     <header className="mb-7">
-      {eyebrow && <div className="font-mono text-xs text-text-3 mb-1.5">{eyebrow}</div>}
+      {eyebrow && <div className="mb-1.5 text-[13px] text-text-3">{eyebrow}</div>}
       <h1 className="font-serif text-3xl md:text-[34px] leading-tight text-text">{title}</h1>
       {children && <div className="mt-2 text-text-2 max-w-3xl">{children}</div>}
     </header>
@@ -103,7 +103,7 @@ export const STATUS_META: Record<NodeStatus, { label: string; color: string; bg:
 export function StatusBadge({ status, className }: { status: NodeStatus; className?: string }) {
   const m = STATUS_META[status];
   return (
-    <span className={cx('inline-flex items-center gap-1 text-[11px] font-mono whitespace-nowrap', className)} style={{ color: m.color }}>
+    <span className={cx('inline-flex items-center gap-1 tabular text-[12px] whitespace-nowrap', className)} style={{ color: m.color }}>
       <span aria-hidden>{m.glyph}</span>
       {m.label}
     </span>
@@ -135,7 +135,7 @@ export function ProgressBar({ value, label, color = 'var(--accent)' }: { value: 
 
 export function Chip({ children, className, style }: { children: ReactNode; className?: string; style?: React.CSSProperties }) {
   return (
-    <span className={cx('inline-flex items-center gap-1 rounded border border-line px-1.5 py-0.5 font-mono text-[11px] text-text-2', className)} style={style}>
+    <span className={cx('inline-flex items-center gap-1 rounded border border-line px-1.5 py-0.5 tabular text-[12px] text-text-2', className)} style={style}>
       {children}
     </span>
   );
@@ -145,7 +145,9 @@ export const VERIFICATION_LABEL = {
   polycopie: 'Démonstration du polycopié',
   'polycopie-corrige': 'Polycopié corrigé (erreur signalée)',
   'cours-lie': 'Démonstration du cours de géométrie de Lie',
-  complement: 'Complément, absent du document source',
+  'cours-proba': 'Démonstration du cours de probabilités',
+  article: 'Énoncé d’un article ; la partie démontrée est précisée',
+  complement: 'Complément rédigé pour ProofLab',
 } as const;
 
 export const REVIEW_LABEL = {
@@ -158,15 +160,4 @@ export function formatDate(ts: number | null | undefined): string {
   return new Date(ts).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-export function pdfRef(pdfPage?: number, doc: 'polycopie' | 'cours-lie' = 'polycopie'): string {
-  if (!pdfPage) return '';
-  const printed = pdfPage - (doc === 'cours-lie' ? 20 : 4);
-  return printed >= 1 ? `p. ${printed} (PDF ${pdfPage})` : `PDF ${pdfPage}`;
-}
-
-/** Référence lisible d'une source : polycopié, cours de géométrie de Lie, ou complément. */
-export function sourceRef(source: { doc: 'polycopie' | 'cours-lie' | 'complement'; pdfPage?: number }): string {
-  if (source.doc === 'polycopie') return `Polycopié ${pdfRef(source.pdfPage)}`;
-  if (source.doc === 'cours-lie') return `Cours de géométrie de Lie ${pdfRef(source.pdfPage, 'cours-lie')}`;
-  return 'Complément';
-}
+export { catalogRef, pdfRef, sourceRef } from '@/content/sources';

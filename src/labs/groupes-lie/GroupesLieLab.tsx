@@ -7,6 +7,7 @@
 import { useSearchParams } from 'react-router-dom';
 import { cx } from '@/components/ui';
 import { LIE_SCENES, type LieSceneId } from '@/content/atlas';
+import { GuideLabo } from '../GuideLabo';
 import { LabShell, MathText } from '../kit';
 import { CommutatorScene } from './scenes/CommutatorScene';
 import { CoverScene } from './scenes/CoverScene';
@@ -59,6 +60,7 @@ export function GroupesLieLab() {
         ))}
       </div>
       <div role="tabpanel" aria-label={LIE_SCENES.find((s) => s.id === scene)!.label} key={scene}>
+        <GuideLabo id={`groupes-lie:${scene}`} />
         <Scene />
       </div>
     </LabShell>

@@ -5,7 +5,7 @@
  */
 import { useState } from 'react';
 import { PlateScene } from '../PlateScene';
-import { C, Caption, ClippedCurve, Dot, DraggablePoint, f2, Plot, Slider } from '../kit2d';
+import { C, Caption, ClippedCurve, Dot, DraggablePoint, f2, Label, Plot, Slider } from '../kit2d';
 import { linspace } from '../math';
 
 const DOM1: [number, number, number, number] = [0, 3.2, 0, 2.4];
@@ -43,7 +43,8 @@ export default function P47() {
           <ClippedCurve key={c} points={us.map((v) => [v, c * v])} domain={DOM2} color={C.faint} width={1.2} />
         ))}
         <ClippedCurve points={us.map((v) => [v, Cc * v])} domain={DOM2} color={C.teal} width={2.4} />
-        {u <= 3 && <Dot x={u} y={p} color={C.orange} label="(u(x), u′(x))" r={5} />}
+        {u <= 3 && <Dot x={u} y={p} color={C.orange} r={5} />}
+        {u <= 3 && <Label x={u} y={p} text="(u(x), u′(x))" color={C.orange} anchor={u > 1.5 ? 'end' : 'start'} dx={u > 1.5 ? -8 : 8} dy={-9} />}
       </Plot>
       <Caption>{String.raw`Plan $(u,p)$ : l'équation réduite $p\,\frac{dp}{du}=\frac{p^2}{u}$ a pour solutions les droites $p=Cu$.`}</Caption>
     </div>

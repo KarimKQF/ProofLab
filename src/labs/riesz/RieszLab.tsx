@@ -85,7 +85,7 @@ function Hypothesis({ state, title, children }: { state: 'ok' | 'missing' | 'tod
     <div className="rounded-md border border-line p-3" style={{ borderLeft: `3px solid ${color}` }}>
       <div className="flex justify-between gap-2 mb-1.5">
         <span className="text-[14px] font-medium"><MathText text={title} /></span>
-        <span className="font-mono text-[11px]" style={{ color }}>{label}</span>
+        <span className="tabular text-[12px]" style={{ color }}>{label}</span>
       </div>
       {children}
     </div>
@@ -330,7 +330,7 @@ export function RieszLab() {
 
   return (
     <LabShell
-      eyebrow="B"
+      eyebrow="B" guide="riesz-lax-milgram"
       title="Riesz et Lax–Milgram"
       intro={<MathText text={String.raw`Sur $\mathbb R^${dim}$ muni de $\langle x,y\rangle_G=x^{\mathsf T}Gy$, la forme $a(x,y)=x^{\mathsf T}Ay$ et $\ell(x)=c^{\mathsf T}x$. Les conclusions ne sont établies qu'une fois les hypothèses vérifiées : coercivité et symétrie sont indépendantes.`} />}
     >

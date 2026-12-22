@@ -6,6 +6,8 @@ import { MathText, Prose } from '@/components/Math';
 import { TermScope } from '@/components/glossary/context';
 import { Button, Card, LinkButton, PageHeader, SectionTitle } from '@/components/ui';
 import { CATALOG_BY_ID } from '@/content/catalog';
+import { GUIDES_OPERATEURS } from '@/content/guides-operateurs';
+import { GuideLabo } from '@/labs/GuideLabo';
 import { NotFoundPage } from './NotFoundPage';
 
 function Plate({ plate }: { plate: OperatorPlate }) {
@@ -18,6 +20,7 @@ function Plate({ plate }: { plate: OperatorPlate }) {
       <PageHeader eyebrow={<Link to="/atlas" className="hover:underline">Atlas visuel · Opérateurs · {index + 1} / {OPERATOR_PLATES.length}</Link>} title={<MathText text={plate.title} />}><MathText text={plate.description} /></PageHeader>
       <div className="grid lg:grid-cols-[minmax(0,1fr)_270px] gap-5 items-start">
         <div className="space-y-5 min-w-0">
+          <GuideLabo id={`operateurs:${plate.id}`} gestes={GUIDES_OPERATEURS[plate.id]} className="mb-0" />
           <Card className="p-4 md:p-5"><OperatorScene key={plate.id} id={plate.id} /></Card>
           <Card className="p-5 overflow-x-auto"><SectionTitle className="mb-3">Le modèle mathématique</SectionTitle><Prose text={plate.formula} className="text-sm leading-relaxed" terms /></Card>
           <Card className="p-5"><SectionTitle className="mb-3">Lire la figure</SectionTitle><Prose text={plate.reading} className="text-sm leading-relaxed" terms /></Card>

@@ -44,6 +44,9 @@ export function Scene3D({
   );
 }
 
+/** Three.js attend des couleurs de sommets linéaires ; les nôtres sont écrites en sRGB. */
+const lineaire = (c: number): number => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+
 /**
  * Surface paramétrée (u, v) ↦ f(u, v), maillée en triangles. `deps` déclenche la
  * reconstruction (par défaut : la fonction et les bornes).
@@ -88,9 +91,9 @@ export function ParamSurface({
         pos[k + 2] = Number.isFinite(p[2]) ? p[2]! : 0;
         if (col && colorAt) {
           const c = colorAt(uu, vv);
-          col[k] = c[0];
-          col[k + 1] = c[1];
-          col[k + 2] = c[2];
+          col[k] = lineaire(c[0]);
+          col[k + 1] = lineaire(c[1]);
+          col[k + 2] = lineaire(c[2]);
         }
         k += 3;
       }

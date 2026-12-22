@@ -142,6 +142,14 @@ Légende des colonnes : **Vue** 2D, 3D ou 2D + 3D ; **Geste** ce que l'on manipu
 | 89 | 2D | point initial (glissé), suivi de l'orbite | libration, séparatrice (H = 1), rotation ; période elliptique |
 | 90 | 2D + 3D | finesse ; nœud | fonction chapeau affine par triangle (support de 8 ou 4 triangles) ; erreur d'interpolation en h² |
 
+## Lecture guidée (22 décembre 2026)
+
+- La figure occupe toute la largeur ; les observations se font **une par une** : une consigne courte (`gestes.ts`), le réglage concerné, puis ce qu'il fallait voir, et enfin la formule. « Tout voir d'un coup » rend l'affichage complet.
+- Une observation n'est validée que par un geste : celles que l'état initial réalise déjà ne sont plus cochées à l'ouverture.
+- Les textes grandissent quand la figure rétrécit, et une figure laisse défiler la page au doigt (`docs/MATIERES_SCENES_GUIDES.md`, § 5).
+- La page Atlas se filtre aussi par matière (`?matiere=…`) et réunit les 90 planches de Lie et les 12 planches des opérateurs.
+- Corrigé au passage : les planches 34 et 73 affichaient « 22π » au lieu de « 4π ».
+
 ## État
 
 Au 14 novembre 2026 :

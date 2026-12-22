@@ -56,6 +56,12 @@ Les résultats 35 à 45 (`worlds/w9` à `w11`) citent le cours de géométrie de
 
 **Obligation supplémentaire** : tout contrôle fermé d’un module Lie doit avoir son recalcul indépendant dans `src/tests/content/lie-calculs.test.ts` (table `RECOMPUTED`, clé `exercice#nœud`, `exercice#variant#nœud`, `exercice#variant-closed#i` ou `contre-exemple#ce`) ; sinon le test échoue. Le champ `atlas` du catalogue liste les planches de l’atlas qui relèvent du résultat.
 
+## Parcours spinoriel et probabilités
+
+Les résultats 46 à 59 (`worlds/w12` à `w16`) suivent la même règle de recalcul que le parcours Lie, dans `src/tests/content/spin-proba-calculs.test.ts`. Sources : `lie(page, …)`, `article(page, …)`, `proba(page, …)` ou `complement(…)`. Conventions de signe (normale sortante, $v\cdot v=-|v|^2$, opérateur du bord) : `docs/PARCOURS_SPIN_PROBA.md`. La condition dominante s'écrit $\mu\ge|J|$, sans vocabulaire physique.
+
+Tout nouveau résultat se classe dans `src/content/matieres/classement-jeu.ts` (un ou plusieurs cours, le principal d'abord) et reçoit une vignette (`src/components/vignettes/dessins-resultats.tsx`) ; un test refuse un oubli.
+
 ## LaTeX dans les gabarits
 
 Utiliser `t` : `` t`$\|x\|$` ``. Attention, un dollar suivi d'une accolade (`${`) déclenche une interpolation : écrire `$\{u\}$`, ou insérer une espace. Une apostrophe dactylographique `'` est sans risque dans un gabarit. Les textes sans LaTeX peuvent rester entre guillemets simples, avec l'apostrophe typographique `’`.
@@ -73,7 +79,7 @@ Le validateur contrôle : conformité au schéma, compilation LaTeX, vocabulaire
 
 ## Ajouter une notion au dictionnaire
 
-Une notion employée dans un énoncé devient cliquable si une entrée de `src/content/dictionnaire/` la déclare dans ses `forms` (en minuscules : singulier, pluriel, féminin). Préférer une forme longue précise (« opérateur fermé ») à un mot isolé ambigu ; réserver une entrée à un parcours (`track: 'analyse'` ou `'lie'`) quand le même mot a deux sens. Une définition déjà présente dans le carnet se reprend par `from: '<id>'`. Vérifier avec `npx vitest run src/tests/content/dictionnaire.test.ts`. Détails : `docs/DICTIONNAIRE_ET_BLOCS.md`.
+Une notion employée dans un énoncé devient cliquable si une entrée de `src/content/dictionnaire/` la déclare dans ses `forms` (en minuscules : singulier, pluriel, féminin). Préférer une forme longue précise (« opérateur fermé ») à un mot isolé ambigu ; réserver une entrée à un parcours (`track: 'analyse'` ou `'lie'`) quand le même mot a deux sens. Une notion se range dans un ou plusieurs cours (champ `cours`, ou `src/content/matieres/classement-notions.ts`). Une définition déjà présente dans le carnet se reprend par `from: '<id>'`. Vérifier avec `npx vitest run src/tests/content/dictionnaire.test.ts`. Détails : `docs/DICTIONNAIRE_ET_BLOCS.md`.
 
 ## Ajouter une démonstration de résultat
 

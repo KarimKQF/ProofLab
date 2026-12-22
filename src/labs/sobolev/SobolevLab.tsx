@@ -87,7 +87,7 @@ export function SobolevLab() {
 
   return (
     <LabShell
-      eyebrow="F"
+      eyebrow="F" guide="sobolev-trace"
       title="Sobolev et traces"
       intro={<MathText text={String.raw`Fonctions de $H^1(\Omega)$ sur $\Omega=]0,1[^2$ : surface, niveaux, coupes, gradient, et trace sur les quatre côtés. Le théorème de trace relie $H^1(\Omega)$ à $H^{1/2}(\partial\Omega)$ ; son noyau est $H^1_0(\Omega)$.`} />}
     >

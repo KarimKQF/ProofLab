@@ -42,7 +42,7 @@ export function DimensionLadder() {
           {playing ? '❚❚' : '▶'}
         </Button>
         <Button className="px-2 py-1" disabled={i >= 3} onClick={() => setI(i + 1)} aria-label="Dimension suivante">▶▶</Button>
-        <ol className="ml-2 flex flex-wrap gap-1 text-[12px] font-mono">
+        <ol className="ml-2 flex flex-wrap gap-1 tabular text-[12px]">
           {TITLES.map((t, k) => (
             <li key={k}>
               <button type="button" onClick={() => setI(k)} aria-current={k === i ? 'step' : undefined} className={k === i ? 'rounded border border-accent px-1.5 py-0.5' : 'rounded border border-line px-1.5 py-0.5 text-text-3'}>

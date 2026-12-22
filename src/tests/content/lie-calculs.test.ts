@@ -11,7 +11,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { THEOREM_MODULES } from '@/content';
-import { THEOREM_CATALOG } from '@/content/catalog';
+import { THEOREM_CATALOG, WORLDS } from '@/content/catalog';
 import type { ClosedCheckData } from '@/content/schema';
 import { parseRational, toNumber } from '@/core/math/rational';
 
@@ -588,7 +588,8 @@ interface Found {
 }
 
 function lieChecks(): Found[] {
-  const lie = new Set(THEOREM_CATALOG.filter((e) => e.doc === 'cours-lie').map((e) => e.id));
+  const mondes = new Set(WORLDS.filter((w) => w.track === 'lie').map((w) => w.n));
+  const lie = new Set(THEOREM_CATALOG.filter((e) => mondes.has(e.world)).map((e) => e.id));
   const out: Found[] = [];
   for (const m of THEOREM_MODULES) {
     if (!lie.has(m.theorem.id)) continue;

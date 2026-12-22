@@ -150,7 +150,7 @@ describe('Laboratoire H — démonstration en blocs', () => {
     fireEvent.click(screen.getByTestId('lire-preuve'));
     const written = screen.getByTestId('preuve-redigee');
     expect(written.textContent).toMatch(/\(10\)/);
-    expect(written.textContent).toMatch(/Supposons par l'absurde/);
+    expect(written.textContent).toMatch(/Supposons par l’absurde/);
     // Le laboratoire n'écrit rien dans la progression des exercices.
     expect(useGame.getState().save.exercises).toEqual({});
   });

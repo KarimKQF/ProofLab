@@ -77,7 +77,7 @@ export default function P73() {
         {lifts.map((k) => (
           <g key={k}>
             <Segment a={[START + k * TAU, 0]} b={[START + k * TAU, 1.08]} color={k === 0 ? C.muted : C.faint} width={1} dash="4 4" />
-            <Label x={START + k * TAU} y={-0.32} text={k === 0 ? 'départ' : `départ ${k > 0 ? '+' : '−'} ${Math.abs(k) === 1 ? '' : Math.abs(k)}2π`} color={C.muted} size={10.5} anchor="middle" />
+            <Label x={START + k * TAU} y={-0.32} text={k === 0 ? 'départ' : `départ ${k > 0 ? '+' : '−'} ${2 * Math.abs(k)}π`} color={C.muted} size={10.5} anchor="middle" />
           </g>
         ))}
         {N > 1 && <Curve points={trail} color={C.teal} width={2} />}

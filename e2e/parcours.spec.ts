@@ -71,7 +71,7 @@ test('navigation : accueil, carte, monde, fiche, exercice', async ({ page }) => 
   await page.getByRole('link', { name: 'Ouvrir la carte' }).click();
   await expect(page.getByRole('heading', { name: 'Carte de la théorie' })).toBeVisible();
   // 34 résultats d'analyse et 11 de géométrie de Lie.
-  await expect(page.locator('[data-theorem]')).toHaveCount(45);
+  await expect(page.locator('[data-theorem]')).toHaveCount(59);
   await page.locator('[data-theorem="projection"]').click();
   await expect(page.getByRole('heading', { name: 'Projection sur un convexe fermé' })).toBeVisible();
   // Formules rendues par KaTeX.
@@ -133,7 +133,7 @@ test('indices gradués et retrait d’hypothèse', async ({ page }) => {
   await expect(page.getByRole('button', { name: /Indice 2/ })).toBeVisible();
   await page.getByTestId('remove-ferme').check();
   await expect(page.getByText('Le théorème ne peut plus être invoqué', { exact: false })).toBeVisible();
-  await expect(page.getByText('Contre-exemple').first()).toBeVisible();
+  await expect(page.getByText('Contre-exemple', { exact: true })).toBeVisible();
 });
 
 test('sauvegarde : export puis import validé', async ({ page }) => {
@@ -148,6 +148,32 @@ test('sauvegarde : export puis import validé', async ({ page }) => {
   // Un fichier malformé est refusé sans rien modifier.
   await page.locator('input[type=file]').setInputFiles({ name: 'faux.json', mimeType: 'application/json', buffer: Buffer.from('{"schemaVersion": 99}') });
   await expect(page.getByText(/Format de sauvegarde non reconnu/)).toBeVisible();
+});
+
+test('sauvegarde locale illisible : mise de côté, jamais perdue', async ({ page }) => {
+  await page.goto('/#/reglages');
+  await expect(page.getByRole('button', { name: 'Exporter' })).toBeVisible();
+  const base = (mode: 'ecrire' | 'lire') =>
+    page.evaluate(
+      (m) =>
+        new Promise<unknown>((resolve, reject) => {
+          const req = indexedDB.open('prooflab', 1);
+          req.onerror = () => reject(req.error);
+          req.onsuccess = () => {
+            const s = req.result.transaction('kv', 'readwrite').objectStore('kv');
+            const r = m === 'ecrire' ? s.put({ schemaVersion: 99, tresor: 'à garder' }, 'save') : s.get('save-illisible');
+            r.onsuccess = () => {
+              req.result.close();
+              resolve(r.result);
+            };
+          };
+        }),
+      mode,
+    );
+  await base('ecrire');
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Exporter' })).toBeVisible();
+  await expect.poll(() => base('lire')).toEqual({ schemaVersion: 99, tresor: 'à garder' });
 });
 
 test('navigation au clavier', async ({ page }) => {

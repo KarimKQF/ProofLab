@@ -90,13 +90,13 @@ function Cadre() {
         <p className="text-[13.5px] text-text-2"><MathText text={CADRE} /></p>
         <div className="mt-4 flex flex-wrap items-baseline justify-between gap-2">
           <h3 className="font-serif text-[17px]">Aubin–Lions</h3>
-          <span className="font-mono text-[11px] text-text-3">Polycopié § 5.3, {pdfRef(21)}</span>
+          <span className="tabular text-[12px] text-text-3">Polycopié § 5.3, {pdfRef(21)}</span>
         </div>
         <p className="mt-1 text-[14.5px] leading-relaxed"><MathText text={AUBIN_LIONS} /></p>
         <ol className="mt-3 grid gap-2 md:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3" aria-label="Les trois ingrédients d’Aubin–Lions">
           {INGREDIENTS_GENERAUX.map((g, k) => (
             <li key={g.title} className="rounded-md border border-line bg-surface-2 p-3">
-              <div className="font-mono text-[11px] text-text-3">Ingrédient {k + 1}</div>
+              <div className="tabular text-[12px] text-text-3">Ingrédient {k + 1}</div>
               <div className="text-[14px] font-medium">{g.title}</div>
               <div className="mt-1 text-[14px]"><Tex>{g.formula}</Tex></div>
               <p className="mt-1 text-[12.5px] text-text-2"><MathText text={g.gloss} /></p>
@@ -108,7 +108,7 @@ function Cadre() {
       </Panel>
       <div className="space-y-4 min-w-0">
         <Panel title="Rellich, version sans temps">
-          <p className="mb-1 font-mono text-[11px] text-text-3">Polycopié § 3.7, {pdfRef(15)}</p>
+          <p className="mb-1 tabular text-[12px] text-text-3">Polycopié § 3.7, {pdfRef(15)}</p>
           <p className="text-[14.5px] leading-relaxed"><MathText text={RELLICH} /></p>
           <p className="mt-2 text-[13px] text-text-2"><MathText text={RELLICH_GLOSE} /></p>
         </Panel>
@@ -169,7 +169,7 @@ function ViewHeader({ family, n }: { family: CompactnessFamily; n: number }) {
     <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
       <span className="text-[14px]">
         <Tex>{family.label}</Tex>
-        <span className="ml-2 font-mono text-[12px] text-text-3">n = {n}</span>
+        <span className="ml-2 tabular text-[12px] text-text-3">n = {n}</span>
       </span>
       <Claim status="illustratif">Image échantillonnée : elle ne démontre rien.</Claim>
     </div>
@@ -207,7 +207,7 @@ function SpaceTimeView({ family, n }: { family: CompactnessFamily; n: number }) 
       <div className="grid gap-5 md:grid-cols-2">
         <figure className="min-w-0">
           <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-1.5">
-            <div aria-hidden className="flex flex-col justify-between text-right font-mono text-[10.5px] leading-none text-text-3">
+            <div aria-hidden className="flex flex-col justify-between text-right tabular text-[12px] leading-none text-text-3">
               <span>{fr(x1)}</span>
               <span className="font-serif italic">x</span>
               <span>{fr(x0)}</span>
@@ -227,13 +227,13 @@ function SpaceTimeView({ family, n }: { family: CompactnessFamily; n: number }) 
               />
             </div>
             <span aria-hidden />
-            <div aria-hidden className="mt-1 flex justify-between font-mono text-[10.5px] text-text-3">
+            <div aria-hidden className="mt-1 flex justify-between tabular text-[12px] text-text-3">
               <span>{tLabel(t0)}</span>
               <span className="font-serif italic">t</span>
               <span>{tLabel(t1)}</span>
             </div>
           </div>
-          <div className="mt-2.5 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 font-mono text-[10.5px] text-text-3">
+          <div className="mt-2.5 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 tabular text-[12px] text-text-3">
             <span>{fr(-M)}</span>
             <Heatmap rows={1} cols={BAR} value={bar} domain={domain} ariaLabel={`Échelle des couleurs, de ${fr(-M)} à ${fr(M)}, zéro au centre`} className="h-2" />
             <span>{fr(M)}</span>
@@ -321,7 +321,7 @@ function NormsTable({ family, n }: { family: CompactnessFamily; n: number }) {
         <table className="w-full border-collapse text-[13.5px]">
           <caption className="sr-only">Normes au carré de la famille choisie, pour n = {n}</caption>
           <thead>
-            <tr className="text-left font-mono text-[11px] uppercase tracking-wider text-text-3">
+            <tr className="text-left text-[12px] font-medium text-text-3">
               <th scope="col" className="pb-1.5 pr-3 font-normal">Quantité</th>
               <th scope="col" className="pb-1.5 pr-3 font-normal">Forme fermée</th>
               <th scope="col" className="whitespace-nowrap pb-1.5 text-right font-normal">
@@ -491,7 +491,7 @@ function IdentificationGame({ family }: { family: CompactnessFamily }) {
           {answer !== null && (
             <div className="anim-rise mt-3 space-y-3">
               <div data-verdict={applies ? 'applicable' : 'non-invocable'} className="rounded-md border border-line p-3" style={{ borderLeftWidth: 3, borderLeftColor: applies ? 'var(--st-access)' : 'var(--st-miss)' }}>
-                <div className="font-mono text-[11px] uppercase tracking-wider" style={{ color: applies ? 'var(--st-access)' : 'var(--st-miss)' }}>
+                <div className="text-[12px] font-medium" style={{ color: applies ? 'var(--st-access)' : 'var(--st-miss)' }}>
                   {applies ? `${theorem} s’applique` : `${theorem} ne peut plus être invoqué`}
                 </div>
                 <p className="mt-1 text-[13.5px]"><MathText text={verdict} /></p>
@@ -505,7 +505,7 @@ function IdentificationGame({ family }: { family: CompactnessFamily }) {
 
               {meta.h1 && (
                 <div className="rounded-md border border-line p-3" style={{ borderLeftWidth: 3, borderLeftColor: 'var(--accent)' }}>
-                  <div className="font-mono text-[11px] uppercase tracking-wider" style={{ color: 'var(--accent)' }}>
+                  <div className="text-[12px] font-medium" style={{ color: 'var(--accent)' }}>
                     {meta.h1.weakOnly ? 'Seulement faible dans L²(0,T ; H¹₀)' : 'Forte aussi dans L²(0,T ; H¹₀)'}
                   </div>
                   <p className="mt-1 text-[13.5px]"><MathText text={meta.h1.text} /></p>
@@ -517,7 +517,7 @@ function IdentificationGame({ family }: { family: CompactnessFamily }) {
                 <dl className="grid gap-2 sm:grid-cols-2">
                   {bilan.map((b) => (
                     <div key={b.label} className="rounded-md border border-line bg-surface-2 p-2.5">
-                      <dt className="font-mono text-[11px] uppercase tracking-wider text-text-3">{b.label}</dt>
+                      <dt className="text-[12px] font-medium text-text-3">{b.label}</dt>
                       <dd className="mt-0.5 text-[13px]"><MathText text={b.text} /></dd>
                     </div>
                   ))}
@@ -570,7 +570,7 @@ export function CompaciteLab() {
   const meta = metaOf(family);
 
   return (
-    <LabShell eyebrow="D" title="Rellich et Aubin–Lions" intro={<MathText text={INTRO} />}>
+    <LabShell eyebrow="D" guide="compacite" title="Rellich et Aubin–Lions" intro={<MathText text={INTRO} />}>
       <Cadre />
       <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(300px,4fr)_minmax(0,8fr)]">
         <FamilyPanel family={family} onFamily={setFamily} n={n} onN={setN} />

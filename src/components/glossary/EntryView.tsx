@@ -10,14 +10,15 @@ import { CATALOG_BY_ID, THEOREM_CATALOG } from '@/content/catalog';
 import {
   COMPLEMENT_LABEL,
   DICO_BY_ID,
-  DOMAIN_LABEL,
   dependentsOf,
   usagesOf,
   type ComplementKind,
   type DicoTrack,
   type ResolvedEntry,
 } from '@/content/dictionnaire';
+import { coursDeLaNotion } from '@/content/matieres';
 import { MathText, Prose } from '@/components/Math';
+import { CoursChip } from '@/components/matieres';
 import { TermScope } from './context';
 
 const KIND_ORDER: ComplementKind[] = ['retenir', 'intuition', 'exemple', 'contre-exemple', 'attention', 'montrer'];
@@ -53,14 +54,21 @@ export function TermChip({ id, track, label }: { id: string; track?: DicoTrack; 
       className="inline-flex items-center rounded-full border border-line px-2.5 py-0.5 text-[12.5px] hover:border-accent hover:text-accent cursor-pointer"
     >
       {label ?? <MathText text={e.term} />}
+      {!label && <NumeroDeResultat entry={e} />}
     </span>
   );
+}
+
+/** « n° 57 » : distingue un résultat du jeu de la notion qui porte le même nom. */
+export function NumeroDeResultat({ entry }: { entry: ResolvedEntry }) {
+  const n = entry.theoremId ? CATALOG_BY_ID.get(entry.theoremId)?.n : undefined;
+  return n ? <span className="ml-1 whitespace-nowrap text-[11.5px] text-text-3"> n°{'\u00a0'}{n}</span> : null;
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mt-3.5">
-      <h3 className="mb-1.5 font-mono text-[10.5px] uppercase tracking-wider text-text-3">{title}</h3>
+      <h3 className="mb-1.5 text-[13px] font-medium text-text-2">{title}</h3>
       {children}
     </section>
   );
@@ -79,10 +87,11 @@ export function EntryView({ entry, compact = false, track }: { entry: ResolvedEn
   return (
     <TermScope track={scopeTrack}>
       <article data-entry={entry.id}>
-        <div className="mb-1 flex flex-wrap items-center gap-2 font-mono text-[10.5px] uppercase tracking-wider text-text-3">
-          <span>{DOMAIN_LABEL[entry.domain]}</span>
-          {entry.track && <span className="rounded border border-line px-1.5 py-px normal-case tracking-normal">{entry.track === 'lie' ? 'Géométrie de Lie' : 'Analyse et EDP'}</span>}
-          {cat && <span className="normal-case tracking-normal">Résultat {cat.n}</span>}
+        <div className="mb-1.5 flex flex-wrap items-center gap-1.5" data-testid="cours-de-la-notion">
+          {coursDeLaNotion(entry.id).map((c) => (
+            <CoursChip key={c} id={c} />
+          ))}
+          {cat && <span className="ml-1 text-[12.5px] text-text-3">Résultat {cat.n}</span>}
         </div>
         <h2 className={compact ? 'font-serif text-[19px] leading-snug' : 'font-serif text-[26px] leading-tight'} id={`entree-${entry.id}`}>
           <MathText text={entry.term} />
@@ -137,7 +146,7 @@ export function EntryView({ entry, compact = false, track }: { entry: ResolvedEn
           <div className="mt-3.5 space-y-2">
             {complements.map((c, i) => (
               <div key={i} className="rounded-md border border-line px-3 py-2" style={{ borderLeft: `3px solid ${KIND_COLOR[c.kind]}` }} data-complement={c.kind}>
-                <div className="mb-0.5 font-mono text-[10.5px] uppercase tracking-wider" style={{ color: KIND_COLOR[c.kind] }}>
+                <div className="mb-0.5 text-[12.5px] font-medium" style={{ color: KIND_COLOR[c.kind] }}>
                   {COMPLEMENT_LABEL[c.kind]}
                 </div>
                 <Prose text={c.text} terms={{ exclude: [entry.id] }} className="text-[13.5px]" />
@@ -188,7 +197,7 @@ export function EntryView({ entry, compact = false, track }: { entry: ResolvedEn
                     <Link to={`/theoreme/${u.theoremId}`} className="hover:text-accent hover:underline">
                       {c?.n}. <MathText text={c?.name ?? u.theoremId} />
                     </Link>
-                    <span className="shrink-0 font-mono text-[11px] text-text-3">{u.count} mention{u.count > 1 ? 's' : ''}</span>
+                    <span className="shrink-0 tabular text-[12px] text-text-3">{u.count} mention{u.count > 1 ? 's' : ''}</span>
                   </li>
                 );
               })}

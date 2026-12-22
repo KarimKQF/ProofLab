@@ -43,7 +43,7 @@ function Diagram({ f }: { f: CompactnessFamily }) {
         {(['spatial', 'temporal', 'compacite'] as HypothesisId[]).map((k) => (
           <li key={k} className="rounded-md border p-2" style={box(h[k])} data-al-hyp={k} data-holds={h[k]}>
             <MathText text={HYP_LABEL[k]} />
-            <p className="mt-0.5 font-mono text-[11px]" style={{ color: h[k] ? 'var(--st-hyp)' : 'var(--st-invalid)' }}>
+            <p className="mt-0.5 tabular text-[12px]" style={{ color: h[k] ? 'var(--st-hyp)' : 'var(--st-invalid)' }}>
               {h[k] ? 'satisfaite (calcul exact)' : 'absente (calcul exact)'}
             </p>
             {k !== 'compacite' && (
@@ -57,7 +57,7 @@ function Diagram({ f }: { f: CompactnessFamily }) {
       <div className="text-center text-text-3">⇓ {c.applies ? 'le théorème s’applique' : 'le théorème ne s’applique pas'}</div>
       <div className="rounded-md border p-2.5" style={{ borderColor: CASE_COLOR[c.verdict], borderLeftWidth: 3 }}>
         <MathText text={String.raw`Conclusion : $(u_n)$ relativement compacte dans $L^2(0,T;H)$.`} />
-        <p className="mt-0.5 font-mono text-[11.5px]" style={{ color: CASE_COLOR[c.verdict] }}>
+        <p className="mt-0.5 tabular text-[12px]" style={{ color: CASE_COLOR[c.verdict] }}>
           {CASE_LABEL[c.verdict]}
         </p>
         <p className="mt-1 text-[12.5px] text-text-2">
@@ -84,7 +84,7 @@ function FamilyCard({ f, n, role }: { f: CompactnessFamily; n: number; role: 'fa
       <p className="mt-1">
         <MathText text={String.raw`$\|u_n\|^2_{L^2(0,T;H)}=${fmt(f.normL2L2(n), 4)}$ pour $n=${n}$`} />
       </p>
-      <p className="mt-1.5 font-mono text-[11.5px]" style={{ color: CASE_COLOR[c.verdict] }}>
+      <p className="mt-1.5 tabular text-[12px]" style={{ color: CASE_COLOR[c.verdict] }}>
         (1) Théorème non applicable. {c.verdict === 'fausse' ? '(2) Conclusion fausse pour cette suite.' : '(3) Conclusion vraie ici, mais non garantie.'}
       </p>
       <p className="mt-1 text-[12.5px] text-text-2">

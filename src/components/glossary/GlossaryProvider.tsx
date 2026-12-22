@@ -203,7 +203,7 @@ function TermPopover({ state, onClose, onBack }: { state: OpenState; onClose: ()
             ← <MathText text={DICO_BY_ID.get(state.stack[state.stack.length - 2]!)?.term ?? 'Retour'} />
           </button>
         ) : (
-          <span className="font-mono text-[10.5px] uppercase tracking-wider text-text-3">Dictionnaire</span>
+          <span className="text-[12px] font-medium text-text-3">Dictionnaire</span>
         )}
         <button type="button" onClick={onClose} aria-label="Fermer la définition" className="rounded px-1.5 text-[18px] leading-none text-text-3 hover:text-text cursor-pointer">
           ×

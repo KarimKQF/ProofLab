@@ -1,10 +1,13 @@
 /**
- * Pages de l'Atlas visuel : filtres par partie et par groupe, recherche, vue d'une planche
+ * Pages de l'Atlas visuel : filtres par partie et par matière, recherche, vue d'une planche
  * avec réponse masquée puis révélée, renvois vers le jeu, navigation entre planches.
  */
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { ATLAS_PLATES } from '@/content/atlas';
+import { coursDeLaPlanche, coursDeLaPlancheOperateur, FAMILLES, famillesDe } from '@/content/matieres';
+import { OPERATOR_PLATES } from '@/components/operator-atlas/data';
 import { AtlasPage, PlatePage } from '@/pages/AtlasPage';
 import { emptySave } from '@/storage/save';
 import { useGame } from '@/storage/store';
@@ -30,16 +33,29 @@ describe('Atlas visuel — grille', () => {
     renderAt('/atlas');
     expect(screen.getByRole('heading', { level: 1, name: 'Atlas visuel' })).toBeInTheDocument();
     expect(cards()).toHaveLength(90);
-    expect(screen.getByRole('heading', { level: 2, name: /III · Groupes et algèbres de Lie/ })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: /Groupes et algèbres de Lie/ })).toBeInTheDocument();
   });
 
-  it('filtre par partie, par groupe, par texte et par renvoi', () => {
+  it('filtre par partie, par matière, par texte et par renvoi', () => {
     renderAt('/atlas');
-    fireEvent.click(document.querySelector('[data-part="III"]')!);
+    const partie = screen.getByRole('combobox', { name: 'Partie de l’atlas' });
+    fireEvent.change(partie, { target: { value: 'III' } });
     expect(cards()).toHaveLength(15);
-    fireEvent.click(screen.getByRole('button', { name: 'Notions avancées (IX–XVII)' }));
-    expect(cards()).toHaveLength(18);
-    fireEvent.click(screen.getByRole('button', { name: 'Toutes les parties' }));
+    fireEvent.change(partie, { target: { value: '' } });
+
+    // Une planche apparaît dans chaque matière dont relève l'un de ses cours.
+    for (const f of FAMILLES.filter((x) => x.id !== 'methodes')) {
+      const bouton = document.querySelector<HTMLElement>(`[data-filtre="${f.id}"]`)!;
+      fireEvent.click(bouton);
+      const attendues = ATLAS_PLATES.filter((p) => famillesDe(coursDeLaPlanche(p.n)).includes(f.id)).map((p) => p.n);
+      const operateurs = OPERATOR_PLATES.filter((p) => famillesDe(coursDeLaPlancheOperateur(p.id)).includes(f.id));
+      expect([...cards()].map((c) => Number(c.getAttribute('data-plate'))).sort((a, b) => a - b), f.id).toEqual(attendues);
+      expect(document.querySelectorAll('[data-operator-plate]')).toHaveLength(operateurs.length);
+      expect(bouton).toHaveTextContent(String(attendues.length + operateurs.length));
+      expect(bouton).toHaveAttribute('aria-pressed', 'true');
+    }
+    fireEvent.click(document.querySelector('[data-filtre="tout"]')!);
+    expect(cards()).toHaveLength(90);
     fireEvent.change(screen.getByRole('searchbox', { name: 'Chercher dans les planches' }), { target: { value: 'rodrigues' } });
     expect([...cards()].map((c) => c.getAttribute('data-plate'))).toEqual(['35']);
     fireEvent.change(screen.getByRole('searchbox', { name: 'Chercher dans les planches' }), { target: { value: '' } });
@@ -65,7 +81,7 @@ describe('Atlas visuel — planche', () => {
     fireEvent.click(screen.getByTestId('reveler'));
     expect(screen.getByTestId('reponse').textContent).toMatch(/Oui/);
     expect(screen.queryByTestId('cache-reponse')).toBeNull();
-    expect(screen.getByText(/Texte de la planche, cité tel quel/)).toBeInTheDocument();
+    expect(screen.getByText(/Texte de l’atlas, cité tel quel/)).toBeInTheDocument();
     expect(screen.getByText(/chapitre 27, p\. 87 à 88 \(PDF 107 à 108\)/)).toBeInTheDocument();
   });
 
@@ -80,7 +96,8 @@ describe('Atlas visuel — planche', () => {
     renderAt('/atlas/89');
     fireEvent.keyDown(window, { key: 'ArrowRight' });
     expect(screen.getByRole('heading', { level: 1, name: /De la géométrie à l’analyse/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Fin de l’atlas →' })).toBeDisabled();
+    expect(screen.queryByRole('link', { name: /^Planche suivante/ })).toBeNull();
+    expect(screen.getByRole('link', { name: /^Planche précédente/ })).toHaveAttribute('href', '/atlas/89');
   });
 
   it('planche inexistante : page introuvable', () => {

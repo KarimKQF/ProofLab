@@ -142,16 +142,20 @@ export const RUBRIC_CRITERIA = ['Hypothèses', 'Méthode', 'Validité des étape
 export type RubricCriterion = (typeof RUBRIC_CRITERIA)[number];
 
 export const SourceSchema = z.object({
-  /** polycopie : analyse fonctionnelle et EDP ; cours-lie : géométrie différentielle et groupes de Lie. */
-  doc: z.enum(['polycopie', 'cours-lie', 'complement']),
-  /** Page du PDF (polycopié : page imprimée = page PDF − 4 ; cours de Lie : page imprimée = page PDF − 20). */
+  /**
+   * polycopie : analyse fonctionnelle et EDP ; cours-lie : géométrie différentielle et groupes
+   * de Lie ; cours-proba : probabilités et processus gaussiens ; article : publication citée ;
+   * complement : rédigé pour ProofLab, sans document source.
+   */
+  doc: z.enum(['polycopie', 'cours-lie', 'cours-proba', 'article', 'complement']),
+  /** Page du PDF (le décalage avec la page imprimée est dans `content/sources.ts`). */
   pdfPage: z.number().int().positive().optional(),
   label: Mixed,
 });
 
 export const VerificationSchema = z.object({
   /** D'où vient la démonstration. */
-  origin: z.enum(['polycopie', 'polycopie-corrige', 'cours-lie', 'complement']),
+  origin: z.enum(['polycopie', 'polycopie-corrige', 'cours-lie', 'cours-proba', 'article', 'complement']),
   /**
    * « machine » : structure et calculs fermés testés automatiquement ;
    * « relecture-ia » : en plus, relecture mathématique indépendante par un agent IA.

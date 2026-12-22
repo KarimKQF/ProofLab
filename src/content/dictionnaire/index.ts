@@ -3,7 +3,7 @@
  * outils admis, repéreurs par parcours, usages dans le jeu, recherche.
  */
 import { DEFINITIONS, THEOREM_MODULES, THEOREMS } from '../index';
-import { AUX_TOOLS, CATALOG_BY_ID, WORLDS } from '../catalog';
+import { AUX_TOOLS, CATALOG_BY_ID, vocabulaireDe, WORLDS } from '../catalog';
 import { METHODES } from './methodes';
 import { FONDEMENTS } from './fondements';
 import { ALGEBRE } from './algebre';
@@ -16,6 +16,14 @@ import { GROUPES } from './groupes';
 import { SYMETRIES } from './symetries';
 import { OUTILS } from './outils';
 import { TRANSVERSALES } from './transversales';
+import { MESURE } from './mesure';
+import { FORMES_TENSEURS } from './formes-tenseurs';
+import { GEOMETRIE_COMPLEMENTS } from './geometrie-complements';
+import { RIEMANN } from './riemann';
+import { FIBRES_REPRESENTATIONS } from './fibres-representations';
+import { SPIN } from './spin';
+import { PROBABILITES } from './probabilites';
+import { PROCESSUS_STATISTIQUE } from './processus-statistique';
 import { THEOREM_FORMS } from './resultats';
 import { buildMatcher, buildSymbolLookup, formKey, formPattern, texKey, type Matcher } from './matcher';
 import type { DicoEntry, DicoTrack, ResolvedEntry } from './types';
@@ -38,12 +46,21 @@ export const WRITTEN_ENTRIES: DicoEntry[] = [
   ...VARIETES,
   ...GROUPES,
   ...SYMETRIES,
+  ...MESURE,
+  ...FORMES_TENSEURS,
+  ...GEOMETRIE_COMPLEMENTS,
+  ...RIEMANN,
+  ...FIBRES_REPRESENTATIONS,
+  ...SPIN,
+  ...PROBABILITES,
+  ...PROCESSUS_STATISTIQUE,
   ...OUTILS,
 ];
 
 export function trackOfTheorem(theoremId: string): DicoTrack {
   const world = CATALOG_BY_ID.get(theoremId)?.world;
-  return WORLDS.find((w) => w.n === world)?.track === 'lie' ? 'lie' : 'analyse';
+  const track = WORLDS.find((w) => w.n === world)?.track;
+  return track ? vocabulaireDe(track) : 'analyse';
 }
 
 function resolve(e: DicoEntry): ResolvedEntry {

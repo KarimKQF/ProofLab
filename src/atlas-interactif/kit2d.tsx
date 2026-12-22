@@ -6,9 +6,10 @@
 import { useCallback, type ReactNode } from 'react';
 import { cx } from '@/components/ui';
 import { MathText } from '@/components/Math';
-import { Curve, Dot, DraggablePoint, fr, Plot, Segment, Slider, usePlot } from '@/labs/kit';
+import { useRetenirLaPage } from '@/components/doigt';
+import { Curve, Dot, DraggablePoint, fr, Plot, Segment, Slider, usePlot, useTexte } from '@/labs/kit';
 
-export { Curve, Dot, DraggablePoint, fr, MathText, Plot, Segment, Slider, usePlot };
+export { Curve, Dot, DraggablePoint, fr, MathText, Plot, Segment, Slider, usePlot, useTexte };
 
 export type P2 = [number, number];
 
@@ -41,9 +42,9 @@ export function Poly({ points, fill, stroke, width = 1.5, opacity = 0.25, dash }
 
 /** Étiquette en texte simple (Unicode), placée en coordonnées mathématiques. */
 export function Label({ x, y, text, color = 'var(--text)', size = 13, anchor = 'start', dx = 0, dy = 0, italic = false }: { x: number; y: number; text: string; color?: string; size?: number; anchor?: 'start' | 'middle' | 'end'; dx?: number; dy?: number; italic?: boolean }) {
-  const { sx, sy } = usePlot();
+  const { sx, sy, texte } = usePlot();
   return (
-    <text x={sx(x) + dx} y={sy(y) + dy} fontSize={size} fill={color} textAnchor={anchor} fontFamily="var(--font-serif)" fontStyle={italic ? 'italic' : undefined}>
+    <text x={sx(x) + dx * texte} y={sy(y) + dy * texte} fontSize={size * texte} fill={color} textAnchor={anchor} fontFamily="var(--font-serif)" fontStyle={italic ? 'italic' : undefined}>
       {text}
     </text>
   );
@@ -136,7 +137,8 @@ export function ClippedCurve({ points, domain, color = C.teal, width = 2, dash }
 
 /** Poignée qui glisse le long d'une courbe paramétrée s ↦ curve(s), s ∈ [s0, s1]. */
 export function DragOnCurve({ curve, s, range, onChange, name, color = C.orange, label, r = 7, step, wrap = false }: { curve: (s: number) => P2; s: number; range: [number, number]; onChange: (s: number) => void; name: string; color?: string; label?: string; r?: number; step?: number; /** Courbe fermée : le clavier fait le tour au lieu de s'arrêter aux bornes. */ wrap?: boolean }) {
-  const { sx, sy, ix, iy, svg } = usePlot();
+  const { sx, sy, ix, iy, svg, texte, prise } = usePlot();
+  const poignee = useRetenirLaPage();
   const [s0, s1] = range;
   const nearest = useCallback(
     (x: number, y: number) => {
@@ -171,13 +173,14 @@ export function DragOnCurve({ curve, s, range, onChange, name, color = C.orange,
   const delta = step ?? (s1 - s0) / 100;
   return (
     <g
+      ref={poignee}
       tabIndex={0}
       role="slider"
       aria-label={name}
       aria-valuemin={s0}
       aria-valuemax={s1}
       aria-valuenow={Number(s.toFixed(3))}
-      style={{ cursor: 'grab', outline: 'none' }}
+      style={{ cursor: 'grab', outline: 'none', touchAction: 'none' }}
       onKeyDown={(e) => {
         const d = e.shiftKey ? delta * 5 : delta;
         const span = s1 - s0;
@@ -199,10 +202,10 @@ export function DragOnCurve({ curve, s, range, onChange, name, color = C.orange,
       }}
       onPointerUp={(e) => (e.currentTarget as SVGGElement).releasePointerCapture(e.pointerId)}
     >
-      <circle cx={sx(x)} cy={sy(y)} r={r + 6} fill="transparent" />
+      <circle cx={sx(x)} cy={sy(y)} r={Math.max(r + 6, prise)} fill="transparent" />
       <circle cx={sx(x)} cy={sy(y)} r={r} fill={color} stroke="var(--bg)" strokeWidth={2} />
       {label && (
-        <text x={sx(x) + 11} y={sy(y) - 9} fontSize={14} fill={color} fontFamily="var(--font-serif)" fontStyle="italic">
+        <text x={sx(x) + 11 * texte} y={sy(y) - 9 * texte} fontSize={14 * texte} fill={color} fontFamily="var(--font-serif)" fontStyle="italic">
           {label}
         </text>
       )}

@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { DEFINITIONS, THEOREMS, CATALOG_BY_ID, WORLDS } from '@/content';
-import { Card, PageHeader, pdfRef, SectionTitle } from '@/components/ui';
+import { Card, PageHeader, SectionTitle } from '@/components/ui';
+import { catalogRef, sourceRef } from '@/content/sources';
+import { vocabulaireDe } from '@/content/catalog';
 import { MathText, Prose } from '@/components/Math';
 import { TermScope } from '@/components/glossary/context';
 import { trackOfTheorem } from '@/content/dictionnaire';
@@ -33,7 +35,7 @@ export function NotebookPage() {
 
   return (
     <div className="max-w-4xl mx-auto px-6 md:px-10 py-9">
-      <PageHeader eyebrow="Référence" title="Carnet">
+      <PageHeader title="Carnet">
         Énoncés exacts, hypothèses et définitions. Un résultat verrouillé reste listé, mais son énoncé n’apparaît qu’une fois ouvert.
       </PageHeader>
 
@@ -60,13 +62,13 @@ export function NotebookPage() {
             const w = WORLDS.find((x) => x.n === e.world)!;
             return (
               <li key={t.id}>
-                <TermScope track={w.track}>
+                <TermScope track={vocabulaireDe(w.track)}>
                 <Card className="p-4">
                   <div className="flex flex-wrap justify-between gap-2 mb-1">
                     <Link to={`/theoreme/${t.id}`} className="font-serif text-[17px] hover:underline">
                       {e.n}. <MathText text={e.name} />
                     </Link>
-                    <span className="font-mono text-[11px] text-text-3">Monde {toRoman(w.n)} · {pdfRef(e.pdfPage, e.doc ?? 'polycopie')}</span>
+                    <span className="tabular text-[12px] text-text-3">Monde {toRoman(w.n)} · {catalogRef(e)}</span>
                   </div>
                   {open ? (
                     <>
@@ -96,7 +98,7 @@ export function NotebookPage() {
                 <dt className="font-medium"><MathText text={d.term} /></dt>
                 <dd className="text-[14.5px] text-text-2">
                   <MathText text={d.statement} terms />
-                  {d.source.doc !== 'complement' && <span className="ml-1.5 font-mono text-[11px] text-text-3">{pdfRef(d.source.pdfPage, d.source.doc)}</span>}
+                  {d.source.doc !== 'complement' && <span className="ml-1.5 tabular text-[12px] text-text-3">{sourceRef(d.source)}</span>}
                 </dd>
               </div>
               </TermScope>

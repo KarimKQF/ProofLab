@@ -85,7 +85,7 @@ describe('Laboratoire E — rendu', () => {
     expect(screen.getByText('Écart avec le polycopié')).toBeInTheDocument();
     // La preuve de l'étape 1 est jouable (éditeur par blocs, vue par défaut).
     expect(screen.getByTestId('editeur-blocs')).toBeInTheDocument();
-    expect(screen.getByText('À démontrer')).toBeInTheDocument();
+    expect(screen.getByText('But à démontrer')).toBeInTheDocument();
     for (let k = 1; k <= 10; k++) expect(screen.getByTestId(`viz-${k}`)).toHaveAttribute('data-state', 'verrouillee');
     fireEvent.click(screen.getByTestId('frise-2'));
     expect(screen.getByTestId('etape-verrouillee')).toBeInTheDocument();

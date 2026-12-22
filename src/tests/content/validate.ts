@@ -12,6 +12,7 @@ import {
   type ClosedCheckData,
 } from '@/content/schema';
 import { allowedTheorems, AUX_TOOLS, CATALOG_BY_ID } from '@/content/catalog';
+import { DOCS } from '@/content/sources';
 import {
   analyzeGraph,
   derivableSet,
@@ -212,6 +213,17 @@ export function canonicalGraph(spec: ProofSpec): PlayerGraph {
   return graph;
 }
 
+/** La page citée existe dans le document source ; un complément n'a pas de page. */
+export function assertSourcePage(source: Exercise['source'], where: string): void {
+  if (source.doc === 'complement') {
+    expect(source.pdfPage, `${where} : un complément ne cite pas de page`).toBeUndefined();
+    return;
+  }
+  const [first, last] = DOCS[source.doc].pages;
+  expect(source.pdfPage, `${where} : page PDF requise`).toBeGreaterThanOrEqual(first);
+  expect(source.pdfPage!, `${where} : page PDF hors du document`).toBeLessThanOrEqual(last);
+}
+
 export interface ExerciseValidationOptions {
   knownConcepts: ReadonlySet<string>;
 }
@@ -241,15 +253,7 @@ export function validateExercise(ex: Exercise, options: ExerciseValidationOption
   expect(new Set(ex.rubric.map((r) => r.criterion)).size, `${ex.id} : critères dupliqués`).toBe(5);
   for (const r of ex.rubric) assertMixedText(r.description, `${ex.id}.grille`);
 
-  // Pages de référence dans le document source (polycopié : 46 pages ; cours de Lie : 275 pages).
-  if (ex.source.doc === 'polycopie') {
-    expect(ex.source.pdfPage, `${ex.id} : page PDF requise`).toBeGreaterThanOrEqual(5);
-    expect(ex.source.pdfPage!, `${ex.id} : page PDF hors du document`).toBeLessThanOrEqual(46);
-  }
-  if (ex.source.doc === 'cours-lie') {
-    expect(ex.source.pdfPage, `${ex.id} : page PDF requise`).toBeGreaterThanOrEqual(21);
-    expect(ex.source.pdfPage!, `${ex.id} : page PDF hors du document`).toBeLessThanOrEqual(275);
-  }
+  assertSourcePage(ex.source, ex.id);
   assertMixedText(ex.source.label, `${ex.id}.source`);
 
   for (const c of ex.closedChecks ?? []) checkTexts(c, `${ex.id}.closed`);

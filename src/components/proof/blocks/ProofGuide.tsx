@@ -7,7 +7,7 @@ import { useMemo, useState } from 'react';
 import type { ProofSpec } from '@/content/schema';
 import type { NodeId } from '@/core/proof-engine/engine';
 import { DICO_BY_ID, findTerms, matcherFor, type DicoTrack } from '@/content/dictionnaire';
-import { Button, Card, SectionTitle } from '@/components/ui';
+import { Button } from '@/components/ui';
 import { MathText, Prose } from '@/components/Math';
 import { TermChip } from '@/components/glossary/EntryView';
 import type { ProofSession } from '../useProofSession';
@@ -30,7 +30,7 @@ export function goalMethods(spec: ProofSpec): Method[] {
     out.push({ id: 'absurde', why: 'La démonstration procède par l’absurde : on suppose le contraire du but, puis on aboutit à une contradiction.' });
   if (locals.some((n) => /deux solutions|soient\s+\$?u_1/i.test(n.text)) || /unicit|unique/i.test(goal.text))
     out.push({ id: 'unicite', why: 'Une unicité se montre en prenant deux objets qui conviennent et en prouvant qu’ils sont égaux.' });
-  if (/il existe|existence/i.test(goal.text)) out.push({ id: 'existence', why: 'Le but affirme une existence : il faut produire l’objet, ou l’obtenir par un théorème.' });
+  if (/(?<!s['’])il existe|\bexistence\b/i.test(goal.text)) out.push({ id: 'existence', why: 'Le but affirme une existence : il faut produire l’objet, ou l’obtenir par un théorème.' });
   if (locals.some((n) => /^Soit\s.*(suite|\(u_n\)|\(x_n\)|\(a_n)/i.test(n.text)) && /ferm/i.test(goal.text))
     out.push({ id: 'ferme', why: 'Pour une fermeture, on prend une suite de la partie qui converge, et l’on montre que sa limite y reste.' });
   if (locals.some((n) => /t\\in\[0,1\]/.test(n.text)))
@@ -88,12 +88,12 @@ export function ProofGuide({
   };
 
   return (
-    <div className="space-y-4" data-testid="guide-preuve">
-      <Card className="p-3.5">
-        <SectionTitle className="mb-2">Guide de preuve</SectionTitle>
+    <div className="space-y-5" data-testid="guide-preuve">
+      <section>
+        <p className="mb-2 text-[13.5px] font-medium">Quelle méthode ?</p>
         <ul className="space-y-2 text-[13.5px]">
           {methods.map((m) => (
-            <li key={m.id} className="rounded-md border border-line px-2.5 py-2" data-methode={m.id}>
+            <li key={m.id} className="rounded-md bg-surface-2 px-3 py-2" data-methode={m.id}>
               <div className="mb-1">
                 <TermChip id={m.id} track={track} />
               </div>
@@ -103,7 +103,7 @@ export function ProofGuide({
         </ul>
         {notions.length > 0 && (
           <div className="mt-3">
-            <div className="mb-1 font-mono text-[10.5px] uppercase tracking-wider text-text-3">Notions du but</div>
+            <p className="mb-1.5 text-[13.5px] font-medium">Les notions du but</p>
             <ul className="space-y-1.5 text-[13px]">
               {notions.map((n) => (
                 <li key={n.id}>
@@ -113,19 +113,19 @@ export function ProofGuide({
             </ul>
           </div>
         )}
-      </Card>
+      </section>
 
       {coaching && <Coaching spec={spec} session={session} introduced={introduced} txt={txt} chainTxt={displayText ?? txt} plan={plan} />}
 
       {!coaching && hints && (
-        <Card className="p-3.5">
-          <SectionTitle className="mb-2">Indices</SectionTitle>
+        <section>
+          <p className="mb-2 text-[13.5px] font-medium">Bloqué ? Trois indices, du plus vague au plus précis</p>
           <div className="space-y-2.5">
             {[1, 2, 3].map((level) => (
               <div key={level}>
                 {hintLevel >= level ? (
                   <div className="anim-rise">
-                    <div className="font-mono text-[11px] text-text-3 mb-0.5">
+                    <div className="tabular text-[12px] text-text-3 mb-0.5">
                       {level}. {HINT_NAMES[level - 1]}
                     </div>
                     <p className="text-sm">
@@ -134,7 +134,7 @@ export function ProofGuide({
                   </div>
                 ) : (
                   level === hintLevel + 1 && (
-                    <Button onClick={() => onHint?.(level)} variant="ghost" className="w-full justify-start">
+                    <Button onClick={() => onHint?.(level)} className="w-full justify-start">
                       Indice {level} : {HINT_NAMES[level - 1]}
                     </Button>
                   )
@@ -143,7 +143,7 @@ export function ProofGuide({
             ))}
           </div>
           {hintLevel > 0 && <p className="mt-2 text-xs text-text-3">Les indices restent disponibles : ils déterminent seulement si la réussite compte comme autonome.</p>}
-        </Card>
+        </section>
       )}
 
       {analysis.goalReached && (
@@ -183,11 +183,11 @@ function Coaching({
   const chain = [spec.goal, ...path];
 
   return (
-    <Card className="p-3.5" data-testid="coups-de-pouce">
-      <SectionTitle className="mb-2">Coups de pouce</SectionTitle>
+    <section data-testid="coups-de-pouce">
+      <p className="mb-2 text-[13.5px] font-medium">Coups de pouce</p>
 
       <div className="space-y-2">
-        <Button variant="ghost" className="w-full justify-start" onClick={() => setForward((v) => !v)} aria-expanded={forward} data-testid="que-etablir">
+        <Button className="w-full justify-start" onClick={() => setForward((v) => !v)} aria-expanded={forward} data-testid="que-etablir">
           Que puis-je établir maintenant ?
         </Button>
         {forward && (
@@ -203,12 +203,12 @@ function Coaching({
                     </p>
                   )}
                   <p>
-                    <span className="font-mono text-[10.5px] uppercase tracking-wider text-text-3">On peut établir </span>
+                    <span className="text-[12px] font-medium text-text-3">On peut établir </span>
                     <MathText text={txt(s.node)} terms />
                   </p>
                   {lvl >= 1 && (
                     <p className="mt-1 text-text-2">
-                      <span className="font-mono text-[10.5px] uppercase tracking-wider text-text-3">À partir de </span>
+                      <span className="text-[12px] font-medium text-text-3">À partir de </span>
                       {s.rule.from.length ? s.rule.from.map((p, i) => (
                         <span key={p}>
                           {i > 0 && ' et '}
@@ -219,7 +219,7 @@ function Coaching({
                   )}
                   {lvl >= 2 && (
                     <p className="mt-1 text-text-2">
-                      <span className="font-mono text-[10.5px] uppercase tracking-wider text-text-3">Car </span>
+                      <span className="text-[12px] font-medium text-text-3">Car </span>
                       <MathText text={justLabel(s.rule.by)} terms />
                     </p>
                   )}
@@ -235,7 +235,7 @@ function Coaching({
         )}
 
         <div className="pt-1">
-          <div className="mb-1 font-mono text-[10.5px] uppercase tracking-wider text-text-3">Remonter depuis le but</div>
+          <div className="mb-1 text-[12px] font-medium text-text-3">Remonter depuis le but</div>
           <ol className="space-y-1.5 text-[13px]" data-testid="analyse-rebours">
             {chain.map((id, depth) => {
               const st = backwardStep(spec, analysis, id);
@@ -243,7 +243,7 @@ function Coaching({
               return (
                 <li key={`${id}-${depth}`} style={{ marginLeft: depth * 10 }} className="rounded-md border border-line p-2">
                   <p>
-                    <span className="font-mono text-[10.5px] uppercase tracking-wider text-text-3">{depth === 0 ? 'But ' : 'Il suffit d’établir '}</span>
+                    <span className="text-[12px] font-medium text-text-3">{depth === 0 ? 'But ' : 'Il suffit d’établir '}</span>
                     <MathText text={chainTxt(id)} />
                     {done && <span className="ml-1 text-proved">✓</span>}
                   </p>
@@ -280,7 +280,7 @@ function Coaching({
 
         {plan && plan.length > 0 && (
           <div className="pt-1">
-            <div className="mb-1 font-mono text-[10.5px] uppercase tracking-wider text-text-3">Plan de la démonstration</div>
+            <div className="mb-1 text-[12px] font-medium text-text-3">Plan de la démonstration</div>
             <ol className="list-decimal space-y-1 pl-5 text-[13px]" data-testid="plan">
               {plan.slice(0, planShown).map((s, i) => (
                 <li key={i} className="anim-rise">
@@ -296,6 +296,6 @@ function Coaching({
           </div>
         )}
       </div>
-    </Card>
+    </section>
   );
 }

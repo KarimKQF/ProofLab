@@ -82,19 +82,23 @@ export function Segment3({ a, b, color, dashed = false, width = 2 }: { a: readon
   );
 }
 
-/** Flèche de a vers b (vecteur b − a). */
-export function Arrow3({ a, b, color }: { a: readonly number[]; b: readonly number[]; color: string }) {
+/**
+ * Flèche de a vers b (vecteur b − a). L'épaisseur suit la longueur : une flèche courte reste
+ * fine, une longue reste lisible. `width` permet d'accentuer une flèche.
+ */
+export function Arrow3({ a, b, color, width = 1 }: { a: readonly number[]; b: readonly number[]; color: string; width?: number }) {
   const g = useMemo(() => along(a, b), [a, b]);
   if (g.len < 1e-6) return null;
-  const head = Math.min(0.28, g.len * 0.35);
-  const shaftEnd = g.B.clone().sub(g.dir.clone().multiplyScalar(head));
+  const k = width * Math.min(1, Math.max(0.42, g.len / 1.4));
+  const head = Math.min(0.24 * k, g.len * 0.4);
+  const shaftEnd = g.B.clone().sub(g.dir.clone().multiplyScalar(head * 0.95));
   const headCenter = g.B.clone().sub(g.dir.clone().multiplyScalar(head / 2));
   return (
     <group>
-      <Segment3 a={g.A.toArray()} b={shaftEnd.toArray()} color={color} width={2.5} />
+      <Segment3 a={g.A.toArray()} b={shaftEnd.toArray()} color={color} width={1.9 * k} />
       <mesh position={headCenter} quaternion={g.quat}>
-        <coneGeometry args={[0.085, head, 14]} />
-        <meshStandardMaterial color={color} />
+        <coneGeometry args={[0.07 * k, head, 18]} />
+        <meshStandardMaterial color={color} roughness={0.55} />
       </mesh>
     </group>
   );
@@ -111,7 +115,7 @@ export function Ball3({ center, r, color, opacity = 0.28, wire = false }: { cent
       </mesh>
       <mesh>
         <sphereGeometry args={[r, Math.round(seg / 2), Math.round(seg / 3)]} />
-        <meshBasicMaterial color={color} wireframe transparent opacity={wire ? 0.55 : 0.22} />
+        <meshBasicMaterial color={color} wireframe transparent opacity={wire ? 0.5 : 0.1} />
       </mesh>
     </group>
   );
@@ -162,7 +166,7 @@ export function Ellipsoid3({ m, color, opacity = 0.25, center = [0, 0, 0] }: { m
       </mesh>
       <mesh>
         <sphereGeometry args={[1, Math.round(seg / 2), Math.round(seg / 3)]} />
-        <meshBasicMaterial color={color} wireframe transparent opacity={0.3} />
+        <meshBasicMaterial color={color} wireframe transparent opacity={0.14} />
       </mesh>
     </group>
   );

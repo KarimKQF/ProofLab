@@ -40,6 +40,10 @@ describe('Planches interactives de l’atlas', () => {
     expect(scene!.querySelectorAll('[data-observation]').length).toBeGreaterThanOrEqual(2);
     expect(scene!.querySelectorAll('input, button, [role="slider"], [role="radio"]').length).toBeGreaterThan(0);
     expect(scene!.innerHTML).not.toMatch(/NaN|Infinity/);
+    // Mode guidé : chaque observation a sa consigne, un geste à faire et non le constat lui-même.
+    for (const o of Array.from(scene!.querySelectorAll<HTMLElement>('[data-observation]'))) {
+      expect(['table', 'texte'], `planche ${n}, observation « ${o.dataset.observation} » sans consigne`).toContain(o.dataset.consigne);
+    }
 
     for (const input of Array.from(scene!.querySelectorAll<HTMLInputElement>('input[type=range]'))) {
       fireEvent.change(input, { target: { value: input.max } });

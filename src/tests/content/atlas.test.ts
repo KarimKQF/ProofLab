@@ -73,10 +73,10 @@ describe('Atlas visuel : données', () => {
 });
 
 describe('Atlas visuel : renvois', () => {
-  it('le catalogue ne renvoie qu’à des planches existantes ; chaque résultat Lie a au moins une planche', () => {
+  it('le catalogue ne renvoie qu’à des planches existantes ; chaque résultat tiré du cours de géométrie a au moins une planche', () => {
     for (const e of THEOREM_CATALOG) for (const n of e.atlas ?? []) expect(plateById(n), `${e.id} → ${n}`).toBeDefined();
     const lie = THEOREM_CATALOG.filter((e) => e.doc === 'cours-lie');
-    expect(lie).toHaveLength(11);
+    expect(lie).toHaveLength(13);
     for (const e of lie) expect(e.atlas?.length ?? 0, e.id).toBeGreaterThan(0);
     expect(theoremsForPlate(8).map((e) => e.id)).toContain('crochet-lie');
   });
@@ -95,6 +95,8 @@ describe('Atlas visuel : renvois', () => {
       'symetries-edo': [38, 42],
       noether: [51, 54],
       'flot-hamiltonien': [55, 76],
+      stokes: [11, 14],
+      'levi-civita': [14, 16],
     };
     for (const [id, [a, b]] of Object.entries(CHAPTERS)) {
       const e = THEOREM_CATALOG.find((x) => x.id === id)!;

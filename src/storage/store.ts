@@ -88,6 +88,10 @@ interface GameState {
   saveFreeProof: (exerciseId: string, text: string, selfEval?: Record<string, number> | null) => void;
   recordCounterexample: (id: string, solved: boolean) => void;
   recordExam: (rec: ExamRecord) => void;
+  /** Scène guidée menée jusqu'au bout : simple repère de lecture, aucune preuve n'est comptée. */
+  markSceneSeen: (id: string) => void;
+  /** Objectif suivi sur l'accueil (null : celui proposé par défaut). */
+  setGoal: (id: string | null) => void;
 
   importFrom: (text: string) => { ok: boolean; error?: string };
   reset: () => void;
@@ -309,6 +313,13 @@ export const useGame = create<GameState>((set, get) => {
 
     // Un même examen peut être réenregistré (auto-évaluation d'une rédaction après coup).
     recordExam: (rec) => update((s) => ({ ...s, exams: [...s.exams.filter((e) => e.id !== rec.id), rec] })),
+
+    markSceneSeen: (id) => {
+      const now = get().now();
+      update((s) => (s.seenScenes[id] ? s : { ...s, seenScenes: { ...s.seenScenes, [id]: now } }));
+    },
+
+    setGoal: (id) => update((s) => (s.goal === id ? s : { ...s, goal: id })),
 
     importFrom: (text) => {
       const result = importSave(text);

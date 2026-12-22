@@ -44,7 +44,7 @@ React 19, TypeScript strict, Vite, Tailwind 4, KaTeX, Zustand, IndexedDB, Vitest
 
 ## 3. Modèle de données
 
-- `catalog.ts` : 8 mondes, 34 résultats, prérequis (`requires`), chemins alternatifs autorisés (`alsoAllowed`), outils admis (Baire, Zorn, Tychonoff…), pages du polycopié, laboratoire associé.
+- `catalog.ts` : 8 mondes et 34 résultats à l’origine, 16 mondes et 59 résultats aujourd’hui, prérequis (`requires`), chemins alternatifs autorisés (`alsoAllowed`), outils admis (Baire, Zorn, Tychonoff…), pages du polycopié, laboratoire associé.
 - `TheoremModule` (un fichier `worlds/wN/tNN-<id>.ts`, découvert automatiquement) : fiche du théorème (espaces, hypothèses avec contre-exemple quand on les retire, énoncé, bilan existence/unicité/régularité/stabilité, plan de preuve, points de vigilance, statut de vérification), définitions, concepts, tâches de contre-exemple, trois exercices.
 - `Exercise` : énoncé, niveau, source (page PDF), prérequis, concepts, `ProofSpec`, vérifications fermées, solution, étapes, erreurs fréquentes, trois indices (orientation, structure, déblocage), grille à cinq critères sur 100 points, variante (avec ou sans graphe), statut de vérification.
 - `ProofSpec` : nœuds (hypothèse, définition, égalité, inégalité, inclusion, conséquence, application d’un théorème, conclusion, contradiction), banque de justifications (valides et fausses), règles `{from, to, by}` (plusieurs règles de même conclusion = plusieurs chemins), pièges `{conclusion, premises?, by?, verdict, message, concept, counterexample?}`, hypothèses retirables, but.

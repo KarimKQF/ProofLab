@@ -24,6 +24,9 @@ captures*/
 exports/
 prooflab-sauvegarde-*.json
 
+# Personal notes displayed by the app on this machine only, never published
+src/prive/
+
 # Local editor and operating system files
 .vscode/
 .idea/

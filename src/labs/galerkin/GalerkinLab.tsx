@@ -204,24 +204,24 @@ function logTicks(lo: number, hi: number): Tick[] {
 /* ───────────── Graphiques ───────────── */
 
 function Axes({ xd, yd, x, y, xTitle, yTitle }: { xd: Pt; yd: Pt; x: Tick[]; y: Tick[]; xTitle?: string; yTitle?: string }) {
-  const { sx, sy } = usePlot();
+  const { sx, sy, texte: k } = usePlot();
   return (
-    <g fontFamily="var(--font-mono)" fontSize={11} fill="var(--text-3)">
-      {x.map((k) => (
-        <g key={`x${k.v}`}>
-          <line x1={sx(k.v)} x2={sx(k.v)} y1={sy(yd[0])} y2={sy(yd[1])} stroke="var(--line)" strokeWidth={0.6} />
-          <text x={sx(k.v)} y={sy(yd[0]) + 15} textAnchor="middle">{k.label}</text>
+    <g fontFamily="var(--font-mono)" fontSize={11 * k} fill="var(--text-3)">
+      {x.map((m) => (
+        <g key={`x${m.v}`}>
+          <line x1={sx(m.v)} x2={sx(m.v)} y1={sy(yd[0])} y2={sy(yd[1])} stroke="var(--line)" strokeWidth={0.6} />
+          <text x={sx(m.v)} y={sy(yd[0]) + 15 * k} textAnchor="middle">{m.label}</text>
         </g>
       ))}
-      {y.map((k) => (
-        <g key={`y${k.v}`}>
-          <line x1={sx(xd[0])} x2={sx(xd[1])} y1={sy(k.v)} y2={sy(k.v)} stroke="var(--line)" strokeWidth={k.v === 0 ? 1.2 : 0.6} />
-          <text x={sx(xd[0]) - 6} y={sy(k.v) + 3.5} textAnchor="end">{k.label}</text>
+      {y.map((m) => (
+        <g key={`y${m.v}`}>
+          <line x1={sx(xd[0])} x2={sx(xd[1])} y1={sy(m.v)} y2={sy(m.v)} stroke="var(--line)" strokeWidth={m.v === 0 ? 1.2 : 0.6} />
+          <text x={sx(xd[0]) - 6} y={sy(m.v) + 3.5 * k} textAnchor="end">{m.label}</text>
         </g>
       ))}
       <rect x={sx(xd[0])} y={sy(yd[1])} width={sx(xd[1]) - sx(xd[0])} height={sy(yd[0]) - sy(yd[1])} fill="none" stroke="var(--line-strong)" strokeWidth={0.8} />
-      {xTitle && <text x={sx(xd[1])} y={sy(yd[0]) + 31} textAnchor="end" fill="var(--text-2)">{xTitle}</text>}
-      {yTitle && <text x={sx(xd[0])} y={sy(yd[1]) - 9} fill="var(--text-2)">{yTitle}</text>}
+      {xTitle && <text x={sx(xd[1])} y={sy(yd[0]) + 31 * k} textAnchor="end" fill="var(--text-2)">{xTitle}</text>}
+      {yTitle && <text x={sx(xd[0])} y={sy(yd[1]) - 9 * k} fill="var(--text-2)">{yTitle}</text>}
     </g>
   );
 }
@@ -351,8 +351,8 @@ function Frise({ solved, selected, onSelect }: { solved: boolean[]; selected: nu
   return (
     <nav aria-label="Progression des dix étapes" className="mb-7">
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-mono text-[11px] uppercase tracking-[0.14em] text-text-3">Dix étapes de preuve</h2>
-        <span className="font-mono text-[12px] tabular text-text-2">{count} / 10 démontrées</span>
+        <h2 className="text-[12px] font-medium text-text-3">Dix étapes de preuve</h2>
+        <span className="tabular text-[12px] text-text-2">{count} / 10 démontrées</span>
       </div>
       <ProgressBar value={count / 10} label="Étapes démontrées" color="var(--st-proved)" />
       <ol className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-5 2xl:grid-cols-10">
@@ -371,12 +371,12 @@ function Frise({ solved, selected, onSelect }: { solved: boolean[]; selected: nu
                 )}
                 style={{ borderTop: `3px solid ${meta.color}` }}
               >
-                <span className="flex items-center justify-between font-mono text-[11px]" style={{ color: meta.color }}>
+                <span className="flex items-center justify-between tabular text-[12px]" style={{ color: meta.color }}>
                   <span>Étape {s.n}</span>
                   <span aria-hidden>{meta.glyph}</span>
                 </span>
                 <span className="mt-0.5 block text-[13px] leading-snug text-text">{s.title}</span>
-                <span className="mt-0.5 block font-mono text-[10.5px] uppercase tracking-wider" style={{ color: meta.color }}>
+                <span className="mt-0.5 block text-[12px] font-medium" style={{ color: meta.color }}>
                   {meta.label}
                 </span>
               </button>
@@ -582,7 +582,7 @@ function Enonce() {
           </p>
         </div>
         <aside className="rounded-md border border-line px-3 py-2 text-[12.5px] text-text-2" style={{ borderLeft: '3px solid var(--st-miss)' }} aria-label="Écart avec le polycopié">
-          <p className="mb-0.5 font-mono text-[10.5px] uppercase tracking-wider" style={{ color: 'var(--st-miss)' }}>
+          <p className="mb-0.5 text-[12px] font-medium" style={{ color: 'var(--st-miss)' }}>
             Écart avec le polycopié
           </p>
           <MathText
@@ -610,10 +610,10 @@ function VizCard({ step, index, solved, current, onOpen, children }: { step: Gal
     >
       <header className="mb-2.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <h3 id={`galerkin-viz-${step.n}-titre`} className="font-serif text-[17px] leading-snug">
-          <span className="mr-2 font-mono text-[11px] text-text-3">Étape {step.n}</span>
+          <span className="mr-2 tabular text-[12px] text-text-3">Étape {step.n}</span>
           <MathText text={step.vizTitle} />
         </h3>
-        <span className="font-mono text-[11px]" style={{ color: unlocked ? 'var(--st-proved)' : 'var(--text-3)' }}>
+        <span className="tabular text-[12px]" style={{ color: unlocked ? 'var(--st-proved)' : 'var(--text-3)' }}>
           {unlocked ? '✓ Débloquée' : '· Verrouillée'}
         </span>
       </header>
@@ -889,7 +889,7 @@ function VizEstimate({ ctx, onCounterexample }: { ctx: Ctx; onCounterexample: ()
           : 'Écart en au moins un instant : l’inégalité étant démontrée, il provient de la quadrature.'}
       </p>
       <aside className="rounded-md border border-line px-3 py-2 text-[12.5px] text-text-2" style={{ borderLeft: '3px solid var(--st-miss)' }} aria-label="Forme du polycopié">
-        <p className="mb-0.5 font-mono text-[10.5px] uppercase tracking-wider" style={{ color: 'var(--st-miss)' }}>
+        <p className="mb-0.5 text-[12px] font-medium" style={{ color: 'var(--st-miss)' }}>
           Forme du polycopié, sur ces données
         </p>
         <p>
@@ -1147,7 +1147,7 @@ function VizBilan() {
   return (
     <div className="space-y-3 text-[13.5px]">
       <div className="rounded-md border border-line bg-surface-2 p-3" style={{ borderLeft: '3px solid var(--st-proved)' }}>
-        <p className="mb-1 font-mono text-[10.5px] uppercase tracking-wider" style={{ color: 'var(--st-proved)' }}>
+        <p className="mb-1 text-[12px] font-medium" style={{ color: 'var(--st-proved)' }}>
           Théorème démontré
         </p>
         <MathText text={tex`Pour $u_0\in H$ et $f\in L^2(0,T;V')$, le problème parabolique de Dirichlet admet une unique solution faible $u\in L^2(0,T;V)\cap C([0,T];H)$, avec $u'\in L^2(0,T;V')$ et $u(0)=u_0$.`} />
@@ -1240,7 +1240,7 @@ export function GalerkinLab() {
   };
 
   return (
-    <LabShell eyebrow="E" title="Méthode de Galerkin" intro={<MathText text={INTRO} />}>
+    <LabShell eyebrow="E" guide="galerkin" title="Méthode de Galerkin" intro={<MathText text={INTRO} />}>
       <Frise solved={solved} selected={selected} onSelect={setSelected} />
       <StepSection index={selected} solved={solved} onSelect={goToStep} onShowViz={showViz} />
 

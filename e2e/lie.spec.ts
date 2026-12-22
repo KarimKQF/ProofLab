@@ -79,13 +79,14 @@ test.beforeEach(async ({ page }) => {
 test('parcours Lie : carte, fiche reliée à l’atlas, preuve complète du crochet de Lie', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/#/carte');
-  await expect(page.getByRole('heading', { name: 'Parcours : Géométrie de Lie' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Géométrie de Lie', exact: true })).toBeVisible();
   await expect(page.locator('[data-theorem="flot-hamiltonien"]')).toHaveCount(1);
   await page.locator('[data-theorem="crochet-lie"]').click();
   await expect(page.getByRole('heading', { name: 'Crochet de Lie et commutateur de flots' })).toBeVisible();
+  await page.getByText('Source et vérification').click();
   await expect(page.getByText(/Cours de géométrie de Lie, section 7\.1–7\.2/)).toBeVisible();
   await expect(page.getByTestId('atlas-planches').locator('a')).toHaveCount(2);
-  await expect(page.getByRole('link', { name: 'Ouvrir le laboratoire' })).toHaveAttribute('href', '#/labo/groupes-lie?scene=commutateur');
+  await expect(page.getByRole('link', { name: /Laboratoire G/ })).toHaveAttribute('href', '#/labo/groupes-lie?scene=commutateur');
 
   await page.getByRole('link', { name: 'Construire la preuve' }).first().click();
   for (const s of CROCHET_FACILE) await playStep(page, s);
@@ -100,7 +101,7 @@ test('Atlas visuel : 90 planches servies, filtre, réponse masquée, renvoi vers
   const firstThumb = page.locator('[data-plate="1"] img');
   await expect(firstThumb).toBeVisible();
   await expect.poll(() => firstThumb.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(480);
-  await page.locator('[data-part="VII"]').click();
+  await page.getByLabel('Partie de l’atlas').selectOption('VII');
   await expect(page.locator('[data-plate]')).toHaveCount(5);
 
   await page.goto('/#/atlas/36');

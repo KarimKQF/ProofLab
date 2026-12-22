@@ -4,7 +4,7 @@
  * il mesure l'état réel du parcours, sans rien supposer.
  */
 import { describe, expect, it } from 'vitest';
-import { THEOREM_CATALOG } from '@/content/catalog';
+import { THEOREM_CATALOG, WORLDS } from '@/content/catalog';
 import { CONCEPTS, COUNTEREXAMPLES, DEFINITIONS, EXERCISES, INCOMPLETE_MODULES, THEOREM_MODULES } from '@/content';
 
 const dupes = (ids: string[]) => ids.filter((x, i) => ids.indexOf(x) !== i);
@@ -20,10 +20,10 @@ describe('Complétude du parcours', () => {
     expect(missing).toEqual([]);
   });
 
-  it('trois exercices par résultat (102 en analyse, 33 en géométrie de Lie)', () => {
+  it('trois exercices par résultat, et le compte attendu dans chaque parcours', () => {
     expect(EXERCISES.length).toBe(THEOREM_CATALOG.length * 3);
-    expect(THEOREM_CATALOG.filter((t) => t.doc !== 'cours-lie')).toHaveLength(34);
-    expect(THEOREM_CATALOG.filter((t) => t.doc === 'cours-lie')).toHaveLength(11);
+    const parPiste = (track: string) => WORLDS.filter((w) => w.track === track).flatMap((w) => THEOREM_CATALOG.filter((t) => t.world === w.n)).length;
+    expect({ analyse: parPiste('analyse'), lie: parPiste('lie'), spin: parPiste('spin'), proba: parPiste('proba') }).toEqual({ analyse: 34, lie: 11, spin: 11, proba: 3 });
   });
 
   it('chaque résultat a au moins une variante jouable en examen', () => {

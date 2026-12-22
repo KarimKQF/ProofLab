@@ -3,7 +3,9 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { CATALOG_BY_ID, EXERCISE_BY_ID, exercisesOf } from '@/content';
 import { LEVEL_LABEL, type Exercise, type ProofSpec } from '@/content/schema';
 import { allowedTheorems, theoremLabel } from '@/content/catalog';
-import { Button, Card, Chip, LinkButton, PageHeader, SectionTitle, sourceRef, REVIEW_LABEL, VERIFICATION_LABEL } from '@/components/ui';
+import { Button, Card, LinkButton, SectionTitle, sourceRef, REVIEW_LABEL, VERIFICATION_LABEL } from '@/components/ui';
+import { teinteDe } from '@/components/matieres';
+import { coursDuResultat, famillePrincipale } from '@/content/matieres';
 import { MathText, Prose } from '@/components/Math';
 import { TermScope } from '@/components/glossary/context';
 import { trackOfTheorem } from '@/content/dictionnaire';
@@ -126,44 +128,34 @@ function ExerciseRun({ exercise, variant }: { exercise: Exercise; variant: boole
 
   return (
     <TermScope track={trackOfTheorem(exercise.theoremId)}>
-    <div className="max-w-[1500px] mx-auto px-5 md:px-8 py-7">
-      <PageHeader
-        eyebrow={
-          <>
-            <Link to={`/theoreme/${exercise.theoremId}`} className="hover:text-text-2">
-              <MathText text={entry.name} />
-            </Link>{' '}
-            · {LEVEL_LABEL[exercise.level]}
-            {variant && ' · Variante'}
-          </>
-        }
-        title={<MathText text={exercise.title} />}
-      />
-
-      <Card className="p-4 mb-4">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0 max-w-4xl">
-            <SectionTitle className="mb-1.5">Énoncé</SectionTitle>
-            <Prose text={statement} className="font-serif text-[16.5px] leading-relaxed" terms />
-          </div>
-          {spec && (
-            <label className="flex items-center gap-2 text-[13px] text-text-2 cursor-pointer shrink-0">
-              <input type="checkbox" checked={!expertBank} onChange={(e) => setSettings({ expertBank: !e.target.checked })} />
-              Banque progressive
-            </label>
-          )}
+    <div className="mx-auto max-w-[1280px] px-4 py-6 md:px-8 md:py-8" style={teinteDe(famillePrincipale(coursDuResultat(exercise.theoremId)))}>
+      <header className="mb-4">
+        <p className="mb-1.5 text-[13px] text-text-3">
+          <Link to={`/theoreme/${exercise.theoremId}`} className="hover:text-text">
+            <MathText text={entry.name} />
+          </Link>{' '}
+          · {LEVEL_LABEL[exercise.level]}
+          {variant && ' · Variante'}
+        </p>
+        <h1 className="font-serif text-[27px] leading-tight md:text-[32px]"><MathText text={exercise.title} /></h1>
+        <div className="mt-3 max-w-[860px] border-l-[3px] pl-4" style={{ borderColor: 'color-mix(in srgb, var(--teinte) 65%, transparent)' }}>
+          <Prose text={statement} className="font-serif text-[17px] leading-relaxed" terms />
+          <p className="flex flex-wrap gap-x-3 text-[12.5px] text-text-3">
+            {exercise.prerequisites.length > 0 && (
+              <span>
+                À connaître :{' '}
+                {exercise.prerequisites.map((p, i) => (
+                  <span key={p}>
+                    {i > 0 && ', '}
+                    <MathText text={theoremLabel(p)} />
+                  </span>
+                ))}
+              </span>
+            )}
+            <span>{sourceRef(exercise.source)}</span>
+          </p>
         </div>
-        <div className="flex flex-wrap gap-1.5 mt-2.5">
-          {exercise.prerequisites.map((p) => (
-            <Chip key={p}>
-              <MathText text={theoremLabel(p)} />
-            </Chip>
-          ))}
-          <Chip>
-            {sourceRef(exercise.source)}
-          </Chip>
-        </div>
-      </Card>
+      </header>
 
       {spec ? (
         <ProofWorkspace
@@ -214,49 +206,69 @@ function ExerciseRun({ exercise, variant }: { exercise: Exercise; variant: boole
         </Card>
       )}
 
-      {closed && closed.length > 0 && (
-        <Card className="p-4 mt-4 max-w-3xl">
-          <SectionTitle className="mb-2">Calculs exacts</SectionTitle>
-          <div className="space-y-4">
-            {closed.map((c, i) => (
-              <CheckInput key={i} check={c} done={closedOk.has(i)} onResult={(r) => r.status === 'valide' && setClosedOk((s) => new Set(s).add(i))} />
-            ))}
-          </div>
-        </Card>
-      )}
+      <div className="mt-8 space-y-2.5 min-[1030px]:pr-[372px]">
+        {closed && closed.length > 0 && (
+          <Card className="mb-5 p-4">
+            <SectionTitle className="mb-2">Calculs exacts, en plus de la preuve</SectionTitle>
+            <div className="space-y-4">
+              {closed.map((c, i) => (
+                <CheckInput key={i} check={c} done={closedOk.has(i)} onResult={(r) => r.status === 'valide' && setClosedOk((s) => new Set(s).add(i))} />
+              ))}
+            </div>
+          </Card>
+        )}
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-2 max-w-5xl">
-        <Card className="p-4">
-          <SectionTitle className="mb-2">Solution de référence</SectionTitle>
+        <details className="rounded-xl border border-line bg-surface">
+          <summary className="cursor-pointer px-4 py-3 text-[14.5px]">Erreurs fréquentes</summary>
+          <ul className="space-y-1.5 px-4 pb-4 text-[14px]">
+            {exercise.commonErrors.map((e) => (
+              <li key={e.id} className="flex gap-2.5">
+                <span className="text-miss" aria-hidden>△</span>
+                <span><MathText text={e.description} terms /></span>
+              </li>
+            ))}
+          </ul>
+        </details>
+
+        <div className="rounded-xl border border-line bg-surface px-4 py-3">
           {!showSolution ? (
             confirming ? (
               <div>
-                <p className="text-sm mb-2.5">Consulter la solution avant d’avoir conclu ne compte pas comme une réussite autonome. Aucune pénalité n’est appliquée par ailleurs.</p>
+                <p className="mb-2.5 text-sm">Consulter la solution avant d’avoir conclu ne compte pas comme une réussite autonome. Aucune pénalité n’est appliquée par ailleurs.</p>
                 <div className="flex gap-2">
                   <Button variant="danger" onClick={viewSolution}>Afficher quand même</Button>
                   <Button variant="ghost" onClick={() => setConfirming(false)}>Continuer à chercher</Button>
                 </div>
               </div>
             ) : (
-              <Button onClick={() => (solvedNow ? setShowSolution(true) : setConfirming(true))} variant="ghost">Afficher la solution</Button>
+              <button type="button" className="w-full cursor-pointer text-left text-[14.5px] hover:underline" onClick={() => (solvedNow ? setShowSolution(true) : setConfirming(true))}>
+                Afficher la solution
+              </button>
             )
           ) : (
-            <Prose text={solution} className="text-[14.5px] anim-rise" terms />
+            <>
+              <SectionTitle className="mb-2">Solution de référence</SectionTitle>
+              <Prose text={solution} className="anim-rise text-[14.5px]" terms />
+            </>
           )}
-        </Card>
-        <Card className="p-4">
-          <SectionTitle className="mb-2">Erreurs fréquentes</SectionTitle>
-          <ul className="space-y-1.5 text-[13.5px]">
-            {exercise.commonErrors.map((e) => (
-              <li key={e.id}>
-                <MathText text={e.description} terms />
-              </li>
-            ))}
-          </ul>
-          <SectionTitle className="mt-4 mb-1.5">Vérification du contenu</SectionTitle>
-          <p className="text-[13px]">{VERIFICATION_LABEL[exercise.verification.origin]}.</p>
-          <p className="text-[13px] text-text-2">{REVIEW_LABEL[exercise.verification.review]}.</p>
-        </Card>
+        </div>
+
+        <details className="rounded-xl border border-line bg-surface">
+          <summary className="cursor-pointer px-4 py-3 text-[14.5px]">Réglages et source</summary>
+          <div className="space-y-2.5 px-4 pb-4 text-[14px]">
+            {spec && (
+              <label className="flex cursor-pointer items-start gap-2.5">
+                <input type="checkbox" className="mt-1" checked={!expertBank} onChange={(e) => setSettings({ expertBank: !e.target.checked })} />
+                <span>
+                  Banque progressive <span className="text-text-2">: les affirmations apparaissent à mesure que tu établis ce dont elles dépendent.</span>
+                </span>
+              </label>
+            )}
+            <p className="text-text-2">
+              {sourceRef(exercise.source)}. {VERIFICATION_LABEL[exercise.verification.origin]}. {REVIEW_LABEL[exercise.verification.review]}.
+            </p>
+          </div>
+        </details>
       </div>
     </div>
     </TermScope>

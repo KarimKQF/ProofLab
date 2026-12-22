@@ -29,7 +29,7 @@ export function ReviewPage() {
 
   return (
     <div className="max-w-5xl mx-auto px-6 md:px-10 py-9">
-      <PageHeader eyebrow="Répétition espacée" title="Révisions du jour">
+      <PageHeader title="Révisions du jour">
         Les échéances suivent l’algorithme SM-2 : l’intervalle grandit quand la preuve est obtenue sans aide. Aucune série à entretenir ; une pause ne coûte rien.
       </PageHeader>
 
@@ -91,7 +91,7 @@ export function ReviewPage() {
                 return (
                   <li key={q.exerciseId + q.kind} className="rounded-md border border-line p-3 flex flex-wrap items-center justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="font-mono text-[11px] text-text-3">
+                      <div className="tabular text-[12px] text-text-3">
                         {KIND_LABEL[q.kind]} · <MathText text={CATALOG_BY_ID.get(q.theoremId)!.name} /> · {LEVEL_LABEL[ex.level]}
                       </div>
                       <div className="text-[14.5px]"><MathText text={ex.title} /></div>

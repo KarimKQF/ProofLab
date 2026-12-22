@@ -132,9 +132,9 @@ function Ring({ at, color }: { at: Point | undefined; color: string }) {
 
 /** Nom de l'axe horizontal, dans la marge droite, à hauteur de zéro. */
 function AxisName({ at, children }: { at: number; children: string }) {
-  const { sx, sy } = usePlot();
+  const { sx, sy, texte } = usePlot();
   return (
-    <text x={sx(at) + 7} y={sy(0) + 4} fontSize={13} fontStyle="italic" fontFamily="var(--font-serif)" fill="var(--text-3)">
+    <text x={sx(at) + 7} y={sy(0) + 4 * texte} fontSize={13 * texte} fontStyle="italic" fontFamily="var(--font-serif)" fill="var(--text-3)">
       {children}
     </text>
   );
@@ -399,7 +399,7 @@ export function ConvergencesLab() {
 
   return (
     <LabShell
-      eyebrow="C"
+      eyebrow="C" guide="convergences"
       title="Convergences faible et forte"
       intro="Des suites de fonctions dont les limites sont établies par le calcul, jamais par le graphique. Choisis une suite, lis les quantités exactes, puis déduis : converge-t-elle fortement ?"
     >
@@ -509,7 +509,7 @@ export function ConvergencesLab() {
               <table className="w-full text-[13.5px]">
                 <caption className="sr-only">Valeurs des quantités exactes pour n = {n}</caption>
                 <thead>
-                  <tr className="font-mono text-[11px] text-text-3">
+                  <tr className="tabular text-[12px] text-text-3">
                     <th scope="col" className="pb-1.5 pr-3 text-left font-normal">Quantité</th>
                     <th scope="col" className="pb-1.5 pr-3 text-right font-normal">En n = {n}</th>
                     <th scope="col" className="pb-1.5 text-right font-normal">Nature</th>

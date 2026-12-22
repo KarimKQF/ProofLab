@@ -33,7 +33,7 @@ export function TrapsPage() {
 
   return (
     <div className="max-w-6xl mx-auto px-5 md:px-10 py-9">
-      <PageHeader eyebrow={<><Link to="/tableau" className="hover:text-text-2">Tableau de bord</Link> · Progression</>} title="Bilan des pièges">
+      <PageHeader title="Bilan des pièges">
         Les erreurs commises en construisant une preuve, manquées dans « Trouver l’erreur » ou dans les contre-exemples, regroupées par concept. Pour chacun : le rappel, les pièges précis rencontrés, les fiches à relire et des exercices pour s’entraîner.
       </PageHeader>
 
@@ -124,7 +124,7 @@ function ConceptCard({ report, open }: { report: ConceptReport; open: (theoremId
     <Card className="p-5" data-concept={report.concept}>
       <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="font-serif text-[19px]"><MathText text={concept?.label ?? report.concept} /></h2>
-        <span className="font-mono text-[12px] text-text-3 tabular">
+        <span className="tabular text-[12px] text-text-3">
           {report.count} erreur{report.count > 1 ? 's' : ''}
           {report.recent > 0 && <> · {report.recent} récente{report.recent > 1 ? 's' : ''}</>} · dernière le {formatDate(report.lastAt)}
         </span>
@@ -133,7 +133,7 @@ function ConceptCard({ report, open }: { report: ConceptReport; open: (theoremId
 
       {traps.length > 0 && (
         <section className="mt-3">
-          <h3 className="mb-1.5 font-mono text-[10.5px] uppercase tracking-wider text-text-3">Pièges rencontrés</h3>
+          <h3 className="mb-1.5 text-[12px] font-medium text-text-3">Pièges rencontrés</h3>
           <ul className="space-y-2">
             {traps.map((e) => (
               <TrapEvent key={`${e.ref}-${e.node ?? ''}-${e.at}`} event={e} />
@@ -144,7 +144,7 @@ function ConceptCard({ report, open }: { report: ConceptReport; open: (theoremId
 
       {notions.length > 0 && (
         <section className="mt-3">
-          <h3 className="mb-1.5 font-mono text-[10.5px] uppercase tracking-wider text-text-3">Fiches à relire</h3>
+          <h3 className="mb-1.5 text-[12px] font-medium text-text-3">Fiches à relire</h3>
           <div className="flex flex-wrap items-center gap-1.5">
             {notions.map((id) => (
               <TermChip key={id} id={id} track={DICO_BY_ID.get(id)?.track} />
@@ -162,7 +162,7 @@ function ConceptCard({ report, open }: { report: ConceptReport; open: (theoremId
 
       {(practice.length > 0 || hunts.length > 0) && (
         <section className="mt-3">
-          <h3 className="mb-1.5 font-mono text-[10.5px] uppercase tracking-wider text-text-3">S’entraîner</h3>
+          <h3 className="mb-1.5 text-[12px] font-medium text-text-3">S’entraîner</h3>
           <ul className="space-y-1 text-[13.5px]">
             {practice.map((e) => (
               <li key={e.id}>
@@ -204,7 +204,7 @@ function TrapEvent({ event }: { event: ErrorEvent }) {
   if (!described) return null;
   return (
     <li className="rounded-md border border-line px-3 py-2 text-[13.5px]">
-      <div className="mb-0.5 font-mono text-[11px] text-text-3">
+      <div className="mb-0.5 tabular text-[12px] text-text-3">
         {KIND_LABEL[event.kind]} · {formatDate(event.at)} ·{' '}
         {described.link ? (
           <Link className="hover:underline" to={described.link}>
@@ -247,7 +247,7 @@ function describe(e: ErrorEvent): { where: string; message?: string; link?: stri
 function Stat({ k, v, sub }: { k: string; v: string; sub?: React.ReactNode }) {
   return (
     <div className="rounded-lg border border-line bg-surface p-4">
-      <dt className="font-mono text-[11px] uppercase tracking-[0.12em] text-text-3">{k}</dt>
+      <dt className="text-[12px] font-medium text-text-3">{k}</dt>
       {v && <dd className="mt-1 font-serif text-3xl tabular">{v}</dd>}
       {sub && <dd className="mt-1 text-[14px]">{sub}</dd>}
     </div>

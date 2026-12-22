@@ -1,0 +1,337 @@
+/**
+ * Résultat 53 — Formule de Reilly spinorielle.
+ * 𝒟ψ = Σ_a ν·e_a·∇^Σ_{e_a}ψ, et 𝒟ψ = ν·Dψ + ∇_νψ + (H/2)ψ sur Σ (ν sortante, H somme).
+ */
+import { t, rubric, complement, COMPLEMENT } from '@/content/authoring';
+import type { Exercise } from '@/content/schema';
+import type { TheoremModule } from '../types';
+
+const facile: Exercise = {
+  id: 'reilly-spinorielle.facile',
+  theoremId: 'reilly-spinorielle',
+  level: 'facile',
+  title: 'Vérifier la formule sur le disque',
+  statement: t`Sur le disque unité du plan, soit $\psi=(z^k,0)$ avec $z=x+iy$ et $k\ge1$ : on sait que $D\psi=0$. Calculer séparément les deux membres de la formule de Reilly. Donner leur valeur commune divisée par $\pi$ pour $k=3$.`,
+  source: complement('Vérification sur un exemple'),
+  prerequisites: [],
+  concepts: ['calcul-exact', 'spin-courbure-moyenne'],
+  proof: {
+    purpose: 'application',
+    goal: 'fin',
+    nodes: [
+      { id: 'h-psi', kind: 'hypothese', text: t`$\psi=(z^k,0)$ sur le disque unité, $k\ge1$ ; $D\psi=0$, $R=0$ et $H=1$ sur le cercle.` },
+      { id: 'grad', kind: 'egalite', text: t`$|\nabla\psi|^2=|\partial_1z^k|^2+|\partial_2z^k|^2=2k^2|z|^{2k-2}$.` },
+      { id: 'gauche', kind: 'egalite', text: t`Membre de gauche : $\int_\Omega|\nabla\psi|^2=2k^2\cdot2\pi\int_0^1\rho^{2k-1}d\rho=2\pi k$.` },
+      { id: 'bord', kind: 'egalite', text: t`Sur le cercle : $\mathcal D\psi=\nu\cdot D\psi+\nabla_\nu\psi+\frac H2\psi=\big(k+\frac12\big)\psi$.` },
+      { id: 'droite', kind: 'egalite', text: t`Membre de droite : $\int_\Sigma\big(k+\frac12-\frac12\big)|\psi|^2=2\pi k$.` },
+      {
+        id: 'valeur',
+        kind: 'egalite',
+        text: t`Pour $k=3$ : les deux membres valent $6\pi$.`,
+        masked: t`Pour $k=3$ : valeur commune divisée par $\pi$, à calculer.`,
+        check: { kind: 'rational', prompt: t`Valeur commune divisée par $\pi$, pour $k=3$`, expected: '6' },
+      },
+      { id: 'fin', kind: 'conclusion', text: t`Les deux membres sont égaux : la formule est vérifiée sur ces exemples.` },
+      { id: 'x-sans-H', kind: 'egalite', distractor: true, after: ['bord'], text: t`Membre de droite : $\int_\Sigma\langle\mathcal D\psi,\psi\rangle=(2k+1)\pi$.` },
+      { id: 'x-bord', kind: 'egalite', distractor: true, text: t`$D\psi=0$, donc $\mathcal D\psi=0$ sur le cercle.` },
+    ],
+    justifications: [
+      { id: 'j-grad', label: t`$\partial_1z^k=kz^{k-1}$ et $\partial_2z^k=ikz^{k-1}$.` },
+      { id: 'j-polaire', label: 'Intégrer en coordonnées polaires.' },
+      { id: 'j-bord', label: t`$D\psi=0$ ; en polaires, $\nabla_\nu z^k=\partial_\rho(\rho^ke^{ik\theta})=k\,z^k$ pour $\rho=1$.` },
+      { id: 'j-droite', label: t`$|\psi|=1$ sur le cercle, de longueur $2\pi$.` },
+      { id: 'j-eval', label: t`Remplacer $k$ par $3$.` },
+      { id: 'j-syn', label: 'Comparer.' },
+    ],
+    rules: [
+      { from: ['h-psi'], to: 'grad', by: 'j-grad' },
+      { from: ['grad'], to: 'gauche', by: 'j-polaire' },
+      { from: ['h-psi'], to: 'bord', by: 'j-bord' },
+      { from: ['bord'], to: 'droite', by: 'j-droite' },
+      { from: ['gauche', 'droite'], to: 'valeur', by: 'j-eval' },
+      { from: ['gauche', 'droite', 'valeur'], to: 'fin', by: 'j-syn' },
+    ],
+    traps: [
+      {
+        conclusion: 'x-sans-H',
+        verdict: 'incorrect',
+        concept: 'spin-courbure-moyenne',
+        message: t`Il faut retrancher $\frac H2|\psi|^2$, avec $H=1$ pour le cercle unité.`,
+        counterexample: t`Pour $k=0$, $\psi$ est constant et le membre de gauche est nul, alors que cette formule donnerait $\pi$.`,
+      },
+      {
+        conclusion: 'x-bord',
+        verdict: 'incorrect',
+        concept: 'spin-spectre-dirac',
+        message: t`$\mathcal D$ est l'opérateur du bord, pas la restriction de $D$. Il contient la dérivée normale et la courbure.`,
+      },
+    ],
+    removable: [],
+  },
+  solution: t`$|\nabla\psi|^2=2k^2|z|^{2k-2}$, d'intégrale $2k^2\cdot2\pi\cdot\frac1{2k}=2\pi k$. Sur le cercle, $D\psi=0$, $\nabla_\nu\psi=k\psi$ et $H=1$, donc $\mathcal D\psi=(k+\frac12)\psi$. Le membre de droite vaut $\int(k+\frac12-\frac12)|\psi|^2=2\pi k$. Pour $k=3$ : $6\pi$.`,
+  steps: ['Calculer |∇ψ|² et l’intégrer.', 'Calculer 𝒟ψ sur le cercle.', 'Comparer les deux membres.'],
+  commonErrors: [
+    { id: 'e-H', description: 'Oublier le terme de courbure moyenne.', concept: 'spin-courbure-moyenne' },
+    { id: 'e-grad', description: t`Oublier l'une des deux dérivées dans $|\nabla\psi|^2$.`, concept: 'calcul-exact' },
+  ],
+  hints: [t`Calcule $\partial_1z^k$ et $\partial_2z^k$ : leurs modules sont égaux.`, t`Sur le cercle unité, la dérivée normale de $z^k$ est $k\,z^k$.`, t`$H=1$ pour le cercle unité : ne l'oublie pas.`],
+  rubric: rubric({
+    hypotheses: 'Le spineur est bien harmonique.',
+    methode: 'Calcul indépendant des deux membres.',
+    validite: 'Les intégrales sont exactes.',
+    justifications: 'L’expression de l’opérateur du bord est citée.',
+    conclusion: 'L’égalité est constatée.',
+  }),
+  variant: {
+    statement: t`Reprendre avec $\psi=(z^2,0)$ sur le disque de rayon $2$ : calculer $\int_\Omega|\nabla\psi|^2$ divisé par $\pi$.`,
+    solution: t`$|\nabla\psi|^2=8|z|^2$, donc $\int_\Omega=8\cdot2\pi\int_0^2\rho^3d\rho=8\cdot2\pi\cdot4=64\pi$. Au bord, $\nabla_\nu\psi=\frac22\psi=\psi$ et $|\psi|^2=16$, sur une longueur $4\pi$ : on retrouve $64\pi$.`,
+    proof: {
+      purpose: 'application',
+      goal: 'fin',
+      nodes: [
+        { id: 'h', kind: 'hypothese', text: t`$\psi=(z^2,0)$ sur le disque de rayon $2$ ; $D\psi=0$ et $R=0$.` },
+        { id: 'reilly', kind: 'application-theoreme', text: t`$\int_\Omega|\nabla\psi|^2=\int_\Sigma\langle\mathcal D\psi-\frac H2\psi,\psi\rangle=\int_\Sigma\langle\nabla_\nu\psi,\psi\rangle$.` },
+        { id: 'nu', kind: 'egalite', text: t`Sur le cercle : $\nabla_\nu\psi=\psi$ et $|\psi|^2=16$.` },
+        {
+          id: 'fin',
+          kind: 'conclusion',
+          text: t`$\int_\Omega|\nabla\psi|^2=16\cdot4\pi=64\pi$.`,
+          masked: t`$\int_\Omega|\nabla\psi|^2$ divisé par $\pi$ : à calculer.`,
+          check: { kind: 'rational', prompt: t`$\int_\Omega|\nabla\psi|^2$ divisé par $\pi$`, expected: '64' },
+        },
+        { id: 'x-deux', kind: 'egalite', distractor: true, text: t`Sur le cercle : $\nabla_\nu\psi=2\psi$.` },
+      ],
+      justifications: [
+        { id: 'j-reilly', label: t`Formule de Reilly, avec $\mathcal D\psi=\nu\cdot D\psi+\nabla_\nu\psi+\frac H2\psi$.`, theorem: 'reilly-spinorielle' },
+        { id: 'j-nu', label: t`$\partial_\rho(\rho^2)=2\rho=\rho^2$ en $\rho=2$.` },
+        { id: 'j-long', label: t`Le cercle a pour longueur $4\pi$.` },
+      ],
+      rules: [
+        { from: ['h'], to: 'reilly', by: 'j-reilly' },
+        { from: ['h'], to: 'nu', by: 'j-nu' },
+        { from: ['reilly', 'nu'], to: 'fin', by: 'j-long' },
+      ],
+      traps: [
+        {
+          conclusion: 'x-deux',
+          verdict: 'incorrect',
+          concept: 'calcul-exact',
+          message: t`$\partial_\rho(\rho^k)=\frac k\rho\rho^k$ : il faut diviser par le rayon.`,
+          counterexample: t`En $\rho=2$ : $\frac22=1$.`,
+        },
+      ],
+      removable: [],
+    },
+  },
+  verification: COMPLEMENT,
+};
+
+const intermediaire: Exercise = {
+  id: 'reilly-spinorielle.intermediaire',
+  theoremId: 'reilly-spinorielle',
+  level: 'intermediaire',
+  title: 'Un spineur parallèle, vu du bord',
+  statement: t`Soit $\psi$ un spineur parallèle non nul sur $\Omega$. Montrer que $\mathcal D\psi=\frac H2\psi$ sur $\Sigma$, et que $|\psi|$ est constante. Dans quel cas $\psi|_\Sigma$ est-il un vecteur propre de $\mathcal D$ ? Donner la valeur propre pour la boule de rayon $2$ de $\mathbb R^4$.`,
+  source: complement('Cas modèle de l’égalité'),
+  prerequisites: [],
+  concepts: ['spin-courbure-moyenne', 'spin-spectre-dirac', 'justification-absente'],
+  proof: {
+    purpose: 'application',
+    goal: 'fin',
+    nodes: [
+      { id: 'h-psi', kind: 'hypothese', text: t`$\nabla\psi=0$ sur $\Omega$, et $\psi\ne0$.` },
+      { id: 'h-bord', kind: 'hypothese', text: t`Sur $\Sigma$ : $\mathcal D\psi=\nu\cdot D\psi+\nabla_\nu\psi+\frac H2\psi$.` },
+      { id: 'D0', kind: 'egalite', text: t`$D\psi=0$ et $\nabla_\nu\psi=0$.` },
+      { id: 'restr', kind: 'egalite', text: t`$\mathcal D\psi=\frac H2\psi$ sur $\Sigma$.` },
+      { id: 'norme', kind: 'consequence', text: t`$|\psi|$ est constante et non nulle.` },
+      { id: 'propre', kind: 'consequence', text: t`Si $H$ est constante, $\psi|_\Sigma$ est un vecteur propre de $\mathcal D$, de valeur propre $\frac H2$.` },
+      {
+        id: 'boule',
+        kind: 'egalite',
+        text: t`Boule de rayon $2$ dans $\mathbb R^4$ : $H=\frac32$, donc la valeur propre est $\frac34$.`,
+        masked: t`Boule de rayon $2$ dans $\mathbb R^4$ : valeur propre $\frac H2$ à calculer.`,
+        check: { kind: 'rational', prompt: t`Valeur propre $\frac H2$ pour la boule de rayon $2$ de $\mathbb R^4$`, expected: '3/4' },
+      },
+      { id: 'fin', kind: 'conclusion', text: t`Un spineur parallèle se lit au bord comme une solution de $\mathcal D\psi=\frac H2\psi$ ; c'est un vecteur propre exactement lorsque $H$ est constante.` },
+      { id: 'x-H', kind: 'consequence', distractor: true, after: ['restr'], text: t`Donc $H$ est constante sur $\Sigma$.` },
+      { id: 'x-zero', kind: 'egalite', distractor: true, after: ['D0'], text: t`$\nabla\psi=0$, donc $\mathcal D\psi=0$.` },
+    ],
+    justifications: [
+      { id: 'j-D', label: t`$D\psi=\sum e_i\cdot\nabla_{e_i}\psi$.` },
+      { id: 'j-sub', label: 'Remplacer dans l’expression de l’opérateur du bord.' },
+      { id: 'j-norme', label: t`$d|\psi|^2=2\operatorname{Re}\langle\nabla\psi,\psi\rangle=0$.` },
+      { id: 'j-propre', label: 'Lire l’égalité avec un coefficient constant.' },
+      { id: 'j-boule', label: t`$H=\frac{n-1}r$ avec $n=4$ et $r=2$.`, theorem: 'courbure-moyenne' },
+      { id: 'j-syn', label: t`Si $\mathcal D\psi=\lambda\psi$ aussi, alors $\frac H2=\lambda$ partout, car $\psi$ ne s'annule pas.` },
+    ],
+    rules: [
+      { from: ['h-psi'], to: 'D0', by: 'j-D' },
+      { from: ['D0', 'h-bord'], to: 'restr', by: 'j-sub' },
+      { from: ['h-psi'], to: 'norme', by: 'j-norme' },
+      { from: ['restr', 'norme'], to: 'propre', by: 'j-propre' },
+      { from: ['propre'], to: 'boule', by: 'j-boule' },
+      { from: ['restr', 'norme', 'propre', 'boule'], to: 'fin', by: 'j-syn' },
+    ],
+    traps: [
+      {
+        conclusion: 'x-H',
+        verdict: 'incorrect',
+        concept: 'justification-absente',
+        message: t`$\frac H2$ est ici une fonction, pas forcément une valeur propre.`,
+        counterexample: t`Les spineurs constants de $\mathbb R^3$ dans un ellipsoïde qui n'est pas une sphère : $\mathcal D\psi=\frac H2\psi$, et $H$ varie.`,
+      },
+      {
+        conclusion: 'x-zero',
+        verdict: 'incorrect',
+        concept: 'spin-spectre-dirac',
+        message: t`La dérivée intrinsèque $\nabla^\Sigma$ diffère de $\nabla$ par un terme de courbure : c'est lui qui donne $\frac H2$.`,
+        counterexample: t`Sur le cercle de rayon $r$, un spineur constant du plan donne la valeur propre $\frac1{2r}$.`,
+      },
+    ],
+    removable: [],
+  },
+  solution: t`$\nabla\psi=0$ entraîne $D\psi=0$ et $\nabla_\nu\psi=0$, donc $\mathcal D\psi=\frac H2\psi$. De plus $|\psi|^2$ a une dérivée nulle : $|\psi|$ est constante, non nulle. Si $H$ est constante, c'est un vecteur propre pour $\frac H2$ ; réciproquement, si $\mathcal D\psi=\lambda\psi$, alors $(\frac H2-\lambda)\psi=0$ et $H=2\lambda$. Pour la boule de rayon $2$ de $\mathbb R^4$, $H=\frac32$ et la valeur propre est $\frac34$.`,
+  steps: ['Annuler Dψ et la dérivée normale.', 'Lire l’opérateur du bord.', 'Discuter selon que H est constante ou non.'],
+  commonErrors: [
+    { id: 'e-propre', description: 'Appeler H/2 une valeur propre alors que H n’est pas constante.', concept: 'justification-absente' },
+    { id: 'e-zero', description: 'Confondre la dérivée de l’espace et celle du bord.', concept: 'spin-spectre-dirac' },
+  ],
+  hints: [t`Que valent $D\psi$ et $\nabla_\nu\psi$ quand $\nabla\psi=0$ ?`, t`Remplace dans $\mathcal D\psi=\nu\cdot D\psi+\nabla_\nu\psi+\frac H2\psi$.`, 'Une valeur propre est une constante : que faut-il demander à H ?'],
+  rubric: rubric({
+    hypotheses: 'Le spineur est parallèle et non nul.',
+    methode: 'Lecture de l’opérateur du bord.',
+    validite: 'La constance de la norme est démontrée.',
+    justifications: 'Le cas où H varie est traité.',
+    conclusion: 'La valeur propre de la boule est exacte.',
+  }),
+  variant: {
+    statement: t`Retrouver avec ce résultat la première valeur propre positive du cercle de rayon $r$, bord du disque.`,
+    solution: t`Le disque porte les spineurs constants, et $H=\frac1r$ : on obtient la valeur propre $\frac1{2r}$, qui est bien la première valeur propre positive de la structure $\varepsilon=-1$.`,
+  },
+  verification: COMPLEMENT,
+};
+
+const difficile: Exercise = {
+  id: 'reilly-spinorielle.difficile',
+  theoremId: 'reilly-spinorielle',
+  level: 'difficile',
+  title: 'Intégrer Lichnerowicz sur un domaine à bord',
+  statement: t`Soit $\Omega$ compact à bord $\Sigma$, et $\psi$ lisse. On rappelle la formule de Gauss spinorielle $\nabla_X\psi=\nabla^\Sigma_X\psi-\frac12S(X)\cdot\nu\cdot\psi$ pour $X$ tangent à $\Sigma$, et $\mathcal D\psi=\sum_a\nu\cdot e_a\cdot\nabla^\Sigma_{e_a}\psi$. Montrer que $\nu\cdot D\psi+\nabla_\nu\psi=\mathcal D\psi-\frac H2\psi$, puis la formule de Reilly.`,
+  source: complement('Démonstration classique'),
+  prerequisites: [],
+  concepts: ['spin-orientation-bord', 'spin-courbure-moyenne', 'calcul-exact'],
+  proof: {
+    purpose: 'demonstration',
+    goal: 'fin',
+    nodes: [
+      { id: 'h-psi', kind: 'hypothese', text: t`$\Omega$ est compact à bord lisse $\Sigma$, de normale sortante $\nu$ ; $\psi$ est lisse sur $\overline\Omega$.` },
+      { id: 'h-gauss', kind: 'hypothese', text: t`Pour $X$ tangent à $\Sigma$ : $\nabla_X\psi=\nabla^\Sigma_X\psi-\frac12S(X)\cdot\nu\cdot\psi$, et $\mathcal D\psi=\sum_a\nu\cdot e_a\cdot\nabla^\Sigma_{e_a}\psi$.` },
+      { id: 'decomp', kind: 'egalite', text: t`Sur $\Sigma$ : $\nu\cdot D\psi+\nabla_\nu\psi=\sum_a\nu\cdot e_a\cdot\nabla_{e_a}\psi$.` },
+      { id: 'trace', kind: 'egalite', text: t`$\sum_ae_a\cdot S(e_a)=-\operatorname{tr}S=-H$.` },
+      { id: 'bord', kind: 'egalite', text: t`$\nu\cdot D\psi+\nabla_\nu\psi=\mathcal D\psi-\frac H2\psi$.` },
+      { id: 'lich', kind: 'application-theoreme', text: t`$\int_\Omega\langle D^2\psi,\psi\rangle=\int_\Omega\langle\nabla^*\nabla\psi,\psi\rangle+\frac14\int_\Omega R\,|\psi|^2$.` },
+      { id: 'green1', kind: 'egalite', text: t`$\int_\Omega\langle D^2\psi,\psi\rangle=\int_\Omega|D\psi|^2+\int_\Sigma\langle\nu\cdot D\psi,\psi\rangle$.` },
+      { id: 'green2', kind: 'egalite', text: t`$\int_\Omega\langle\nabla^*\nabla\psi,\psi\rangle=\int_\Omega|\nabla\psi|^2-\int_\Sigma\langle\nabla_\nu\psi,\psi\rangle$.` },
+      { id: 'assemble', kind: 'egalite', text: t`$\int_\Omega\big(|\nabla\psi|^2+\frac R4|\psi|^2-|D\psi|^2\big)=\int_\Sigma\langle\nu\cdot D\psi+\nabla_\nu\psi,\psi\rangle$.` },
+      { id: 'fin', kind: 'conclusion', text: t`$\int_\Omega\big(|\nabla\psi|^2+\frac R4|\psi|^2-|D\psi|^2\big)=\int_\Sigma\big(\langle\mathcal D\psi,\psi\rangle-\frac H2|\psi|^2\big)$.` },
+      { id: 'x-plus', kind: 'egalite', distractor: true, after: ['decomp'], text: t`$\nu\cdot D\psi+\nabla_\nu\psi=\mathcal D\psi+\frac H2\psi$.` },
+      { id: 'x-sansbord', kind: 'egalite', distractor: true, after: ['lich'], text: t`$\int_\Omega\langle D^2\psi,\psi\rangle=\int_\Omega|D\psi|^2$, car $D$ est symétrique.` },
+    ],
+    justifications: [
+      { id: 'j-decomp', label: t`$D=\sum_ae_a\cdot\nabla_{e_a}+\nu\cdot\nabla_\nu$ et $\nu\cdot\nu\cdot=-1$.`, theorem: 'clifford' },
+      { id: 'j-trace', label: t`$S$ est symétrique, et $e_a\cdot e_b+e_b\cdot e_a=-2\delta_{ab}$.`, theorem: 'courbure-moyenne' },
+      { id: 'j-gauss', label: t`Remplacer $\nabla_{e_a}$ : $-\frac12\nu\cdot(-H)\,\nu\cdot\psi=-\frac H2\psi$.` },
+      { id: 'j-lich', label: 'Formule de Lichnerowicz, multipliée par ψ et intégrée.', theorem: 'lichnerowicz' },
+      { id: 'j-green1', label: t`Formule de Green de $D$, appliquée à $D\psi$ et $\psi$.`, theorem: 'stokes' },
+      { id: 'j-green2', label: t`Théorème de la divergence, appliqué au champ $X\mapsto\langle\nabla_X\psi,\psi\rangle$.`, theorem: 'stokes' },
+      { id: 'j-assemble', label: 'Remplacer et regrouper.' },
+      { id: 'j-syn', label: 'Utiliser l’identité au bord.' },
+      { id: 'j-thm', label: 'Formule de Reilly spinorielle.', theorem: 'reilly-spinorielle' },
+    ],
+    rules: [
+      { from: ['h-psi'], to: 'decomp', by: 'j-decomp' },
+      { from: ['h-gauss'], to: 'trace', by: 'j-trace' },
+      { from: ['decomp', 'trace', 'h-gauss'], to: 'bord', by: 'j-gauss' },
+      { from: ['h-psi'], to: 'lich', by: 'j-lich' },
+      { from: ['h-psi'], to: 'green1', by: 'j-green1' },
+      { from: ['h-psi'], to: 'green2', by: 'j-green2' },
+      { from: ['lich', 'green1', 'green2'], to: 'assemble', by: 'j-assemble' },
+      { from: ['assemble', 'bord'], to: 'fin', by: 'j-syn' },
+    ],
+    traps: [
+      {
+        conclusion: 'x-plus',
+        verdict: 'incorrect',
+        concept: 'spin-courbure-moyenne',
+        message: t`$\nu\cdot\nu\cdot=-1$ et $\sum e_a\cdot S(e_a)=-H$ : les signes donnent $-\frac H2$.`,
+        counterexample: t`Spineur constant sur le disque unité : le membre de gauche est nul, et $\mathcal D\psi=\frac12\psi$.`,
+      },
+      {
+        conclusion: 'x-sansbord',
+        verdict: 'incorrect',
+        concept: 'symetrie-autoadjonction',
+        message: 'Sans condition au bord, l’intégration par parties laisse un terme de bord : c’est justement lui qui fait apparaître l’opérateur du bord.',
+      },
+      { conclusion: 'fin', by: 'j-thm', verdict: 'incorrect', concept: 'circularite', message: 'C’est la formule à démontrer.' },
+    ],
+    removable: [],
+  },
+  solution: t`**Au bord.** $\nu\cdot D\psi=\sum_a\nu\cdot e_a\cdot\nabla_{e_a}\psi+\nu\cdot\nu\cdot\nabla_\nu\psi$, donc $\nu\cdot D\psi+\nabla_\nu\psi=\sum_a\nu\cdot e_a\cdot\nabla_{e_a}\psi$. On remplace $\nabla_{e_a}\psi$ : le terme supplémentaire est $-\frac12\nu\cdot\big(\sum_ae_a\cdot S(e_a)\big)\cdot\nu\cdot\psi=\frac H2\,\nu\cdot\nu\cdot\psi=-\frac H2\psi$.
+
+**À l'intérieur.** On intègre $\langle D^2\psi,\psi\rangle=\langle\nabla^*\nabla\psi,\psi\rangle+\frac R4|\psi|^2$. Green donne $\int_\Omega\langle D^2\psi,\psi\rangle=\int_\Omega|D\psi|^2+\int_\Sigma\langle\nu\cdot D\psi,\psi\rangle$, et le théorème de la divergence donne $\int_\Omega\langle\nabla^*\nabla\psi,\psi\rangle=\int_\Omega|\nabla\psi|^2-\int_\Sigma\langle\nabla_\nu\psi,\psi\rangle$. On regroupe, puis on utilise l'identité au bord.`,
+  steps: ['Décomposer D au bord en partie tangente et partie normale.', 'Utiliser la formule de Gauss spinorielle.', 'Intégrer la formule de Lichnerowicz par parties.', 'Assembler.'],
+  commonErrors: [
+    { id: 'e-signe', description: 'Se tromper de signe devant H/2.', concept: 'spin-courbure-moyenne' },
+    { id: 'e-bord', description: 'Oublier un terme de bord.', concept: 'spin-orientation-bord' },
+  ],
+  hints: [t`Au bord, écris $D$ dans une base $(e_a,\nu)$ et multiplie par $\nu$.`, t`Calcule $\sum_ae_a\cdot S(e_a)$ dans une base qui diagonalise $S$.`, t`Applique la formule de Green à $D\psi$ et $\psi$ : quel est le terme de bord ?`],
+  rubric: rubric({
+    hypotheses: 'La normale est sortante et H est la somme des courbures principales.',
+    methode: 'Identité au bord, puis intégration de Lichnerowicz.',
+    validite: 'Les signes de tous les termes de bord sont exacts.',
+    justifications: 'Chaque intégration par parties est justifiée par Stokes.',
+    conclusion: 'La formule est obtenue pour tout spineur lisse.',
+  }),
+  variant: {
+    statement: t`Montrer que $\mathcal D(\nu\cdot\psi)=-\nu\cdot\mathcal D\psi$. En déduire que le spectre de $\mathcal D$ est symétrique par rapport à $0$.`,
+    solution: t`$\nu\cdot$ commute avec $\nabla^\Sigma$ (c'est la compatibilité de la connexion du bord), et $\nu\cdot e_a\cdot\nu\cdot=-\nu\cdot\nu\cdot e_a\cdot$. Donc $\mathcal D(\nu\cdot\psi)=\sum_a\nu\cdot e_a\cdot\nu\cdot\nabla^\Sigma_{e_a}\psi=-\nu\cdot\mathcal D\psi$. Si $\mathcal D\psi=\lambda\psi$, alors $\nu\cdot\psi$ est vecteur propre pour $-\lambda$.`,
+  },
+  verification: COMPLEMENT,
+};
+
+const mod: TheoremModule = {
+  theorem: {
+    id: 'reilly-spinorielle',
+    spaces: [t`$\Omega$ variété spinorielle compacte à bord lisse $\Sigma$ ; $\nu$ normale sortante, $H$ courbure moyenne, $R$ courbure scalaire ; $\mathcal D$ opérateur de Dirac du bord, agissant sur les restrictions à $\Sigma$ des spineurs de $\Omega$.`],
+    hypotheses: [
+      { id: 'compact', text: t`$\Omega$ est compact et $\psi$ est lisse jusqu'au bord.`, whenRemoved: 'Sur un domaine non compact, il faut contrôler ψ à l’infini : c’est l’un des points délicats de l’article de Raulot.' },
+      { id: 'normale', text: t`$\nu$ est la normale sortante et $H$ la somme des courbures principales.`, whenRemoved: t`Avec la normale intérieure, le signe de $H$ change ; avec une moyenne, le coefficient change.` },
+    ],
+    statement: t`Pour tout spineur $\psi$ : $\displaystyle\int_\Omega\Big(|\nabla\psi|^2+\frac R4|\psi|^2-|D\psi|^2\Big)=\int_\Sigma\Big(\langle\mathcal D\psi,\psi\rangle-\frac H2|\psi|^2\Big)$. De plus $\mathcal D\psi=\nu\cdot D\psi+\nabla_\nu\psi+\frac H2\psi$ sur $\Sigma$.`,
+    conclusions: { autre: t`Si $R\ge0$ et $D\psi=0$, alors $\int_\Sigma\langle\mathcal D\psi,\psi\rangle\ge\int_\Sigma\frac H2|\psi|^2$, avec égalité seulement si $\psi$ est parallèle.` },
+    sourceProof: 'complete',
+    proofOutline: ['Décomposer D au bord et faire apparaître 𝒟 et H.', 'Intégrer la formule de Lichnerowicz, en gardant les termes de bord.', 'Assembler.'],
+    warnings: [t`$\mathcal D$ n'est pas la restriction de $D$ au bord.`, 'Le terme de courbure moyenne vient de la différence entre dérivée de l’espace et dérivée du bord.'],
+    usefulFor: 'Passer d’une hypothèse de courbure à l’intérieur à une information spectrale sur le bord.',
+    verification: COMPLEMENT,
+  },
+  definitions: [],
+  concepts: [],
+  counterexamples: [
+    {
+      id: 'ce-reilly-constant',
+      theoremId: 'reilly-spinorielle',
+      title: 'Constant à l’intérieur, pas nul au bord',
+      claim: t`Si $\psi$ est constant dans $\Omega\subset\mathbb R^n$, alors $\mathcal D\psi=0$ sur $\Sigma$.`,
+      correctStatement: t`$\mathcal D\psi=\frac H2\psi$ sur $\Sigma$.`,
+      task: t`Pour la boule de rayon $4$ de $\mathbb R^3$, trouver $\lambda$ tel que $\mathcal D\psi=\lambda\psi$ quand $\psi$ est constant.`,
+      check: { kind: 'rational', prompt: t`Valeur de $\lambda$`, expected: '1/4' },
+      explanation: t`$H=\frac24=\frac12$, donc $\lambda=\frac H2=\frac14$ : c'est la première valeur propre de la sphère de rayon $4$.`,
+      concept: 'spin-spectre-dirac',
+      source: complement('Calcul direct'),
+    },
+  ],
+  exercises: [facile, intermediaire, difficile],
+};
+
+export default mod;

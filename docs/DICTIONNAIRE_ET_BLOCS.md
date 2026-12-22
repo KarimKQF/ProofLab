@@ -22,8 +22,13 @@ Deux fonctions ajoutées le 15 novembre 2026 :
 | `transversales.ts` | Notions très fréquentes (opérateur, prolongement, représentant…) et « Appliquer un théorème » |
 | `edp.ts` | Formulation variationnelle, Dirichlet, Neumann, régularité, Galerkin |
 | `varietes.ts`, `groupes.ts`, `symetries.ts` | Géométrie de Lie |
+| `formes-tenseurs.ts`, `riemann.ts`, `fibres-representations.ts`, `geometrie-complements.ts` | Formes et tenseurs, géométrie riemannienne, fibrés, représentations |
+| `spin.ts` | Clifford, spineurs, opérateur de Dirac, conditions au bord |
+| `mesure.ts`, `probabilites.ts`, `processus-statistique.ts` | Théorie de la mesure, probabilités, processus, statistique |
 | `outils.ts` | Outils admis du catalogue (`AUX_TOOLS`) : Cauchy–Schwarz, Baire, convergence dominée… |
-| `resultats.ts` | Formes sous lesquelles les 45 résultats sont cités ; leur fiche est construite à partir du contenu |
+| `resultats.ts` | Formes sous lesquelles les 59 résultats sont cités ; leur fiche est construite à partir du contenu |
+
+Au total : 428 notions et 59 fiches de résultats. Chaque notion est rangée dans un ou plusieurs cours : voir `docs/MATIERES_SCENES_GUIDES.md`.
 
 Chaque entrée : `term`, `domain`, `forms` (formes repérées dans les textes), `definition` ou `from` (reprise mot pour mot d'une définition du carnet), `complements` (« À retenir », « Exemple », « Contre-exemple », « Attention », « Image mentale », « Comment le montrer »), `prerequisites` (notions préalables), `related`, et facultativement `track` (parcours) et `symbols` (formules isolées comme `$H^1_0(\Omega)$`).
 
@@ -41,7 +46,7 @@ Chaque entrée : `term`, `domain`, `forms` (formes repérées dans les textes), 
 
 - `MathText` et `Prose` acceptent l'option `terms` : à activer dans les textes de lecture, jamais dans un bouton ni un lien.
 - `GlossaryProvider` (à la racine) fournit le repéreur et ouvre la **bulle de définition** : ancrée au mot sur ordinateur, en feuille au bas de l'écran sur téléphone ; une notion citée dans la bulle ouvre sa propre fiche, avec retour ; Échap ferme et rend le focus au mot.
-- **Page Dictionnaire** (`/dictionnaire`, `/dictionnaire/:id`) : recherche insensible aux accents, filtres par domaine, fiche complète avec « À connaître d'abord », « Notions qui s'appuient sur celle-ci », « Dans le jeu » (résultats qui emploient la notion, calculés sur tous les textes) et le chemin des notions préalables.
+- **Page Dictionnaire** (`/dictionnaire`, `/dictionnaire/:id`) : recherche insensible aux accents, filtres par famille et par cours, fiche complète avec « À connaître d'abord », « Notions qui s'appuient sur celle-ci », « Dans le jeu » (résultats qui emploient la notion, calculés sur tous les textes) et le chemin des notions préalables.
 
 ### Ajouter une notion
 
@@ -73,11 +78,11 @@ Ajouter une entrée dans le fichier du domaine, avec des formes en minuscules (s
 
 ## 3. Laboratoire H — Démonstration (`/labo/demonstration`)
 
-- Liste des 41 démonstrations jouables (exercices et variantes dont le but est l'énoncé même), pour 30 des 45 résultats ; les 15 autres résultats n'ont que des exercices d'application, et leur démonstration est décrite dans leur fiche.
+- Liste des 76 démonstrations jouables : au moins une pour chacun des 59 résultats (exercices et variantes dont le but est l'énoncé même, et quinze démonstrations rédigées à part).
 - Bac à sable : le brouillon est conservé (`labo:demonstration:<exercice>`), mais aucune tentative ni erreur n'entre dans la progression.
 - Chaque fiche de résultat qui a une démonstration jouable propose « Laboratoire de démonstration ».
 
-Depuis le 16 novembre 2026 : effacement progressif (preuve modèle, justifications, étapes effacées, page blanche) et une démonstration jouable pour chacun des 45 résultats ; les notions consultées entrent dans les révisions. Voir `docs/ERREURS_ET_REVISIONS.md`.
+Depuis le 16 novembre 2026 : effacement progressif (preuve modèle, justifications, étapes effacées, page blanche) et une démonstration jouable pour chaque résultat ; les notions consultées entrent dans les révisions. Voir `docs/ERREURS_ET_REVISIONS.md`.
 
 ## 4. Vérification
 

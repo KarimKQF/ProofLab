@@ -105,7 +105,7 @@ export function ProofGraph({
     <div className="space-y-3">
       {/* Hypothèses et objets introduits : la base du graphe. */}
       <div className="rounded-md border border-line bg-surface-2/40 p-2.5" data-testid="bande-hypotheses">
-        <div className="mb-1.5 font-mono text-[10.5px] uppercase tracking-wider text-text-3">Hypothèses et données</div>
+        <div className="mb-1.5 text-[12px] font-medium text-text-3">Hypothèses et données</div>
         <ul className="flex flex-wrap gap-1.5">
           {givens.map((n) => {
             const used = related?.has(n.id) && active !== n.id;
@@ -120,7 +120,7 @@ export function ProofGraph({
                 style={{ borderLeft: `3px solid ${STATUS_META[analysis.status[n.id] ?? 'hypothese'].color}` }}
                 data-donnee={n.id}
               >
-                <span className="shrink-0 rounded bg-surface-3 px-1 font-mono text-[11px] text-text-2">{refs.get(n.id)}</span>
+                <span className="shrink-0 rounded bg-surface-3 px-1 tabular text-[12px] text-text-2">{refs.get(n.id)}</span>
                 <span className="min-w-0">
                   <MathText text={n.text} terms />
                 </span>
@@ -299,7 +299,7 @@ function StepCard({
       data-testid="fiche-etape"
       role="presentation"
     >
-      <p className="mb-1 font-mono text-[10.5px] uppercase tracking-wider" style={{ color: STATUS_META[status].color }}>
+      <p className="mb-1 text-[12px] font-medium" style={{ color: STATUS_META[status].color }}>
         {node.id === spec.goal ? 'But · ' : ''}
         {STATUS_META[status].label}
       </p>
@@ -307,18 +307,18 @@ function StepCard({
         <MathText text={txt(node)} />
       </p>
       <p className="text-text-2">
-        <span className="font-mono text-[10.5px] uppercase tracking-wider text-text-3">Dépend de </span>
+        <span className="text-[12px] font-medium text-text-3">Dépend de </span>
         {premises.length ? refList(premises) : 'rien pour l’instant'}
       </p>
       {just && (
         <p className="text-text-2">
-          <span className="font-mono text-[10.5px] uppercase tracking-wider text-text-3">Car </span>
+          <span className="text-[12px] font-medium text-text-3">Car </span>
           <MathText text={just} />
         </p>
       )}
       {users.length > 0 && (
         <p className="text-text-2">
-          <span className="font-mono text-[10.5px] uppercase tracking-wider text-text-3">Sert à </span>
+          <span className="text-[12px] font-medium text-text-3">Sert à </span>
           {refList(users)}
         </p>
       )}

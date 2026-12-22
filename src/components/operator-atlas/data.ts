@@ -150,7 +150,7 @@ export const OPERATOR_PLATES: OperatorPlate[] = [
   },
   {
     id: 'spectral-generalise', lessonId: 'spectral-generalise',
-    title: 'Changer de géométrie : Au = λBu',
+    title: 'Changer de géométrie : Au\u00a0=\u00a0λBu',
     description: 'Transformer une ellipse unité pour ramener un problème spectral généralisé au cas symétrique.',
     theoremIds: ['spectral-compact', 'formes-fermees'],
     formula: t`$A=\operatorname{diag}(1,4)$, $B=\operatorname{diag}(b,1)$, $b>0$. Avec $v=B^{1/2}u$, $Au=\lambda Bu\iff B^{-1/2}AB^{-1/2}v=\lambda v$. Les valeurs propres sont $1/b$ et $4$.`,

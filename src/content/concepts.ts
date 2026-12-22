@@ -53,4 +53,19 @@ export const SHARED_CONCEPTS: Concept[] = [
   { id: 'lie-symetrie-prolongee', label: 'Symétrie d’une EDO', reminder: 'Une symétrie doit envoyer graphes solutions sur graphes solutions : elle agit aussi sur les dérivées (prolongement).' },
   { id: 'lie-noether-variationnelle', label: 'Symétrie variationnelle', reminder: 'Noether s’applique à une symétrie du lagrangien (à une dérivée totale près), pas à n’importe quelle symétrie des équations.' },
   { id: 'lie-symplectique', label: 'Préservation symplectique', reminder: 'Un schéma précis peut ne pas préserver la forme symplectique ; en dimension 2, être symplectique équivaut à avoir un jacobien de déterminant 1.' },
+
+  // ───────── Parcours « Géométrie spinorielle » ─────────
+  { id: 'spin-orientation-bord', label: 'Orientation du bord', reminder: 'Stokes utilise l’orientation « normale sortante d’abord ». Parcourir le bord dans l’autre sens change le signe.' },
+  { id: 'spin-connexion', label: 'Connexion et coordonnées', reminder: t`Les $\Gamma^k_{ij}$ dépendent des coordonnées : ils peuvent être non nuls dans un espace plat. Seule la courbure est intrinsèque.` },
+  { id: 'spin-courbure-moyenne', label: 'Convention de la courbure moyenne', reminder: t`Dans le jeu, $H$ est la somme des courbures principales, calculée avec la normale sortante : $H=\frac{n-1}r$ pour la sphère de rayon $r$ de $\mathbb R^n$.` },
+  { id: 'spin-clifford-signe', label: 'Signe de Clifford', reminder: t`Convention du jeu : $v\cdot v=-\|v\|^2$, donc $v\cdot w+w\cdot v=-2\langle v,w\rangle$. Des vecteurs orthogonaux anticommutent.` },
+  { id: 'spin-tour-complet', label: 'Un tour ne ramène pas un spineur', reminder: t`Une rotation de $2\pi$ se relève en $-1$ : le vecteur est revenu, le spineur a changé de signe.` },
+  { id: 'spin-spectre-dirac', label: 'Spectre de Dirac', reminder: t`$D$ est d'ordre un et son spectre s'étend des deux côtés de $0$ : $D$ n'est pas $\sqrt{-\Delta}$.` },
+  { id: 'spin-moitie-bord', label: 'La moitié du spineur au bord', reminder: t`L'équation $D\psi=0$ est d'ordre un : on ne peut prescrire au bord que la moitié des composantes de $\psi$.` },
+  { id: 'spin-condition-necessaire', label: 'Condition nécessaire, condition suffisante', reminder: 'Un théorème qui dit « s’il existe un remplissage, alors… » exclut des bords ; il n’en construit aucun.' },
+
+  // ───────── Parcours « Probabilités » ─────────
+  { id: 'proba-conditionnement', label: 'Conditionner', reminder: t`$\mathbb E[X\mid\mathcal G]$ est une variable aléatoire $\mathcal G$-mesurable, pas un nombre : c'est la projection de $X$ sur $L^2(\mathcal G)$.` },
+  { id: 'proba-correlation', label: 'Corrélation et indépendance', reminder: 'Non corrélées n’entraîne pas indépendantes, sauf pour les coordonnées d’un même vecteur gaussien.' },
+  { id: 'proba-convergences', label: 'Modes de convergence en probabilités', reminder: t`Presque sûre $\Rightarrow$ en probabilité $\Rightarrow$ en loi. Aucune réciproque n'est vraie en général.` },
 ];

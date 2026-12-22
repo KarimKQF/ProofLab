@@ -31,7 +31,7 @@ export function DashboardPage() {
 
   return (
     <div className="max-w-6xl mx-auto px-6 md:px-10 py-9">
-      <PageHeader eyebrow="Progression" title="Tableau de bord" />
+      <PageHeader title="Tableau de bord" />
 
       <dl className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
         <Stat k="Exercices validés" v={`${solved.length} / ${EXERCISES.length}`} />
@@ -158,7 +158,7 @@ export function DashboardPage() {
 function Stat({ k, v, sub }: { k: string; v: string; sub?: string }) {
   return (
     <div className="rounded-lg border border-line bg-surface p-4">
-      <dt className="font-mono text-[11px] uppercase tracking-[0.12em] text-text-3">{k}</dt>
+      <dt className="text-[12px] font-medium text-text-3">{k}</dt>
       <dd className="font-serif text-3xl tabular mt-1">{v}</dd>
       {sub && <dd className="text-[12px] text-text-3">{sub}</dd>}
     </div>

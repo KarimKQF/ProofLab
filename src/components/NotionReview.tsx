@@ -98,7 +98,7 @@ export function NotionReview({ onClose }: { onClose: () => void }) {
   return (
     <TermScope track={entry.track}>
       <Card className="p-5" data-testid="carte-notion" data-notion={entry.id}>
-        <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2 font-mono text-[11px] text-text-3">
+        <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2 tabular text-[12px] text-text-3">
           <span>
             Notion {index + 1} / {session.length}
             {card.stumbles > 0 && ` · liée à ${card.stumbles} erreur${card.stumbles > 1 ? 's' : ''}`}

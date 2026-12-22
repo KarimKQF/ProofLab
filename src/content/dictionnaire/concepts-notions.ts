@@ -134,6 +134,19 @@ export const CONCEPT_NOTIONS: Record<string, readonly string[]> = {
   'minty-identification': ['identification-limite', 'limsup-minty'],
   'galerkin-estimation': ['estimation-a-priori', 'systeme-galerkin'],
   'galerkin-projection': ['projecteur', 'systeme-galerkin'],
+  // Géométrie spinorielle
+  'spin-orientation-bord': ['resultat-stokes', 'variete-a-bord', 'orientation'],
+  'spin-connexion': ['connexion-levi-civita', 'connexion', 'courbure-riemann'],
+  'spin-courbure-moyenne': ['courbure-moyenne', 'seconde-forme-fondamentale', 'normale-unitaire'],
+  'spin-clifford-signe': ['algebre-clifford', 'matrices-pauli'],
+  'spin-tour-complet': ['groupe-spin', 'structure-spin', 'spineur'],
+  'spin-spectre-dirac': ['operateur-dirac', 'spectre'],
+  'spin-moitie-bord': ['condition-bord-chirale', 'operateur-dirac'],
+  'spin-condition-necessaire': ['cns', 'implication'],
+  // Probabilités
+  'proba-conditionnement': ['esperance-conditionnelle', 'tribu'],
+  'proba-correlation': ['correlation', 'independance', 'vecteur-gaussien'],
+  'proba-convergences': ['convergence-probabilite', 'convergence-presque-sure', 'convergence-loi'],
 };
 
 export function notionsOfConcept(concept: string): readonly string[] {

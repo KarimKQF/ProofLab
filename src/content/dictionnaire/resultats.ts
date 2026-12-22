@@ -1,5 +1,5 @@
 /**
- * Formes sous lesquelles les 45 résultats du jeu sont cités dans les énoncés. Leur fiche
+ * Formes sous lesquelles les résultats du jeu sont cités dans les énoncés. Leur fiche
  * (énoncé, hypothèses, bilan) est construite à partir du contenu, sans double saisie.
  */
 export const THEOREM_FORMS: Record<string, string[]> = {
@@ -48,4 +48,18 @@ export const THEOREM_FORMS: Record<string, string[]> = {
   'symetries-edo': ['réduction d’ordre', 'réduction de l’ordre'],
   noether: ['noether', 'théorème de noether'],
   'flot-hamiltonien': [],
+  stokes: ['formule de stokes', 'théorème de stokes', 'stokes', 'green–riemann', 'formule de green–riemann'],
+  'levi-civita': ['formule de koszul', 'koszul'],
+  'courbure-moyenne': ['variation de l’aire', 'première variation de l’aire'],
+  clifford: [],
+  'dirac-cercle': [],
+  lichnerowicz: ['formule de lichnerowicz', 'lichnerowicz', 'schrödinger–lichnerowicz'],
+  'conditions-bord': ['condition mit', 'condition au bord mit'],
+  'reilly-spinorielle': [],
+  'borne-bord': ['hijazi–montiel–zhang', 'borne de hijazi–montiel–zhang'],
+  'donnees-initiales': ['lichnerowicz–witten', 'formule de lichnerowicz–witten'],
+  raulot: ['théorème de raulot'],
+  'esperance-conditionnelle': [],
+  'grands-nombres': ['loi des grands nombres', 'lois des grands nombres'],
+  'vecteurs-gaussiens': [],
 };

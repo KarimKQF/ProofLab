@@ -61,7 +61,7 @@ export function FreeModePage() {
 
   return (
     <div className="max-w-6xl mx-auto px-6 md:px-10 py-9">
-      <PageHeader eyebrow="Expérimentation" title="Mode libre">
+      <PageHeader title="Mode libre">
         Tout est ouvert, rien n’est comptabilisé. Essaie un laboratoire, un exercice, ou construis ton propre raisonnement dans le bac à sable.
       </PageHeader>
 
@@ -98,7 +98,7 @@ export function FreeModePage() {
                   <div className="flex justify-between gap-2 mb-1">
                     <span className="text-[14px]"><MathText text={n.text} /></span>
                     <span className="flex items-center gap-3 shrink-0">
-                      <span className="font-mono text-[11px]" style={{ color }}>{status}</span>
+                      <span className="tabular text-[12px]" style={{ color }}>{status}</span>
                       <button type="button" className="text-xs text-text-3 hover:text-text-2 underline cursor-pointer" onClick={() => setNodes((ns) => ns.filter((x) => x.id !== n.id).map((x) => ({ ...x, premises: x.premises.filter((p) => p !== n.id) })))}>Retirer</button>
                     </span>
                   </div>
@@ -159,7 +159,7 @@ export function FreeModePage() {
             <div className="max-h-[440px] overflow-auto pr-1 space-y-3">
               {WORLDS.map((w) => (
                 <div key={w.id}>
-                  <div className="font-mono text-[11px] text-text-3 mb-1">Monde {toRoman(w.n)}</div>
+                  <div className="tabular text-[12px] text-text-3 mb-1">Monde {toRoman(w.n)}</div>
                   <ul className="space-y-1">
                     {THEOREM_CATALOG.filter((t) => t.world === w.n).map((t) => (
                       <li key={t.id} className="text-[13px]">

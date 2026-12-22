@@ -7,6 +7,8 @@ import { TermScope } from '@/components/glossary/context';
 import { Button, Card, LinkButton, PageHeader, SectionTitle, cx } from '@/components/ui';
 import { NotFoundPage } from './NotFoundPage';
 import { OPERATOR_PLATES } from '@/components/operator-atlas/data';
+import { teinteDe } from '@/components/matieres';
+import { Vignette } from '@/components/vignettes/Vignette';
 
 type Lesson = (typeof OPERATOR_LESSONS)[number];
 type Question = Lesson['questions'][number];
@@ -41,23 +43,27 @@ function QuestionCard({ question, n }: { question: Question; n: number }) {
 function CourseOverview() {
   return (
     <div className="max-w-6xl mx-auto px-6 md:px-10 py-9">
-      <PageHeader eyebrow="Analyse fonctionnelle · parcours accompagné" title="Opérateurs et théorie spectrale">
+      <PageHeader title="Opérateurs et théorie spectrale">
         Des transformations du plan aux opérateurs sur les espaces de fonctions : comprendre les définitions, suivre les démonstrations et manipuler leurs représentations géométriques.
       </PageHeader>
       <Card className="p-5 mb-6">
         <SectionTitle className="mb-2">Comment suivre ce parcours</SectionTitle>
-        <p className="text-sm leading-relaxed">Commencez par la norme et les domaines, puis étudiez le spectre et ses décompositions. Chaque leçon associe un cours, un exemple détaillé, une démonstration et des questions avec correction. Les liens conduisent aux preuves jouables déjà présentes dans le laboratoire et à l’atlas interactif.</p>
+        <p className="text-sm leading-relaxed">Commence par la norme et les domaines, puis étudie le spectre et ses décompositions. Chaque leçon associe un cours, un exemple détaillé, une démonstration et des questions avec correction. Les liens conduisent aux preuves jouables déjà présentes dans le laboratoire et à l’atlas interactif.</p>
         <p className="text-sm text-text-2 mt-3">Le théorème spectral général est présenté par une mesure à valeurs projections. Les preuves d’exemples sont détaillées ; les étapes admises de la construction générale sont signalées. Le problème matriciel généralisé est un complément distinct.</p>
         <div className="mt-4"><LinkButton to={`/operateurs/${OPERATOR_LESSONS[0]!.id}`} variant="primary">Commencer le parcours</LinkButton></div>
       </Card>
       <ol className="grid md:grid-cols-2 gap-4">
         {OPERATOR_LESSONS.map((lesson, i) => (
           <li key={lesson.id}>
-            <Link to={`/operateurs/${lesson.id}`} className="block h-full rounded-lg border border-line bg-surface p-5 hover:border-line-strong">
-              <span className="font-mono text-xs text-text-3">Leçon {String(i + 1).padStart(2, '0')}</span>
-              <h2 className="font-serif text-xl mt-1 mb-2"><MathText text={lesson.title} /></h2>
-              <p className="text-sm text-text-2"><MathText text={lesson.lead} /></p>
-              <p className="mt-3 text-xs text-text-3">Cours · démonstration · {lesson.questions.length} questions · atlas</p>
+            <Link to={`/operateurs/${lesson.id}`} className="tuile flex h-full items-stretch overflow-hidden" style={teinteDe('analyse')}>
+              <span className="teinte flex w-[118px] shrink-0 items-center p-3">
+                <Vignette id={lesson.atlasId} kind="operateur" />
+              </span>
+              <span className="block p-4">
+                <span className="block text-[12.5px] text-text-3">Leçon {i + 1}</span>
+                <span className="mt-0.5 block font-serif text-[18.5px] leading-snug"><MathText text={lesson.title} /></span>
+                <span className="mt-1 block text-[13.5px] leading-snug text-text-2"><MathText text={lesson.lead} /></span>
+              </span>
             </Link>
           </li>
         ))}
@@ -92,7 +98,7 @@ function LessonView({ lesson }: { lesson: Lesson }) {
           <Card className="p-5 overflow-x-auto">
             <SectionTitle className="mb-2">Démonstration</SectionTitle>
             <h2 className="font-serif text-xl mb-2"><MathText text={lesson.proof.title} /></h2>
-            <p className="font-mono text-xs text-text-3 mb-2">{lesson.proof.scope === 'theorem-roadmap' ? 'Plan du théorème · étapes admises précisées' : 'Démonstration du résultat indiqué'}</p>
+            <p className="tabular text-[12px] text-text-3 mb-2">{lesson.proof.scope === 'theorem-roadmap' ? 'Plan du théorème · étapes admises précisées' : 'Démonstration du résultat indiqué'}</p>
             <Prose text={lesson.proof.scopeNote} className="text-sm text-text-2 mb-4" />
             <ol className="space-y-3 list-decimal pl-5 marker:text-text-3">
               {lesson.proof.steps.map((step, i) => <li key={i} className="pl-1"><Prose text={step} className="text-[14.5px] leading-relaxed" terms /></li>)}
@@ -105,7 +111,7 @@ function LessonView({ lesson }: { lesson: Lesson }) {
             </ul>
           </Card>
           <section aria-labelledby="operator-questions">
-            <h2 id="operator-questions" className="font-serif text-2xl mb-3">À vous de raisonner</h2>
+            <h2 id="operator-questions" className="font-serif text-2xl mb-3">À toi de raisonner</h2>
             <div className="space-y-4">{lesson.questions.map((question, i) => <QuestionCard key={`${lesson.id}:${question.id}`} question={question} n={i + 1} />)}</div>
           </section>
         </article>

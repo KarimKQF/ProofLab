@@ -19,8 +19,9 @@ export default defineConfig({
   },
   build: {
     target: 'es2022',
-    // Le contenu des 34 résultats forme à lui seul un morceau d'environ 1,7 Mo (non compressé).
-    chunkSizeWarningLimit: 2000,
+    // Le contenu (résultats, exercices, dictionnaire, guides) forme à lui seul un morceau
+    // d'environ 2,7 Mo, soit 660 ko compressés.
+    chunkSizeWarningLimit: 3000,
     rollupOptions: {
       output: {
         manualChunks(id) {

@@ -1,124 +1,176 @@
-import type { ReactNode } from 'react';
-import { NavLink, Link } from 'react-router-dom';
+/**
+ * Cadre de l'application. Bureau : menu latéral à cinq entrées, dont seule la section
+ * courante est dépliée ; il se réduit aux icônes sur les pages de travail (preuve, scène,
+ * planche). Téléphone : barre du bas pour les sections, sous-onglets en haut.
+ */
+import { useState, type ReactNode } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { cx } from './ui';
+import { isFocusPath, SECTIONS, SectionIcon, sectionOf } from './navigation';
 import { useReviewQueue } from './useReviewQueue';
 import { useNotionQueue } from './NotionReview';
 
-type IconName = 'home' | 'map' | 'lab' | 'atlas' | 'dico' | 'review' | 'cross' | 'loupe' | 'exam' | 'book' | 'chart' | 'sand' | 'cog';
+const MENU_KEY = 'prooflab:menu';
+type Menu = 'auto' | 'large' | 'etroit';
+const readMenu = (): Menu => {
+  try {
+    const v = localStorage.getItem(MENU_KEY);
+    return v === 'large' || v === 'etroit' ? v : 'auto';
+  } catch {
+    return 'auto';
+  }
+};
 
-function Icon({ name }: { name: IconName }) {
-  const common = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
-  const paths: Record<IconName, ReactNode> = {
-    home: <path d="M3 11.5 12 4l9 7.5M5.5 10v9.5h13V10" {...common} />,
-    map: (
-      <>
-        <circle cx="6" cy="6" r="2.2" {...common} />
-        <circle cx="18" cy="9" r="2.2" {...common} />
-        <circle cx="9" cy="18" r="2.2" {...common} />
-        <path d="M7.8 7.2 16 8.6M7 8l1.6 7.8M16.4 10.6l-6 6" {...common} />
-      </>
-    ),
-    lab: <path d="M9 3h6M10 3v6.5L4.8 18.6A1.6 1.6 0 0 0 6.2 21h11.6a1.6 1.6 0 0 0 1.4-2.4L14 9.5V3M7.5 15h9" {...common} />,
-    atlas: <path d="M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z" {...common} />,
-    review: <path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4.5h4.5M12 8v4.5l3 1.8" {...common} />,
-    cross: <path d="M6 6l12 12M18 6 6 18M12 2v3M12 19v3M2 12h3M19 12h3" {...common} />,
-    loupe: (
-      <>
-        <circle cx="10.5" cy="10.5" r="6" {...common} />
-        <path d="M15 15l5.5 5.5M8 10.5h5M10.5 8v5" {...common} />
-      </>
-    ),
-    exam: <path d="M7 3h10v18H7zM10 8h4M10 12h4M10 16h2" {...common} />,
-    book: <path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11" {...common} />,
-    dico: <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H19v16H5.5A1.5 1.5 0 0 1 4 18.5zM8 15l2.5-7 2.5 7M8.9 12.5h3.2M15 8.5h2M15 11.5h2" {...common} />,
-    chart: <path d="M4 20V4M4 20h16M8.5 16v-5M13 16V8M17.5 16v-3" {...common} />,
-    sand: <path d="M4 18c3-5 5 1 8-4s5-1 8-7M4 18l2.5 2M20 7l-2.8-.8M12 14l2.2 1.2" {...common} />,
-    cog: (
-      <>
-        <circle cx="12" cy="12" r="3" {...common} />
-        <path d="M12 3v2.4M12 18.6V21M3 12h2.4M18.6 12H21M5.6 5.6l1.7 1.7M16.7 16.7l1.7 1.7M18.4 5.6l-1.7 1.7M7.3 16.7l-1.7 1.7" {...common} />
-      </>
-    ),
-  };
+function Badge({ n, className }: { n: number; className?: string }) {
+  if (n <= 0) return null;
   return (
-    <svg viewBox="0 0 24 24" className="w-[18px] h-[18px] shrink-0" aria-hidden>
-      {paths[name]}
-    </svg>
+    <span className={cx('rounded-full px-1.5 tabular text-[12px] leading-[17px]', className)} style={{ background: 'var(--st-access)', color: 'var(--bg)' }} aria-label={`${n} à réviser`}>
+      {n}
+    </span>
   );
 }
 
-const NAV: { to: string; label: string; icon: IconName; end?: boolean }[] = [
-  { to: '/', label: 'Accueil', icon: 'home', end: true },
-  { to: '/carte', label: 'Carte', icon: 'map' },
-  { to: '/operateurs', label: 'Opérateurs et spectre', icon: 'book' },
-  { to: '/labos', label: 'Laboratoires', icon: 'lab' },
-  { to: '/atlas', label: 'Atlas visuel', icon: 'atlas' },
-  { to: '/dictionnaire', label: 'Dictionnaire', icon: 'dico' },
-  { to: '/revision', label: 'Révisions', icon: 'review' },
-  { to: '/contre-exemples', label: 'Contre-exemples', icon: 'cross' },
-  { to: '/trouver-erreur', label: 'Trouver l’erreur', icon: 'loupe' },
-  { to: '/examen', label: 'Examen', icon: 'exam' },
-  { to: '/carnet', label: 'Carnet', icon: 'book' },
-  { to: '/tableau', label: 'Tableau de bord', icon: 'chart' },
-  { to: '/libre', label: 'Mode libre', icon: 'sand' },
-  { to: '/reglages', label: 'Réglages', icon: 'cog' },
-];
-
 export function Layout({ children }: { children: ReactNode }) {
   const due = useReviewQueue().length + useNotionQueue().length;
+  const { pathname } = useLocation();
+  const current = sectionOf(pathname);
+  const open = current?.id ?? 'apprendre';
+  const [menu, setMenu] = useState<Menu>(readMenu);
+  const narrow = menu === 'etroit' || (menu === 'auto' && isFocusPath(pathname));
+  const toggle = () => {
+    const next: Menu = narrow ? 'large' : 'etroit';
+    setMenu(next);
+    try {
+      localStorage.setItem(MENU_KEY, next);
+    } catch {
+      /* préférence non conservée */
+    }
+  };
+
   return (
-    <div className="min-h-full md:grid md:grid-cols-[208px_minmax(0,1fr)]">
-      <a href="#contenu" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-2 focus:p-2 focus:bg-surface">
+    <div className={cx('min-h-full md:grid', narrow ? 'md:grid-cols-[68px_minmax(0,1fr)]' : 'md:grid-cols-[216px_minmax(0,1fr)]')}>
+      <a href="#contenu" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-2 focus:rounded focus:bg-surface focus:p-2">
         Aller au contenu
       </a>
-      <aside className="md:sticky md:top-0 md:h-screen border-b md:border-b-0 md:border-r border-line bg-surface flex md:flex-col">
-        <Link to="/" className="flex items-center gap-2 px-4 py-3.5 md:py-5">
+
+      {/* Bureau */}
+      <aside className="sticky top-0 hidden h-screen flex-col border-r border-line bg-surface md:flex" data-menu={narrow ? 'etroit' : 'large'}>
+        <Link to="/" className={cx('flex items-center gap-2.5 py-5', narrow ? 'justify-center' : 'px-4')} aria-label="ProofLab, accueil">
           <Logo />
-          <span className="leading-none">
-            <span className="block font-serif text-[17px]">ProofLab</span>
-            <span className="hidden md:block font-mono text-[10px] text-text-3 mt-0.5">Theorem Engine</span>
-          </span>
+          {!narrow && <span className="font-serif text-[19px] leading-none">ProofLab</span>}
         </Link>
-        <nav className="flex-1 overflow-x-auto md:overflow-visible" aria-label="Navigation principale">
-          <ul className="flex md:flex-col gap-0.5 px-2 py-2 md:py-0">
-            {NAV.map((n) => (
-              <li key={n.to}>
-                <NavLink
-                  to={n.to}
-                  end={n.end}
-                  className={({ isActive }) =>
-                    cx(
-                      'flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm whitespace-nowrap transition-colors',
-                      isActive ? 'bg-surface-3 text-text' : 'text-text-2 hover:text-text hover:bg-surface-2',
-                    )
-                  }
-                >
-                  <Icon name={n.icon} />
-                  <span>{n.label}</span>
-                  {n.to === '/revision' && due > 0 && (
-                    <span className="ml-auto font-mono text-[11px] text-access tabular" aria-label={`${due} à réviser`}>
-                      {due}
-                    </span>
+        <nav className="flex-1 overflow-y-auto px-2.5" aria-label="Navigation principale">
+          <ul className="space-y-1">
+            {SECTIONS.map((s) => {
+              const active = current?.id === s.id;
+              return (
+                <li key={s.id}>
+                  <Link
+                    to={s.to}
+                    title={narrow ? s.label : s.hint}
+                    aria-label={narrow ? s.label : undefined}
+                    aria-current={active ? 'true' : undefined}
+                    data-section={s.id}
+                    className={cx(
+                      'relative flex items-center gap-3 rounded-lg transition-colors',
+                      narrow ? 'justify-center py-3' : 'px-3 py-2.5 text-[15px] font-medium',
+                      active ? 'bg-surface-3 text-text' : 'text-text-2 hover:bg-surface-2 hover:text-text',
+                    )}
+                  >
+                    <SectionIcon id={s.id} />
+                    {!narrow && <span>{s.label}</span>}
+                    {s.id === 'reviser' && <Badge n={due} className={narrow ? 'absolute right-1.5 top-1.5' : 'ml-auto'} />}
+                  </Link>
+                  {!narrow && s.id === open && (
+                    <ul className="mb-2 ml-[22px] mt-1 border-l border-line pl-2.5">
+                      {s.items.map((i) => (
+                        <li key={i.to}>
+                          <NavLink
+                            to={i.to}
+                            end={i.end}
+                            className={({ isActive }) => cx('block rounded-md px-2.5 py-1.5 text-[13.5px] transition-colors', isActive ? 'text-accent' : 'text-text-2 hover:bg-surface-2 hover:text-text')}
+                          >
+                            {i.label}
+                          </NavLink>
+                        </li>
+                      ))}
+                    </ul>
                   )}
-                </NavLink>
-              </li>
-            ))}
+                </li>
+              );
+            })}
           </ul>
         </nav>
-        <p className="hidden md:block px-4 py-3 text-[11px] leading-snug text-text-3">
-          Fonctionne hors ligne. La progression reste sur cet appareil.
-        </p>
+        <button
+          type="button"
+          onClick={toggle}
+          className={cx('m-2.5 flex cursor-pointer items-center gap-2 rounded-md py-2 text-[12.5px] text-text-3 hover:bg-surface-2 hover:text-text', narrow ? 'justify-center' : 'px-3')}
+          aria-label={narrow ? 'Agrandir le menu' : 'Réduire le menu'}
+          title={narrow ? 'Agrandir le menu' : 'Réduire le menu'}
+        >
+          <svg viewBox="0 0 20 20" className="h-4 w-4" aria-hidden>
+            <path d={narrow ? 'M8 5l5 5-5 5' : 'M12 5l-5 5 5 5'} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          {!narrow && 'Réduire le menu'}
+        </button>
       </aside>
-      <main id="contenu" className="min-w-0">
+
+      {/* Téléphone : en-tête et sous-onglets de la section */}
+      <div className="sticky top-0 z-30 border-b border-line bg-surface md:hidden">
+        <div className="flex items-center gap-2 px-4 py-2.5">
+          <Link to="/" className="flex items-center gap-2" aria-label="ProofLab, accueil">
+            <Logo />
+            <span className="font-serif text-[17px] leading-none">ProofLab</span>
+          </Link>
+          {current && <span className="ml-auto text-[13px] text-text-3">{current.label}</span>}
+        </div>
+        {current && (
+          <nav className="overflow-x-auto px-3 pb-2" aria-label={`Pages de « ${current.label} »`}>
+            <ul className="flex gap-1.5">
+              {current.items.map((i) => (
+                <li key={i.to}>
+                  <NavLink
+                    to={i.to}
+                    end={i.end}
+                    className={({ isActive }) => cx('block whitespace-nowrap rounded-full border px-3 py-1 text-[13px]', isActive ? 'border-accent text-accent' : 'border-line text-text-2')}
+                  >
+                    {i.label}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+      </div>
+
+      <main id="contenu" className="min-w-0 pb-20 md:pb-0">
         {children}
       </main>
+
+      {/* Téléphone : barre du bas */}
+      <nav className="barre-bas fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface md:hidden" aria-label="Sections">
+        <ul className="grid grid-cols-5">
+          {SECTIONS.map((s) => {
+            const active = current?.id === s.id;
+            return (
+              <li key={s.id}>
+                <Link to={s.to} aria-current={active ? 'true' : undefined} className={cx('relative flex flex-col items-center gap-0.5 pb-1.5 pt-2 text-[11px]', active ? 'text-accent' : 'text-text-2')}>
+                  <SectionIcon id={s.id} className="h-[22px] w-[22px]" />
+                  {s.label}
+                  {s.id === 'reviser' && <Badge n={due} className="absolute right-[18%] top-1" />}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
     </div>
   );
 }
 
 function Logo() {
   return (
-    <svg viewBox="0 0 32 32" className="w-7 h-7" aria-hidden>
+    <svg viewBox="0 0 32 32" className="h-7 w-7 shrink-0" aria-hidden>
       <path d="M6 27 L6 6 L27 6" fill="none" stroke="var(--st-proved)" strokeWidth="2" />
       <circle cx="23" cy="23" r="3" fill="var(--st-hyp)" />
       <path d="M23 23 L6 23" stroke="var(--st-access)" strokeWidth="1.6" strokeDasharray="2.5 2.5" />

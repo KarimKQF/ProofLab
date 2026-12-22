@@ -39,7 +39,7 @@ export default function P42() {
         return (
           <g key={title}>
             <rect x={x} y={y} width={98} height={52} rx={6} fill={col} fillOpacity={0.12} stroke={col} />
-            <text x={x + 49} y={y + 22} textAnchor="middle" fontSize={12} fill="var(--text)">{title}</text>
+            <text x={x + 49} y={y + 22} textAnchor="middle" fontSize={title.length > 12 ? 10.5 : 12} fill="var(--text)">{title}</text>
             <text x={x + 49} y={y + 40} textAnchor="middle" fontSize={10.5} fill="var(--text-2)" fontStyle="italic">{sub}</text>
             {i % 3 < 2 && <line x1={x + 99} y1={y + 26} x2={x + 109} y2={y + 26} stroke="var(--text-3)" strokeWidth={1.4} />}
           </g>

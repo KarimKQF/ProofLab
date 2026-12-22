@@ -3,7 +3,7 @@
 Cinq fonctions ajoutées le 16 novembre 2026 :
 
 1. le mode **Trouver l’erreur** : une démonstration complète contient une étape fautive, à désigner et à qualifier ;
-2. une **démonstration jouable pour chacun des 45 résultats** dans le laboratoire H ;
+2. une **démonstration jouable pour chaque résultat** (59 aujourd’hui) dans le laboratoire H ;
 3. l’**effacement progressif** dans le laboratoire H : preuve modèle, justifications à retrouver, étapes effacées, page blanche ;
 4. la **révision des notions** du dictionnaire, par répétition espacée ;
 5. le **bilan des pièges** : où l’on se trompe, de quelle façon, et sur quoi s’entraîner.
@@ -21,7 +21,7 @@ On part de la **démonstration de référence** d’un exercice ou de sa variant
 | Hypothèse non vérifiée | retrait déclaré nécessaire d’une propriété établie (`removable`, `necessary`) | la propriété n’est jamais établie : ses étapes disparaissent, et celles qui l’utilisaient la perdent de leurs prémisses |
 | Résultat indisponible (circularité) | justification qui invoque un résultat indisponible (`theorem` hors de `allowedTheorems`) | elle remplace la justification de l’étape visée par son piège, sinon de l’étape de théorème correspondante, sinon de la conclusion |
 
-**Garantie, vérifiée par le moteur à la construction et par les tests** : toutes les lignes sont validées par une règle du contenu, sauf exactement les lignes désignées comme fautives. Une démonstration fautive qui ne la respecte pas est écartée. Sur le contenu actuel : 577 démonstrations fautives possibles ; 350 sont jouées (au plus une de chaque nature par exercice et par variante), sur les 45 résultats et les quatre natures.
+**Garantie, vérifiée par le moteur à la construction et par les tests** : toutes les lignes sont validées par une règle du contenu, sauf exactement les lignes désignées comme fautives. Une démonstration fautive qui ne la respecte pas est écartée. Sur le contenu actuel : 675 démonstrations fautives possibles ; 422 sont jouées (au plus une de chaque nature par exercice et par variante), sur les 59 résultats et les quatre natures.
 
 ### Jeu (`src/pages/ErrorHuntPage.tsx`)
 

@@ -113,11 +113,11 @@ export function ProjectionSection({
 
 /** Droite {⟨x − P_Kx, · − P_Kx⟩ = 0} : dans ce repère, l'horizontale passant par P_Kx. */
 function HalfPlaneBoundary({ win, p2 }: { win: { x: [number, number]; y: [number, number] }; p2: [number, number] }) {
-  const { sx, sy } = usePlot();
+  const { sx, sy, texte } = usePlot();
   return (
     <g>
       <line x1={sx(win.x[0])} x2={sx(win.x[1])} y1={sy(p2[1])} y2={sy(p2[1])} stroke="var(--st-access)" strokeWidth={1} strokeDasharray="3 4" />
-      <text x={sx(win.x[1]) - 6} y={sy(p2[1]) - 6} textAnchor="end" fontSize={11.5} fill="var(--st-access)" fontFamily="var(--font-mono)">
+      <text x={sx(win.x[1]) - 6} y={sy(p2[1]) - 6} textAnchor="end" fontSize={11.5 * texte} fill="var(--st-access)" fontFamily="var(--font-mono)">
         ⟨x−PₖX, z−PₖX⟩ = 0
       </text>
     </g>
