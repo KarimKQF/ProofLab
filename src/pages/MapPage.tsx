@@ -126,7 +126,7 @@ function Detail({ entry, etats }: { entry: CatalogEntry; etats: Map<string, Etat
       </div>
       <p className="mb-1 mt-3.5 text-[12.5px] text-text-3">S’appuie sur</p>
       {entry.requires.length === 0 ? (
-        <p className="text-[13px] text-text-2">Aucun résultat du jeu : c’est un point de départ.</p>
+        <p className="text-[13px] text-text-2">Aucun résultat du jeu : c’est un point de départ.</p>
       ) : (
         <ul className="space-y-0.5 text-[13px]">
           {entry.requires.map((r) => {
@@ -380,12 +380,12 @@ export function MapPage() {
             ) : (
               <div className="space-y-2.5 text-[13.5px] text-text-2">
                 <p className="font-serif text-[18px] text-text">Lire la carte</p>
-                <p>Passe sur un résultat : ses flèches se colorent et sa fiche courte s’affiche ici.</p>
+                <p>Passe sur un résultat : ses flèches se colorent et sa fiche courte s’affiche ici.</p>
                 <p>
                   Dans un monde, on lit de gauche à droite. Un petit <span className="tabular text-[12px]">↑2</span> signale un appui dans un autre monde, ici le résultat 2.
                 </p>
                 <p>
-                  Tout ouvrir sans condition : <Link to="/libre" className="underline hover:text-text">mode libre</Link>.
+                  Tout ouvrir sans condition : <Link to="/libre" className="underline hover:text-text">mode libre</Link>.
                 </p>
               </div>
             )}

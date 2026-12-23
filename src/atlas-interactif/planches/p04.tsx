@@ -8,6 +8,7 @@ import { PlateScene } from '../PlateScene';
 import { Arrow, C, Caption, Circle, DragOnCurve, DraggablePoint, f2, Plot, Segment, Slider } from '../kit2d';
 import { Arrow3, Globe, Patch3, Point3, Polyline3, Scene3D } from '../kit3d';
 import { rotAxis, sph, TAU, vcross } from '../math';
+import { MathText } from '@/components/Math';
 
 export default function P04() {
   const [theta, setTheta] = useState(0.85);
@@ -40,7 +41,7 @@ export default function P04() {
         <Arrow3 a={p} b={tip(p, w)} color="#8a6fd6" />
         <Point3 p={p} color="#e8eaef" size={0.04} />
       </Scene3D>
-      <Caption>Vert : courbe tracée sur la sphère et son vecteur dérivé v. Violet : w. Rose : la normale p.</Caption>
+      <Caption><MathText text="Vert : courbe tracée sur la sphère et son vecteur dérivé v. Violet : w. Rose : la normale p." /></Caption>
     </div>
   );
 

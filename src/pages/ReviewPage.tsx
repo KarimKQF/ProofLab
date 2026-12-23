@@ -30,7 +30,7 @@ export function ReviewPage() {
   return (
     <div className="max-w-5xl mx-auto px-6 md:px-10 py-9">
       <PageHeader title="Révisions du jour">
-        Les échéances suivent l’algorithme SM-2 : l’intervalle grandit quand la preuve est obtenue sans aide. Aucune série à entretenir ; une pause ne coûte rien.
+        Les échéances suivent l’algorithme SM-2 : l’intervalle grandit quand la preuve est obtenue sans aide. Aucune série à entretenir ; une pause ne coûte rien.
       </PageHeader>
 
       {pausedSince !== null ? (

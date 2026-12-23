@@ -16,7 +16,10 @@ import {
   type DicoTrack,
   type ResolvedEntry,
 } from '@/content/dictionnaire';
+import { formesPourNotion } from '@/content/formes';
+import { passagesPourNotion } from '@/content/lecture';
 import { coursDeLaNotion } from '@/content/matieres';
+import { scenesForNotion } from '@/content/scenes';
 import { MathText, Prose } from '@/components/Math';
 import { CoursChip } from '@/components/matieres';
 import { TermScope } from './context';
@@ -81,6 +84,11 @@ export function EntryView({ entry, compact = false, track }: { entry: ResolvedEn
   const toolUsers = entry.toolId ? THEOREM_CATALOG.filter((c) => c.tools?.includes(entry.toolId!)) : [];
   const dependents = compact ? [] : dependentsOf(entry.id);
   const shownUsages = compact ? usages.slice(0, 6) : usages;
+  const aVoir = [
+    ...scenesForNotion(entry.id).map((s) => ({ to: `/scenes/${s.id}`, genre: 'Scène', nom: s.title })),
+    ...formesPourNotion(entry.id).map((f) => ({ to: `/formes?forme=${f.id}`, genre: 'Forme', nom: f.nom })),
+    ...passagesPourNotion(entry.id).map((p) => ({ to: `/lecture/${p.id}`, genre: 'Lecture', nom: p.titre })),
+  ];
   const complements = [...entry.complements].sort((a, b) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind));
   const scopeTrack = entry.track ?? track;
 
@@ -153,6 +161,20 @@ export function EntryView({ entry, compact = false, track }: { entry: ResolvedEn
               </div>
             ))}
           </div>
+        )}
+
+        {aVoir.length > 0 && (
+          <Section title="À voir et à manipuler">
+            <ul className="flex flex-wrap gap-1.5 text-[13px]" data-testid="a-voir">
+              {(compact ? aVoir.slice(0, 3) : aVoir).map((x) => (
+                <li key={x.to}>
+                  <Link to={x.to} className="inline-block rounded-lg border border-line px-2.5 py-1 hover:border-accent hover:text-accent">
+                    <span className="text-text-3">{x.genre} · </span><MathText text={x.nom} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Section>
         )}
 
         {(entry.prerequisites?.length ?? 0) > 0 && (

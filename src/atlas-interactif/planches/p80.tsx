@@ -58,7 +58,7 @@ export default function P80() {
       <Plot xDomain={[-1.45, 1.45]} yDomain={[-1.45, 1.45]} width={280} height={280} grid={false} ariaLabel="La fonction de transition fait k tours">
         <Circle c={[0, 0]} r={1.22} color={C.orange} width={1.4} />
         <Dot x={1.22 * Math.cos(th)} y={1.22 * Math.sin(th)} color={C.orange} r={5} />
-        <Label x={1.22 * Math.cos(th)} y={1.22 * Math.sin(th)} text="θ" color={C.orange} size={13} dx={8} dy={-6} italic />
+        <Label x={1.22 * Math.cos(th)} y={1.22 * Math.sin(th)} text="θ" color={C.orange} size={13} dx={8} dy={-6} />
         <Curve points={spiral} color={C.teal} width={2.4} />
         <Arrow a={[0, 0]} b={tip} color={C.gold} width={2.2} />
       </Plot>

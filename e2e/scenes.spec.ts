@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 /**
  * Scènes guidées, dans un vrai Chrome (WebGL compris) : une scène suivie geste par geste, puis
- * les onze scènes parcourues jusqu'à « Ce que la figure ne prouve pas » et au mode libre.
+ * toutes les scènes parcourues jusqu'à « Ce que la figure ne prouve pas » et au mode libre.
  */
 function watchErrors(page: Page): string[] {
   const errors: string[] = [];
@@ -16,7 +16,7 @@ function watchErrors(page: Page): string[] {
   return errors;
 }
 
-const SCENES = ['ceinture', 'transport', 'courbure-moyenne', 'clifford', 'cercle-dirac', 'projecteurs-bord', 'balance-reilly', 'cone-dec', 'moyenne-conditionnelle', 'loi-des-sommes', 'coupe-gaussienne'];
+const SCENES = ['ceinture', 'transport', 'courbure-moyenne', 'clifford', 'cercle-dirac', 'projecteurs-bord', 'balance-reilly', 'cone-dec', 'moyenne-conditionnelle', 'loi-des-sommes', 'coupe-gaussienne', 'loupe', 'niveaux', 'cartes-sphere', 'recollements', 'geodesiques', 'gauss-bonnet', 'plier', 'peigner', 'droite-tore', 'hopf', 'brownien-loupe', 'poids-girsanov'];
 
 test('scène guidée : rien n’est validé avant le geste, la prédiction est reprise avec la formule', async ({ page }) => {
   const errors = watchErrors(page);
@@ -49,11 +49,13 @@ test('scène guidée : rien n’est validé avant le geste, la prédiction est r
   expect(errors).toEqual([]);
 });
 
-test('les onze scènes se parcourent jusqu’aux limites de la figure', async ({ page }) => {
+// En deux moitiés : chacune reste loin de la durée maximale d'un test.
+for (const [k, moitie] of [SCENES.slice(0, 12), SCENES.slice(12)].entries())
+test(`toutes les scènes se parcourent jusqu’aux limites de la figure (${k + 1} sur 2)`, async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/#/scenes');
   await expect(page.locator('[data-scene-carte]')).toHaveCount(SCENES.length);
-  for (const id of SCENES) {
+  for (const id of moitie) {
     await page.goto(`/#/scenes/${id}`);
     const scene = page.locator(`[data-scene="${id}"]`);
     await expect(scene, id).toHaveAttribute('data-etape', 'predire');

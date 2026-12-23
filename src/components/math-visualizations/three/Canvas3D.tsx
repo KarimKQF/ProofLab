@@ -10,10 +10,11 @@
  */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Spherical, Vector3 } from 'three';
+import { PerspectiveCamera, Spherical, Vector3 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { cx } from '@/components/ui';
 import { auDoigt } from '@/components/doigt';
+import { etiquetteHtml } from '@/components/Math';
 import { useGame } from '@/storage/store';
 import { Segment3 } from './primitives';
 import { QualityContext, readQuality, type Quality } from './quality';
@@ -27,6 +28,7 @@ export interface Label3 {
 
 type Command = { kind: string; n: number } | null;
 const VIEW_MS = 900;
+const FOV = 42;
 
 /** Coordonnées sphériques autour de l'axe vertical x₃ (camera.up). */
 const toSpherical = (v: Vector3) => new Spherical().setFromCartesianCoords(v.x, v.z, v.y);
@@ -122,9 +124,11 @@ function Controls({ command, view, active, reduce }: { command: Command; view?: 
 }
 
 /** Place les étiquettes HTML à la projection écran de leur point 3D, à chaque image rendue. */
-function LabelProjector({ labels, refs }: { labels: Label3[]; refs: React.RefObject<Map<string, HTMLSpanElement>> }) {
+function LabelProjector({ labels, refs, boutons }: { labels: Label3[]; refs: React.RefObject<Map<string, HTMLSpanElement>>; /** Des boutons occupent le coin en haut à droite. */ boutons: boolean }) {
   const { camera, size, invalidate } = useThree();
   const v = useMemo(() => new Vector3(), []);
+  // Largeur de chaque étiquette, mesurée une fois par texte : la lire à chaque image forcerait un calcul de page.
+  const largeurs = useMemo(() => new WeakMap<HTMLSpanElement, { texte: string; w: number }>(), []);
   useEffect(() => invalidate(), [labels, invalidate]);
   useFrame(() => {
     for (const l of labels) {
@@ -133,9 +137,31 @@ function LabelProjector({ labels, refs }: { labels: Label3[]; refs: React.RefObj
       v.set(l.p[0] ?? 0, l.p[1] ?? 0, l.p[2] ?? 0).project(camera);
       const inside = v.z > -1 && v.z < 1;
       el.style.display = inside ? '' : 'none';
-      el.style.transform = `translate(${((v.x + 1) / 2) * size.width + 8}px, ${((1 - v.y) / 2) * size.height - 20}px)`;
+      if (!inside) continue;
+      let m = largeurs.get(el);
+      if (!m || m.texte !== l.text) largeurs.set(el, (m = { texte: l.text, w: el.offsetWidth }));
+      // Une étiquette dont le point est à l'image y reste en entier, et ne passe pas sous les boutons du coin.
+      const x = ((v.x + 1) / 2) * size.width;
+      const haut = ((1 - v.y) / 2) * size.height;
+      const y = haut > -14 && haut < size.height + 14 ? Math.max(2, Math.min(haut - 20, size.height - 25)) : haut - 20;
+      const coin = boutons && y < 44 && y > -24 ? 88 : 4;
+      const gx = x >= 0 && x <= size.width ? Math.max(4, Math.min(x + 8, size.width - m.w - coin)) : x + 8;
+      el.style.transform = `translate(${gx}px, ${y}px)`;
     }
   });
+  return null;
+}
+
+/** Écran étroit : on élargit le champ pour garder à l'image ce qui tient en largeur sur un grand écran. */
+function Champ({ etroit }: { etroit: number }) {
+  const { camera, size, invalidate } = useThree();
+  const aspect = size.width / Math.max(1, size.height);
+  useEffect(() => {
+    if (!(camera instanceof PerspectiveCamera)) return;
+    camera.fov = aspect >= etroit ? FOV : (360 / Math.PI) * Math.atan((Math.tan((FOV * Math.PI) / 360) * etroit) / aspect);
+    camera.updateProjectionMatrix();
+    invalidate();
+  }, [camera, aspect, etroit, invalidate]);
   return null;
 }
 
@@ -167,6 +193,8 @@ export default function Canvas3D({
   view,
   axisLabels = DEFAULT_AXES,
   showAxes = true,
+  etroit,
+  outils = true,
 }: {
   children: ReactNode;
   label: string;
@@ -181,6 +209,10 @@ export default function Canvas3D({
   axisLabels?: [string, string, string];
   /** Afficher les axes de coordonnées (inutiles pour un tore ou un ruban, par exemple). */
   showAxes?: boolean;
+  /** Rapport largeur / hauteur en dessous duquel le champ s'élargit, pour ne rien couper sur les côtés. */
+  etroit?: number;
+  /** Boutons de la vue ; à retirer sur une vignette, où ils couvriraient la figure. */
+  outils?: boolean;
 }) {
   const reduce = useGame((s) => s.save.settings.reduceMotion);
   const [command, setCommand] = useState<Command>(null);
@@ -193,7 +225,7 @@ export default function Canvas3D({
   const send = (kind: string) => setCommand({ kind, n: ++counter.current });
   const [c0, c1, c2] = camera;
   // Dépend des valeurs, pas du tableau : un curseur qui bouge ne doit pas ramener la caméra au départ.
-  const cam = useMemo(() => ({ position: [c0, c1, c2] as [number, number, number], fov: 42, up: [0, 0, 1] as [number, number, number] }), [c0, c1, c2]);
+  const cam = useMemo(() => ({ position: [c0, c1, c2] as [number, number, number], fov: FOV, up: [0, 0, 1] as [number, number, number] }), [c0, c1, c2]);
   const allLabels = useMemo<Label3[]>(
     () => [
       ...(showAxes
@@ -240,8 +272,9 @@ export default function Canvas3D({
           <directionalLight position={[-7, -5, 3]} intensity={0.45} />
           {showAxes && <Axes size={axes} />}
           {children}
+          {etroit !== undefined && <Champ etroit={etroit} />}
           <Controls command={command} view={view} active={active} reduce={reduce} />
-          <LabelProjector labels={allLabels} refs={labelRefs} />
+          <LabelProjector labels={allLabels} refs={labelRefs} boutons={outils} />
         </Canvas>
         <div className="pointer-events-none absolute inset-0" aria-hidden>
           {allLabels.map((l) => (
@@ -251,14 +284,13 @@ export default function Canvas3D({
                 if (el) labelRefs.current.set(l.id, el);
                 else labelRefs.current.delete(l.id);
               }}
-              className="etiquette-3d absolute left-0 top-0 whitespace-nowrap font-mono text-[13.5px] font-medium"
+              className="etiquette-3d absolute left-0 top-0 whitespace-nowrap"
               style={{ color: l.color, transform: 'translate(-9999px, 0)' }}
-            >
-              {l.text}
-            </span>
+              dangerouslySetInnerHTML={{ __html: etiquetteHtml(l.text) }}
+            />
           ))}
         </div>
-        <div className="absolute right-2 top-2 flex items-center gap-1" data-outils-3d>
+        <div className={cx('absolute right-2 top-2 items-center gap-1', outils ? 'flex' : 'hidden')} data-outils-3d>
           {tools && (
             <div className="flex flex-wrap items-center justify-end gap-1 anim-rise">
               <button type="button" className={TOOL} onClick={() => send('left')} aria-label="Tourner à gauche">←</button>

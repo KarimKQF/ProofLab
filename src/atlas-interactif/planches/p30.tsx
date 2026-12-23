@@ -8,6 +8,7 @@ import { PlateScene } from '../PlateScene';
 import { Arc, Arrow, C, Caption, Choice, Circle, Dot, f2, Plot, Segment, Slider } from '../kit2d';
 import { ParamSurface, Polyline3, Scene3D } from '../kit3d';
 import { TAU } from '../math';
+import { MathText } from '@/components/Math';
 
 const SLOPES = [
   { id: 'demi', label: '1/2', alpha: 0.5, q: 2 },
@@ -63,7 +64,7 @@ export default function P30() {
         <Segment a={[0, 0]} b={[0, TAU]} color={C.violet} width={2} />
         <Segment a={[TAU, 0]} b={[TAU, TAU]} color={C.violet} width={2} />
       </Plot>
-      <Caption>Bords opposés identifiés : la droite de pente α, tracée sur [0, T].</Caption>
+      <Caption><MathText text="Bords opposés identifiés : la droite de pente α, tracée sur [0, T]." /></Caption>
     </div>
   );
 

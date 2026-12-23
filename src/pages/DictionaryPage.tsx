@@ -202,8 +202,8 @@ export function DictionaryPage() {
           ) : (
             <Card className="space-y-2.5 rounded-xl p-5 text-[14.5px] text-text-2 md:p-7">
               <p className="font-serif text-[20px] text-text">Choisis une matière, puis une notion.</p>
-              <p>Tu peux aussi cliquer un mot souligné en pointillé dans un énoncé du jeu : sa fiche s’ouvre sur place.</p>
-              <p>Chaque fiche donne une définition précise, puis ce qu’il faut retenir, un exemple, un contre-exemple, un piège, et souvent la façon de le démontrer. « Chemin pour y arriver » remonte jusqu’aux bases.</p>
+              <p>Tu peux aussi cliquer un mot souligné en pointillé dans un énoncé du jeu : sa fiche s’ouvre sur place.</p>
+              <p>Chaque fiche donne une définition précise, puis ce qu’il faut retenir, un exemple, un contre-exemple, un piège, et souvent la façon de le démontrer. « Chemin pour y arriver » remonte jusqu’aux bases.</p>
               <p>
                 Pour suivre un cours du début à la fin, passe plutôt par les <Link to="/matieres" className="text-accent hover:underline">matières</Link>.
               </p>

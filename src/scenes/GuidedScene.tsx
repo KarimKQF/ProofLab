@@ -14,6 +14,7 @@ import { SCENE_BY_ID } from '@/content/scenes';
 import { Button, cx } from '@/components/ui';
 import { MathText } from '@/components/Math';
 import { Claim } from '@/labs/kit';
+import { SuiteSeance, useSuiteSeance } from '@/components/seance/Suite';
 import { useGame } from '@/storage/store';
 import type { Reading } from '@/atlas-interactif/PlateScene';
 
@@ -65,6 +66,7 @@ export interface Moment {
 export function GuidedScene({ id, figure, steps, libre, readings = [], note }: { id: string; figure: ReactNode | ((m: Moment) => ReactNode); steps: Etape[]; libre: ReactNode; readings?: Reading[]; note?: string }) {
   const info = SCENE_BY_ID.get(id)!;
   const markSeen = useGame((s) => s.markSceneSeen);
+  const enSeance = useSuiteSeance() !== null;
   const [index, setIndex] = useState(0);
   const [free, setFree] = useState(false);
   const [guess, setGuess] = useState<number | null>(null);
@@ -74,6 +76,7 @@ export function GuidedScene({ id, figure, steps, libre, readings = [], note }: {
   const touched = touchedAt === index;
   const [furthest, setFurthest] = useState(0);
   const panel = useRef<HTMLDivElement>(null);
+  const figureRef = useRef<HTMLDivElement>(null);
   const step = steps[index]!;
   const predire = steps.find((s): s is Predire => s.kind === 'predire');
 
@@ -93,17 +96,27 @@ export function GuidedScene({ id, figure, steps, libre, readings = [], note }: {
     if (ok && !achieved.has(index)) setAchieved((prev) => new Set(prev).add(index));
   }, [ok, achieved, index]);
 
+  // Sur téléphone, un geste se fait figure en haut, réglages en bas : on ramène la figure à l'écran.
+  const cadrer = () => {
+    if (window.matchMedia?.('(max-width: 767px)').matches) requestAnimationFrame(() => figureRef.current?.scrollIntoView?.({ block: 'start', behavior: 'smooth' }));
+  };
   const go = (i: number) => {
     setIndex(i);
     setFurthest((f) => Math.max(f, i));
+    if (steps[i]!.kind === 'geste') cadrer();
+  };
+  const liberer = (oui: boolean) => {
+    setFree(oui);
+    if (oui) cadrer();
   };
   const touch = () => setTouchedAt(index);
   const ready = step.kind === 'predire' ? guess !== null : step.kind === 'geste' ? ok : true;
   const last = index === steps.length - 1;
+  const tiroir = free || step.kind === 'geste';
 
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_370px]" data-scene={id} data-etape={free ? 'libre' : step.kind} data-index={index}>
-      <div className="scene-figure min-w-0" onInputCapture={touch} onKeyDownCapture={touch} onPointerDownCapture={touch}>
+    <div className="scene-grille grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_370px]" data-scene={id} data-etape={free ? 'libre' : step.kind} data-index={index}>
+      <div ref={figureRef} className="scene-figure min-w-0" onInputCapture={touch} onKeyDownCapture={touch} onPointerDownCapture={touch}>
         {typeof figure === 'function' ? figure({ index, kind: free ? 'libre' : step.kind }) : figure}
         {readings.length > 0 && (
           <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1.5 text-[14px]" data-readings>
@@ -119,10 +132,10 @@ export function GuidedScene({ id, figure, steps, libre, readings = [], note }: {
         {note && <p className="mt-2 text-[12.5px] text-text-3"><MathText text={note} /></p>}
       </div>
 
-      <div className="lg:sticky lg:top-6">
+      <div className="scene-panneau lg:sticky lg:top-6" data-tiroir={tiroir ? (free ? 'libre' : 'geste') : undefined}>
         <div className="rounded-2xl border border-line bg-surface">
           {!free && (
-            <ol className="flex gap-1 px-5 pt-4" aria-label="Étapes de la scène">
+            <ol className="scene-etapes flex gap-1 px-5 pt-4" aria-label="Étapes de la scène">
               {steps.map((s, i) => (
                 <li key={i} className="flex-1">
                   <button
@@ -140,7 +153,7 @@ export function GuidedScene({ id, figure, steps, libre, readings = [], note }: {
             </ol>
           )}
 
-          <div ref={panel} tabIndex={-1} className="px-5 pb-5 pt-3 outline-none" onInputCapture={touch} onKeyDownCapture={touch} onPointerDownCapture={touch}>
+          <div ref={panel} tabIndex={-1} className="scene-corps px-5 pb-5 pt-3 outline-none" onInputCapture={touch} onKeyDownCapture={touch} onPointerDownCapture={touch}>
             {free ? (
               <div className="space-y-3" data-testid="mode-libre">
                 <h2 className="font-serif text-[20px]">Mode libre</h2>
@@ -149,7 +162,7 @@ export function GuidedScene({ id, figure, steps, libre, readings = [], note }: {
               </div>
             ) : (
               <div key={index} className="anim-rise">
-                <p className="text-[12.5px] text-text-3">
+                <p className="scene-numero text-[12.5px] text-text-3">
                   {index + 1} / {steps.length} · {LABEL[step.kind]}
                 </p>
 
@@ -180,11 +193,11 @@ export function GuidedScene({ id, figure, steps, libre, readings = [], note }: {
 
                 {step.kind === 'geste' && (
                   <>
-                    <h2 className="mt-1 font-serif text-[20px] leading-snug" data-testid="consigne"><MathText text={step.ask} /></h2>
-                    <div className={cx('mt-3.5 space-y-3 rounded-xl border border-line bg-surface-2 p-3.5', !touched && !ok && 'appel')}>{step.controls}</div>
+                    <h2 className="scene-consigne mt-1 font-serif text-[20px] leading-snug" data-testid="consigne"><MathText text={step.ask} /></h2>
+                    <div className={cx('scene-reglages mt-3.5 space-y-3 rounded-xl border border-line bg-surface-2 p-3.5', !touched && !ok && 'appel')}>{step.controls}</div>
                     <div aria-live="polite">
                       {ok && (
-                        <div className="anim-rise mt-3.5 flex gap-2.5 rounded-xl p-3.5 text-[14.5px]" style={{ background: 'var(--st-proved-bg)' }} data-testid="vu">
+                        <div className="scene-vu anim-rise mt-3.5 flex gap-2.5 rounded-xl p-3.5 text-[14.5px]" style={{ background: 'var(--st-proved-bg)' }} data-testid="vu">
                           <span aria-hidden className="text-proved">✓</span>
                           <p><MathText text={step.seen} /></p>
                         </div>
@@ -214,7 +227,7 @@ export function GuidedScene({ id, figure, steps, libre, readings = [], note }: {
                             <span aria-hidden style={{ color: guess === predire.ok ? 'var(--st-hyp)' : 'var(--st-miss)' }}>{guess === predire.ok ? '✓' : '≠'}</span>
                             <span>
                               {guess === predire.ok ? 'Ta prédiction était juste : ' : 'Tu avais prédit autre chose : '}
-                              « <MathText text={predire.choices[guess]!} /> »
+                              «\u00a0<MathText text={predire.choices[guess]!} />\u00a0»
                             </span>
                           </p>
                         )}
@@ -245,20 +258,21 @@ export function GuidedScene({ id, figure, steps, libre, readings = [], note }: {
                   </>
                 )}
 
-                <div className="mt-5 flex items-center gap-2">
+                {last && <SuiteSeance className="mt-5 w-full" />}
+                <div className={cx('scene-pied flex items-center gap-2', last && enSeance ? 'mt-2' : 'mt-5')}>
                   {index > 0 && <Button variant="ghost" onClick={() => go(index - 1)}>Retour</Button>}
                   {!last && (
                     <Button variant={ready ? 'primary' : 'ghost'} className="ml-auto px-5" onClick={() => go(index + 1)} disabled={step.kind === 'predire' && !ready} data-testid="suivant">
                       {ready || step.kind === 'predire' ? 'Suivant' : 'Passer'}
                     </Button>
                   )}
-                  {last && <Button variant="primary" className="ml-auto px-5" onClick={() => setFree(true)}>Explorer librement</Button>}
+                  {last && <Button variant={enSeance ? 'ghost' : 'primary'} className="ml-auto px-5" onClick={() => liberer(true)}>Explorer librement</Button>}
                 </div>
               </div>
             )}
           </div>
         </div>
-        <button type="button" className="mt-2 cursor-pointer px-2 py-1 text-[13px] text-text-3 underline hover:text-text" onClick={() => setFree((f) => !f)} data-testid="bascule-libre">
+        <button type="button" className="mt-2 cursor-pointer px-2 py-1 text-[13px] text-text-3 underline hover:text-text" onClick={() => liberer(!free)} data-testid="bascule-libre">
           {free ? 'Revenir au guide' : 'Passer en mode libre'}
         </button>
       </div>

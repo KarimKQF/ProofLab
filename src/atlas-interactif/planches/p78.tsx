@@ -78,7 +78,7 @@ export default function P78() {
       identity={String.raw`$A=d\varphi+a$, $\ a=x\,dy$, $\quad\Delta\varphi=-\oint a=-\displaystyle\int_Ddx\wedge dy$ ; courbure $F=da=dx\wedge dy$.`}
       controls={
         <>
-          <Slider label="Côté a de la boucle" value={a} min={0.2} max={1.4} step={0.01} onChange={setA} format={(v) => f2(v)} />
+          <Slider label="Côté $a$ de la boucle" value={a} min={0.2} max={1.4} step={0.01} onChange={setA} format={(v) => f2(v)} />
           <Slider label="Position x du bord gauche" value={x0} min={-1} max={0.4} step={0.01} onChange={setX0} format={(v) => f2(v)} />
         </>
       }

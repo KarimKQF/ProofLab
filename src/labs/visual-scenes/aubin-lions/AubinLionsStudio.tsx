@@ -129,7 +129,7 @@ export function AubinLionsStudio() {
           <Scene3DGate fallback={levelMap}>
             <SquareSurface3D grid={grid} f={norm} s0={t0} xi0={x0} amp={amp} label="Surface de u_n en fonction du temps et de l’espace, avec deux coupes" axisLabels={['t', 'x', 'u']} />
           </Scene3DGate>
-          <p className="mt-1 text-[12px] text-text-3">t en abscisse (normalisé par T), x en profondeur (normalisé sur le domaine) ; courbes orange : coupes à t = t₀ et x = x₀.</p>
+          <p className="mt-1 text-[12px] text-text-3"><MathText text="t en abscisse (normalisé par T), x en profondeur (normalisé sur le domaine) ; courbes orange : coupes à t = t₀ et x = x₀." /></p>
         </div>
       ),
     },
@@ -163,12 +163,12 @@ export function AubinLionsStudio() {
             <Plot xDomain={f.tRange} yDomain={[0, Math.max(1e-3, ...normsInTime.map((p) => p[1])) * 1.15]} height={220} ariaLabel="Norme L2 en espace en fonction du temps">
               <Curve points={normsInTime} color="var(--st-access)" />
             </Plot>
-            <Claim status="numerique">Quadrature de Simpson en x (400 intervalles).</Claim>
+            <Claim status="numerique"><MathText text="Quadrature de Simpson en x (400 intervalles)." /></Claim>
           </figure>
           <table className="w-full text-[13px] tabular">
             <thead>
               <tr className="text-left text-text-3">
-                <th className="font-normal">n</th>
+                <th className="font-normal"><MathText text="n" /></th>
                 <th className="font-normal"><MathText text={String.raw`$\|u_n\|^2_{L^2(V)}$`} /></th>
                 <th className="font-normal"><MathText text={String.raw`$\|u_n'\|^2_{L^2(V')}$`} /></th>
                 <th className="font-normal"><MathText text={String.raw`$\|u_n\|^2_{L^2(H)}$`} /></th>
@@ -208,7 +208,7 @@ export function AubinLionsStudio() {
           <p className="text-[12.5px] text-text-2">
             <MathText text={String.raw`$\tau\mapsto\|u_m(\cdot+\tau)-u_m\|^2_{L^2(0,T-\tau;H)}$ pour $m=n,2n,4n$ (bleu, vert, orange). La compacité en temps demande que ces quantités tendent vers $0$ avec $\tau$ uniformément en $m$ : c'est ce que donne la borne sur $u_n'$.`} />
           </p>
-          <Claim status="numerique">Quadrature de Simpson en t et x.</Claim>
+          <Claim status="numerique"><MathText text="Quadrature de Simpson en t et x." /></Claim>
         </div>
       ),
     },
@@ -222,7 +222,7 @@ export function AubinLionsStudio() {
             return (
               <div className="space-y-2" data-testid="al-compare">
                 <p className="text-[13px]">
-                  Hypothèse retirée : <MathText text={HYP_LABEL[removed]} />. Le théorème ne s’applique plus ; deux suites où elle manque :
+                  Hypothèse retirée : <MathText text={HYP_LABEL[removed]} />. Le théorème ne s’applique plus ; deux suites où elle manque :
                 </p>
                 <div className="grid gap-3 @lg:grid-cols-2">
                   <FamilyCard f={pair.fausse} n={n} role="fausse" />
@@ -240,7 +240,7 @@ export function AubinLionsStudio() {
   return (
     <div className="space-y-3" data-testid="al-studio">
       <div className="flex flex-wrap gap-1.5" role="group" aria-label="Hypothèse retirée (Aubin–Lions)">
-        <span className="self-center text-[13px] text-text-2">Retirer :</span>
+        <span className="self-center text-[13px] text-text-2">Retirer :</span>
         <Button className="px-2 py-1 text-[12.5px]" variant={removed === null ? 'primary' : 'outline'} aria-pressed={removed === null} onClick={() => setRemoved(null)}>
           Rien
         </Button>
@@ -256,7 +256,7 @@ export function AubinLionsStudio() {
               setId(pairFor(h).fausse.id);
             }}
           >
-            {h === 'spatial' ? 'la borne spatiale' : h === 'temporal' ? 'la borne temporelle' : 'la compacité de V ↪ H'}
+            {h === 'spatial' ? 'la borne spatiale' : h === 'temporal' ? 'la borne temporelle' : <MathText text="la compacité de $V\hookrightarrow H$" />}
           </Button>
         ))}
       </div>

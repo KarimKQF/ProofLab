@@ -147,6 +147,9 @@ export const CONCEPT_NOTIONS: Record<string, readonly string[]> = {
   'proba-conditionnement': ['esperance-conditionnelle', 'tribu'],
   'proba-correlation': ['correlation', 'independance', 'vecteur-gaussien'],
   'proba-convergences': ['convergence-probabilite', 'convergence-presque-sure', 'convergence-loi'],
+  'proba-martingales': ['martingale', 'temps-arret', 'processus-arrete'],
+  'proba-ito': ['variation-quadratique', 'integrale-ito', 'formule-ito'],
+  'proba-changement': ['changement-probabilite', 'radon-nikodym', 'exponentielle-stochastique'],
 };
 
 export function notionsOfConcept(concept: string): readonly string[] {

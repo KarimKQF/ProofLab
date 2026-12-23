@@ -9,14 +9,18 @@ import { LEVEL_LABEL, type Exercise } from '@/content/schema';
 import { AUX_TOOLS, theoremLabel, vocabulaireDe, type CatalogEntry } from '@/content/catalog';
 import { catalogRef } from '@/content/sources';
 import { coursDuResultat, famillePrincipale } from '@/content/matieres';
+import { formesPourResultat } from '@/content/formes';
+import { ARTICLE, passagesPourResultat, PASSAGES } from '@/content/lecture';
 import { SCENES } from '@/content/scenes';
 import { plateById, plateImage, SCENE_FOR_THEOREM } from '@/content/atlas';
 import { OPERATOR_LESSONS } from '@/content/operateurs';
+import { ENTRAINEMENT_DE } from '@/content/entrainement';
 import { cx, formatDate, LinkButton, REVIEW_LABEL, VERIFICATION_LABEL } from '@/components/ui';
 import { MathText, Prose } from '@/components/Math';
 import { CoursChip, teinteDe } from '@/components/matieres';
 import { ETATS, useEtats } from '@/components/etats';
 import { TermScope } from '@/components/glossary/context';
+import { SansHypothese } from '@/panneau/SansHypothese';
 import { hasVignette, Vignette } from '@/components/vignettes/Vignette';
 import { useGame } from '@/storage/store';
 import { autonomyOf } from '@/core/progression/mastery';
@@ -60,6 +64,7 @@ function Exercices({ id, self }: { id: string; self: { exclude: string[] } }) {
   const drafts = useGame((s) => s.save.drafts);
   const items = exercisesOf(id);
   const demo = DEMONSTRATION_BY_THEOREM.get(id);
+  const calcul = useGame((s) => s.save.calculs[id]);
   const next = items.find((e) => !exercises[e.id]?.solved)?.id;
   if (!items.length) return <p className="text-sm text-text-2">Les exercices de ce résultat ne sont pas encore rédigés.</p>;
   return (
@@ -110,13 +115,27 @@ function Exercices({ id, self }: { id: string; self: { exclude: string[] } }) {
               <p className="text-[12.5px] text-text-3">{demo.scope === 'complete' ? 'Démonstration du résultat' : 'Étape clé de la démonstration'}</p>
               <h3 className="text-[15.5px] font-medium leading-snug"><MathText text={demo.title} /></h3>
               <p className="mt-1 text-[13.5px] text-text-2">
-                Les exercices ci-dessus appliquent le résultat ; sa démonstration se construit dans le laboratoire, de la preuve modèle à la page blanche.
+                Les exercices ci-dessus appliquent le résultat ; sa démonstration se construit dans le laboratoire, de la preuve modèle à la page blanche.
               </p>
               <LinkButton to={`/labo/demonstration?resultat=${id}`} className="mt-3">Laboratoire de démonstration</LinkButton>
             </div>
           </div>
         </li>
       )}
+      <li className="rounded-xl border border-line bg-surface p-4" data-testid="calcul-resultat">
+        <div className="flex gap-3.5">
+          <span aria-hidden className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface-3 font-mono text-[13px]">=</span>
+          <div className="min-w-0 flex-1">
+            <p className="flex flex-wrap items-baseline justify-between gap-x-3 text-[12.5px] text-text-3">
+              <span>Calcul à nombres nouveaux</span>
+              {calcul && <span className="text-proved">✓ fait {calcul.fois} fois</span>}
+            </p>
+            <h3 className="text-[15.5px] font-medium leading-snug"><MathText text={ENTRAINEMENT_DE.get(id)!.titre} /></h3>
+            <p className="mt-1 text-[13.5px] text-text-2">Les nombres changent à chaque fois, et la figure trace ce que tu tapes, même quand c’est faux.</p>
+            <LinkButton to={`/entrainement/${id}`} className="mt-3">Tirer des nombres</LinkButton>
+          </div>
+        </div>
+      </li>
     </ol>
   );
 }
@@ -127,7 +146,9 @@ function AVoir({ entry }: { entry: CatalogEntry }) {
   const lab = LAB_LIST.find((l) => l.id === entry.lab);
   const lessons = OPERATOR_LESSONS.filter((l) => l.theoremIds.includes(entry.id));
   const plates = (entry.atlas ?? []).map(plateById).filter((p) => p !== undefined);
-  if (!scenes.length && !lab && !lessons.length && !plates.length) return null;
+  const formes = formesPourResultat(entry.id);
+  const passages = passagesPourResultat(entry.id);
+  if (!scenes.length && !lab && !lessons.length && !plates.length && !formes.length && !passages.length) return null;
   return (
     <section className="space-y-2.5" aria-label="À voir">
       <Titre>Voir</Titre>
@@ -153,6 +174,31 @@ function AVoir({ entry }: { entry: CatalogEntry }) {
           <Link to={`/atlas/operateurs/${l.atlasId}`} className="mt-1 block text-[12.5px] text-text-2 underline decoration-line-strong underline-offset-4 hover:text-text">Manipuler la représentation géométrique</Link>
         </div>
       ))}
+      {entry.id === ARTICLE.resultat ? (
+        <Link to="/lecture" className="tuile px-3.5 py-2.5" data-testid="lecture-liee">
+          <span className="block text-[12px] text-text-3">Lecture guidée</span>
+          <span className="block text-[14px] leading-snug">L’article en {PASSAGES.length} passages, avec une figure pour chacun</span>
+        </Link>
+      ) : passages.length > 0 && (
+        <div data-testid="lecture-liee">
+          <p className="mb-1.5 text-[12.5px] text-text-3">Dans la lecture de l’article</p>
+          <ul className="flex flex-wrap gap-1.5 text-[13px]">
+            {passages.slice(0, 4).map((p) => (
+              <li key={p.id}><Link to={`/lecture/${p.id}`} className="inline-block rounded-lg border border-line px-2.5 py-1 hover:border-accent hover:text-accent"><MathText text={p.titre} /></Link></li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {formes.length > 0 && (
+        <div data-testid="formes-liees">
+          <p className="mb-1.5 text-[12.5px] text-text-3">Dans la galerie de formes</p>
+          <ul className="flex flex-wrap gap-1.5 text-[13px]">
+            {formes.slice(0, 5).map((f) => (
+              <li key={f.id}><Link to={`/formes?forme=${f.id}`} className="inline-block rounded-lg border border-line px-2.5 py-1 hover:border-accent hover:text-accent">{f.nom}</Link></li>
+            ))}
+          </ul>
+        </div>
+      )}
       {plates.length > 0 && (
         <div data-testid="atlas-planches">
           <p className="mb-1.5 text-[12.5px] text-text-3">Dans l’atlas</p>
@@ -199,7 +245,7 @@ function Situer({ entry }: { entry: CatalogEntry }) {
               <span><MathText text={AUX_TOOLS[tool] ?? tool} /> <span className="text-[12px] text-text-3">(admis)</span></span>
             </li>
           ))}
-          {!entry.requires.length && !outils.length && <li className="text-[14px] text-text-2">Rien d’autre dans le jeu : on peut commencer ici.</li>}
+          {!entry.requires.length && !outils.length && <li className="text-[14px] text-text-2">Rien d’autre dans le jeu : on peut commencer ici.</li>}
         </ul>
       </div>
       {apres.length > 0 && (
@@ -270,7 +316,7 @@ export function TheoremPage() {
               {!etat.unlocked && (
                 <p className="mt-4 rounded-lg border border-line bg-surface-2 px-3.5 py-2.5 text-[13.5px] text-text-2">
                   <span className="font-medium text-miss">Résultat verrouillé. </span>
-                  Il s’ouvre avec un exercice validé sur chacun de ces résultats :{' '}
+                  Il s’ouvre avec un exercice validé sur chacun de ces résultats :{' '}
                   {entry.requires.map((r, i) => (
                     <span key={r}>
                       {i > 0 && ', '}
@@ -311,7 +357,7 @@ export function TheoremPage() {
                             aria-expanded={openHyp === h.id}
                             onClick={() => setOpenHyp(openHyp === h.id ? null : h.id)}
                           >
-                            Et sans elle ?
+                            Et sans elle ?
                           </button>
                         )}
                         {openHyp === h.id && h.whenRemoved && (
@@ -337,6 +383,8 @@ export function TheoremPage() {
                   </dl>
                 </Partie>
               </section>
+
+              <SansHypothese key={`sans-${id}`} theoremId={id} />
 
               <section aria-labelledby="titre-demontrer">
                 <div className="mb-3"><Titre id="titre-demontrer">Démontrer</Titre></div>

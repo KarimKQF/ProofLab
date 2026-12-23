@@ -34,7 +34,7 @@ export function LabsPage() {
   return (
     <div className="mx-auto max-w-6xl px-6 py-9 md:px-10">
       <PageHeader title="Laboratoires">
-        Déplace, modifie, observe. Chaque quantité affichée indique si elle est une formule exacte, une valeur numérique ou une simple illustration : une image ne démontre rien.
+        Déplace, modifie, observe. Chaque quantité affichée indique si elle est une formule exacte, une valeur numérique ou une simple illustration : une image ne démontre rien.
       </PageHeader>
       <ul className="grid gap-4 md:grid-cols-2">
         {LAB_LIST.map((l) => {

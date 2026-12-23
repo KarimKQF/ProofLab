@@ -203,7 +203,7 @@ export const COURS: Cours[] = [
   {
     id: 'processus',
     title: 'Processus stochastiques',
-    subtitle: 'Martingales, mouvement brownien, processus gaussiens.',
+    subtitle: 'Martingales, mouvement brownien, calcul d’Itô, processus gaussiens.',
     familles: ['probabilites', 'analyse'],
     avant: ['probabilites', 'hilbert'],
     question: 'Comment décrire une fonction choisie au hasard ?',

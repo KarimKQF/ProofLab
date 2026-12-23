@@ -13,6 +13,7 @@ import { ProofWorkspace } from '@/components/proof/ProofWorkspace';
 import { CheckInput } from '@/components/proof/CheckInput';
 import type { AttemptStats, ProofSession } from '@/components/proof/useProofSession';
 import { analyzeGraph } from '@/core/proof-engine/engine';
+import { SuiteSeance, useSuiteSeance } from '@/components/seance/Suite';
 import { useGame } from '@/storage/store';
 import { NotFoundPage } from './NotFoundPage';
 
@@ -62,6 +63,7 @@ function ExerciseRun({ exercise, variant }: { exercise: Exercise; variant: boole
   const [solvedNow, setSolvedNow] = useState(initiallySolved);
   const [closedOk, setClosedOk] = useState<Set<number>>(new Set());
   const [attempt, setAttempt] = useState(0);
+  const enSeance = useSuiteSeance() !== null;
   const sessionRef = useRef<ProofSession | null>(null);
   const viewedRef = useRef(Boolean(draft?.viewed));
 
@@ -143,7 +145,7 @@ function ExerciseRun({ exercise, variant }: { exercise: Exercise; variant: boole
           <p className="flex flex-wrap gap-x-3 text-[12.5px] text-text-3">
             {exercise.prerequisites.length > 0 && (
               <span>
-                À connaître :{' '}
+                À connaître :{' '}
                 {exercise.prerequisites.map((p, i) => (
                   <span key={p}>
                     {i > 0 && ', '}
@@ -166,6 +168,7 @@ function ExerciseRun({ exercise, variant }: { exercise: Exercise; variant: boole
           errorKey={exercise.id}
           track={trackOfTheorem(exercise.theoremId)}
           mode="guide"
+          figure={draftKey}
           guided={!expertBank}
           hints={exercise.hints}
           onHintUsed={onHint}
@@ -185,13 +188,15 @@ function ExerciseRun({ exercise, variant }: { exercise: Exercise; variant: boole
                 Chaque étape suit une règle explicitement justifiée dans ce contenu. Il s’agit d’une vérification structurelle, non d’une preuve formelle au sens d’un assistant de preuve.
               </p>
               <div className="flex flex-wrap gap-2">
-                <LinkButton to={`/preuve-libre/${exercise.id}${variant ? '?variante=1' : ''}`} variant="primary">
+                <SuiteSeance />
+                <LinkButton to={`/preuve-libre/${exercise.id}${variant ? '?variante=1' : ''}`} variant={enSeance ? 'outline' : 'primary'}>
                   Rédiger ma propre preuve
                 </LinkButton>
                 <Button onClick={restartAttempt} data-testid="restart-attempt">Refaire sans aide</Button>
                 {!variant && exercise.variant.proof && <LinkButton to={`/preuve/${exercise.id}?variante=1`}>Essayer la variante</LinkButton>}
                 {!variant && !exercise.variant.proof && <LinkButton to={`/preuve-libre/${exercise.id}?variante=1`}>Traiter la variante</LinkButton>}
                 {next && <LinkButton to={`/preuve/${next.id}`}>Exercice suivant</LinkButton>}
+                <LinkButton to={`/entrainement/${exercise.theoremId}`}>S’entraîner avec des nombres</LinkButton>
                 <LinkButton to={`/theoreme/${exercise.theoremId}`} variant="ghost">Retour à la fiche</LinkButton>
               </div>
             </Card>
@@ -200,7 +205,7 @@ function ExerciseRun({ exercise, variant }: { exercise: Exercise; variant: boole
       ) : (
         <Card className="p-5">
           <p className="text-sm mb-3">
-            Cette variante se traite en preuve libre : elle n’a pas de graphe vérifiable automatiquement.
+            Cette variante se traite en preuve libre : elle n’a pas de graphe vérifiable automatiquement.
           </p>
           <LinkButton to={`/preuve-libre/${exercise.id}?variante=1`} variant="primary">Rédiger la démonstration</LinkButton>
         </Card>

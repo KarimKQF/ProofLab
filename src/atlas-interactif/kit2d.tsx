@@ -3,13 +3,14 @@
  * plus polygones, étiquettes, arcs, champs de flèches, poignée contrainte à une courbe,
  * choix segmentés et palette proche de celle de l'atlas.
  */
-import { useCallback, type ReactNode } from 'react';
+import { useCallback, useId, type ReactNode } from 'react';
 import { cx } from '@/components/ui';
+import { avecIndices, TexteCerne } from '@/components/etiquettes';
 import { MathText } from '@/components/Math';
 import { useRetenirLaPage } from '@/components/doigt';
-import { Curve, Dot, DraggablePoint, fr, Plot, Segment, Slider, usePlot, useTexte } from '@/labs/kit';
+import { Curve, Dot, DraggablePoint, fr, NomDuPoint, Plot, Segment, Slider, usePlot, useTexte } from '@/labs/kit';
 
-export { Curve, Dot, DraggablePoint, fr, MathText, Plot, Segment, Slider, usePlot, useTexte };
+export { avecIndices, Curve, Dot, DraggablePoint, fr, MathText, Plot, Segment, Slider, usePlot, useTexte };
 
 export type P2 = [number, number];
 
@@ -40,14 +41,27 @@ export function Poly({ points, fill, stroke, width = 1.5, opacity = 0.25, dash }
   );
 }
 
+/** Largeur approchée d'un texte à empattements de corps `corps`. */
+export const largeurTexte = (text: string, corps: number): number => 0.54 * corps * text.length;
+
+/**
+ * Position d'une étiquette ramenée dans le cadre : sur téléphone les textes grossissent et
+ * seraient rognés au bord. Une étiquette dont le point est sorti de la figure sort avec lui.
+ */
+export function dansLeCadre(px: number, py: number, long: number, corps: number, anchor: 'start' | 'middle' | 'end', w: number, h: number): [number, number] {
+  const gauche = anchor === 'start' ? px : anchor === 'end' ? px - long : px - long / 2;
+  const x = gauche + long > w - 2 ? w - 2 - long : gauche;
+  return [px + Math.max(2, x) - gauche, Math.max(0.8 * corps, Math.min(h - 0.28 * corps, py))];
+}
+
 /** Étiquette en texte simple (Unicode), placée en coordonnées mathématiques. */
-export function Label({ x, y, text, color = 'var(--text)', size = 13, anchor = 'start', dx = 0, dy = 0, italic = false }: { x: number; y: number; text: string; color?: string; size?: number; anchor?: 'start' | 'middle' | 'end'; dx?: number; dy?: number; italic?: boolean }) {
-  const { sx, sy, texte } = usePlot();
-  return (
-    <text x={sx(x) + dx * texte} y={sy(y) + dy * texte} fontSize={size * texte} fill={color} textAnchor={anchor} fontFamily="var(--font-serif)" fontStyle={italic ? 'italic' : undefined}>
-      {text}
-    </text>
-  );
+export function Label({ x, y, text, color = 'var(--text)', size = 13, anchor = 'start', dx = 0, dy = 0, halo = false }: { x: number; y: number; text: string; color?: string; size?: number; anchor?: 'start' | 'middle' | 'end'; dx?: number; dy?: number; /** Liseré de la couleur du fond, pour un texte posé sur des tracés. */ halo?: boolean }) {
+  const { sx, sy, texte, w, h } = usePlot();
+  const [ax, ay] = [sx(x), sy(y)];
+  const visible = ax >= -4 && ax <= w + 4 && ay >= -4 && ay <= h + 4;
+  const [px, py] = visible ? dansLeCadre(ax + dx * texte, ay + dy * texte, largeurTexte(text, size * texte), size * texte, anchor, w, h) : [ax + dx * texte, ay + dy * texte];
+  const place = { x: px, y: py, fontSize: size * texte, fill: color, textAnchor: anchor, fontFamily: 'var(--font-serif)' };
+  return halo ? <TexteCerne text={text} cerne={5 * texte} {...place} /> : <text {...place}>{avecIndices(text)}</text>;
 }
 
 /** Flèche de a vers b. */
@@ -135,9 +149,23 @@ export function ClippedCurve({ points, domain, color = C.teal, width = 2, dash }
   );
 }
 
+/** Fenêtre : ce qui dépasse du domaine est masqué, et les traits s'arrêtent net au bord. */
+export function Fenetre({ domain: [x0, x1, y0, y1], children }: { domain: [number, number, number, number]; children: ReactNode }) {
+  const { sx, sy } = usePlot();
+  const id = useId();
+  return (
+    <g clipPath={`url(#${id})`}>
+      <clipPath id={id}>
+        <rect x={sx(x0)} y={sy(y1)} width={Math.abs(sx(x1) - sx(x0))} height={Math.abs(sy(y0) - sy(y1))} />
+      </clipPath>
+      {children}
+    </g>
+  );
+}
+
 /** Poignée qui glisse le long d'une courbe paramétrée s ↦ curve(s), s ∈ [s0, s1]. */
-export function DragOnCurve({ curve, s, range, onChange, name, color = C.orange, label, r = 7, step, wrap = false }: { curve: (s: number) => P2; s: number; range: [number, number]; onChange: (s: number) => void; name: string; color?: string; label?: string; r?: number; step?: number; /** Courbe fermée : le clavier fait le tour au lieu de s'arrêter aux bornes. */ wrap?: boolean }) {
-  const { sx, sy, ix, iy, svg, texte, prise } = usePlot();
+export function DragOnCurve({ curve, s, range, onChange, name, color = C.orange, label, dx, dy, r = 7, step, wrap = false }: { curve: (s: number) => P2; s: number; range: [number, number]; onChange: (s: number) => void; name: string; color?: string; label?: string; /** Place du nom par rapport au point. */ dx?: number; dy?: number; r?: number; step?: number; /** Courbe fermée : le clavier fait le tour au lieu de s'arrêter aux bornes. */ wrap?: boolean }) {
+  const { sx, sy, ix, iy, svg, prise } = usePlot();
   const poignee = useRetenirLaPage();
   const [s0, s1] = range;
   const nearest = useCallback(
@@ -204,11 +232,7 @@ export function DragOnCurve({ curve, s, range, onChange, name, color = C.orange,
     >
       <circle cx={sx(x)} cy={sy(y)} r={Math.max(r + 6, prise)} fill="transparent" />
       <circle cx={sx(x)} cy={sy(y)} r={r} fill={color} stroke="var(--bg)" strokeWidth={2} />
-      {label && (
-        <text x={sx(x) + 11 * texte} y={sy(y) - 9 * texte} fontSize={14 * texte} fill={color} fontFamily="var(--font-serif)" fontStyle="italic">
-          {label}
-        </text>
-      )}
+      {label && <NomDuPoint x={x} y={y} label={label} color={color} dx={dx} dy={dy} />}
     </g>
   );
 }

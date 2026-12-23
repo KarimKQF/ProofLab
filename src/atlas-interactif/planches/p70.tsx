@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { PlateScene } from '../PlateScene';
 import { C, Caption, ClippedCurve, Dot, f2, Plot, Poly, Slider } from '../kit2d';
 import { linspace } from '../math';
+import { MathText } from '@/components/Math';
 
 const res = (th: number, x: number, t: number) => (Math.PI ** 2 - th) * Math.sin(Math.PI * x) * Math.exp(-th * t);
 
@@ -30,7 +31,7 @@ export default function P70() {
         ))}
         {linspace(0, 0.5, 4).flatMap((t) => [<Dot key={`l${t}`} x={0} y={t} color={C.orange} r={3.5} />, <Dot key={`r${t}`} x={1} y={t} color={C.orange} r={3.5} />])}
       </Plot>
-      <Caption>Vert : points de l’équation, d’autant plus gros que le résidu est grand. Orange : données au bord et à t = 0.</Caption>
+      <Caption><MathText text="Vert : points de l’équation, d’autant plus gros que le résidu est grand. Orange : données au bord et à t = 0." /></Caption>
     </div>
   );
   const qs = linspace(0, 20, 200);

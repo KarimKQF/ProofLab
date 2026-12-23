@@ -53,7 +53,7 @@ export function MeasuresPanel({ measures }: { measures: Measure[] }) {
               <MathText text={m.value} />
             </dd>
           </div>
-          {m.status === 'numerique' && m.method && <p className="text-[11.5px] text-text-3">{m.method}</p>}
+          {m.status === 'numerique' && m.method && <p className="text-[11.5px] text-text-3"><MathText text={m.method} /></p>}
         </div>
       ))}
     </dl>

@@ -4,6 +4,7 @@
  * dès qu'un réglage est touché (`stop`), pour qu'une action manuelle ne soit jamais écrasée.
  */
 import { useEffect, useRef, useState } from 'react';
+import { MathText } from '@/components/Math';
 import { Button } from '@/components/ui';
 import { useGame } from '@/storage/store';
 
@@ -41,7 +42,7 @@ export function usePlayer(duration: number, onFrame: (k: number) => void) {
 export function PlayButton({ player, label = 'Animer', className }: { player: ReturnType<typeof usePlayer>; label?: string; className?: string }) {
   return (
     <Button variant="primary" className={className ?? 'text-[13px]'} onClick={player.toggle} data-testid="animer">
-      {player.playing ? 'Pause' : label}
+      {player.playing ? 'Pause' : <MathText text={label} />}
     </Button>
   );
 }

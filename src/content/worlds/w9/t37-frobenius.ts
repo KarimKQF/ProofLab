@@ -181,10 +181,10 @@ const intermediaire: Exercise = {
     justifications: [
       { id: 'j-tang', label: t`$X_q,Y_q\in D_q=T_qS$ pour $q\in S$.` },
       { id: 'j-courbes-int', label: 'Une courbe intégrale d’un champ tangent à une sous-variété, issue d’un point de la sous-variété, y reste pour les petits temps (lecture dans une carte adaptée et unicité de Cauchy–Lipschitz).', theorem: 'theoreme-cauchy-lipschitz' },
-      { id: 'j-compose', label: 'Chacun des quatre flots laisse S invariante localement.' },
+      { id: 'j-compose', label: t`Chacun des quatre flots laisse $S$ invariante localement.` },
       { id: 'j-commutateur', label: 'Développement du commutateur de flots.', theorem: 'crochet-lie' },
       { id: 'j-courbe', label: t`$c(s)=p+s[X,Y]_p+O(s^{3/2})$.` },
-      { id: 'j-cone', label: 'Dans une carte adaptée, S est un sous-espace : le vecteur dérivé à droite d’une courbe tracée dans S appartient à T_pS.' },
+      { id: 'j-cone', label: t`Dans une carte adaptée, $S$ est un sous-espace : le vecteur dérivé à droite d’une courbe tracée dans $S$ appartient à $T_pS$.` },
       { id: 'j-syn', label: 'Le point et les champs étant arbitraires, D est involutive.' },
       { id: 'j-bilin', label: 'Bilinéarité ponctuelle du crochet.' },
     ],
@@ -202,7 +202,7 @@ const intermediaire: Exercise = {
         conclusion: 'x-bilin',
         verdict: 'incorrect',
         concept: 'lie-involutivite',
-        message: 'Le crochet dépend des dérivées des champs, pas seulement de leurs valeurs en p : ce n’est pas une opération bilinéaire sur D_p.',
+        message: t`Le crochet dépend des dérivées des champs, pas seulement de leurs valeurs en $p$ : ce n’est pas une opération bilinéaire sur $D_p$.`,
         counterexample: t`Pour $D=\operatorname{Ker}(dz-y\,dx)$, $\partial_y$ et $\partial_x+y\partial_z$ sont dans $D$, et leur crochet $\partial_z$ n'y est pas.`,
       },
       {
@@ -210,7 +210,7 @@ const intermediaire: Exercise = {
         by: 'j-bilin',
         verdict: 'incorrect',
         concept: 'lie-crochet-commutation',
-        message: 'Le crochet n’est pas défini ponctuellement à partir de X_p et Y_p.',
+        message: t`Le crochet n’est pas défini ponctuellement à partir de $X_p$ et $Y_p$.`,
       },
       {
         conclusion: 'x-reciproque',
@@ -238,10 +238,10 @@ Les champs et le point étant arbitraires, $D$ est involutive. La réciproque, p
     'Les champs de D sont tangents à la feuille.',
     'Leurs flots laissent la feuille invariante localement.',
     'Le commutateur reste dans la feuille.',
-    'Son développement donne [X,Y]_p comme vecteur tangent à la feuille.',
+    t`Son développement donne $[X,Y]_p$ comme vecteur tangent à la feuille.`,
   ],
   commonErrors: [
-    { id: 'e-bilin', description: 'Croire que [X,Y]_p ne dépend que de X_p et Y_p.', concept: 'lie-involutivite' },
+    { id: 'e-bilin', description: t`Croire que $[X,Y]_p$ ne dépend que de $X_p$ et $Y_p$.`, concept: 'lie-involutivite' },
     { id: 'e-reciproque', description: 'Croire que l’argument donne aussi la réciproque.', concept: 'lie-involutivite' },
   ],
   hints: [

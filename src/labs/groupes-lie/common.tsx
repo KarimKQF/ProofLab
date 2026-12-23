@@ -11,7 +11,7 @@ import { plateById, plateImage } from '@/content/atlas';
 import { THEOREM_CATALOG } from '@/content/catalog';
 import type { SceneReadout } from '@/core/visual-reasoning/types';
 import type { Field } from '@/core/visual-reasoning/lie-core';
-import { Panel, Segment } from '../kit';
+import { MathText, Panel, Segment } from '../kit';
 
 export const LIE_COLORS = {
   X: '#199e70',
@@ -45,7 +45,7 @@ export function readoutViews(readout: SceneReadout): StudioView[] {
 export function RelatedPanel({ theorems, plates }: { theorems: string[]; plates: number[] }) {
   return (
     <Panel title="Démontrer et relire">
-      <p className="text-[13px] text-text-2 mb-2">La scène illustre ; les démonstrations se jouent dans le moteur de preuve.</p>
+      <p className="text-[13px] text-text-2 mb-2">La scène illustre ; les démonstrations se jouent dans le moteur de preuve.</p>
       <div className="flex flex-col gap-1.5">
         {theorems.map((id) => {
           const e = THEOREM_CATALOG.find((x) => x.id === id);
@@ -65,7 +65,7 @@ export function RelatedPanel({ theorems, plates }: { theorems: string[]; plates:
                 <Link to={`/atlas/${n}`} className="block rounded border border-line hover:border-line-strong overflow-hidden" data-plate-link={n}>
                   <img src={plateImage(n, 'mini')} alt="" loading="lazy" className="w-full aspect-[1.414] object-cover bg-white" />
                   <span className="block px-1.5 py-1 text-[11.5px] leading-tight">
-                    <span className="font-mono text-text-3">Planche {n}</span> · {p.title}
+                    <span className="text-text-3">Planche {n}</span> · <MathText text={p.title} />
                   </span>
                 </Link>
               </li>

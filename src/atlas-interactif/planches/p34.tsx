@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { PlateScene } from '../PlateScene';
 import { Arc, Arrow, C, Caption, Circle, Dot, f2, Label, Plot, Segment, Slider } from '../kit2d';
 import { mod2pi, TAU } from '../math';
+import { MathText } from '@/components/Math';
 
 export default function P34() {
   const [th, setTh] = useState(1);
@@ -35,7 +36,7 @@ export default function P34() {
           <Label key={k} x={k * TAU} y={-0.6} text={k === 0 ? '0' : k > 0 ? '2π' : '−2π'} color={C.muted} anchor="middle" size={11} />
         ))}
       </Plot>
-      <Caption>Orange : tous les θ + 2πk, qui donnent la même rotation que le point vert.</Caption>
+      <Caption><MathText text="Orange : tous les θ + 2πk, qui donnent la même rotation que le point vert." /></Caption>
     </div>
   );
   return (

@@ -16,7 +16,7 @@ export const GUIDES_OPERATEURS: Record<string, GesteDeLabo[]> = {
       voir: 'À $0°$ ou à $180°$, sur l’axe du plus grand coefficient. Cette longueur maximale est la norme : $\\|A\\|=2$.',
     },
     {
-      faire: 'Donne la même valeur à « Premier coefficient a » et à « Second coefficient b ».',
+      faire: 'Donne la même valeur à « Premier coefficient $a$ » et à « Second coefficient b ».',
       voir: 'L’ellipse devient un cercle : toutes les longueurs sont multipliées par le même nombre, et chaque direction atteint la norme.',
     },
   ],
@@ -86,7 +86,7 @@ export const GUIDES_OPERATEURS: Record<string, GesteDeLabo[]> = {
       voir: 'Son image est nulle, alors que la fonction ne l’est pas : elle est orthogonale à $x$ dans $L^2(0,1)$.',
     },
     {
-      faire: 'Reviens à « u(x) = x » et fais varier « Coefficient du noyau a ».',
+      faire: 'Reviens à « u(x) = x » et fais varier « Coefficient du noyau $a$ ».',
       voir: 'L’image est $\\frac a3\\,x$ : $x$ est une fonction propre, de valeur propre $\\frac a3$. Pour $a<0$, l’opérateur reste auto-adjoint, mais il n’est plus positif.',
     },
   ],
@@ -96,7 +96,7 @@ export const GUIDES_OPERATEURS: Record<string, GesteDeLabo[]> = {
       voir: 'La courbe orange rejoint la bleue. Avec trois modes elle est exacte, parce que $f$ n’en contient que trois.',
     },
     {
-      faire: 'Fais varier « Coefficient du deuxième mode a ».',
+      faire: 'Fais varier « Coefficient du deuxième mode $a$ ».',
       voir: 'La courbe grise $f$ bouge beaucoup, la solution bien moins : le coefficient du mode $n$ est divisé par $n^2$, ici par $4$. Résoudre l’équation lisse.',
     },
     {

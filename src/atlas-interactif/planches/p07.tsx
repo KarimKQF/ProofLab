@@ -8,6 +8,7 @@ import { PlateScene } from '../PlateScene';
 import { Arc, Arrow, C, Caption, Circle, Curve, Dot, DraggablePoint, Field, f2, Plot, Slider } from '../kit2d';
 import { PlayButton, usePlayer } from '../hooks';
 import { linspace, rot } from '../math';
+import { MathText } from '@/components/Math';
 
 const K = 2.16;
 const V = (x: number, y: number) => (x * x + K * y * y) / 2;
@@ -56,7 +57,7 @@ export default function P07() {
         <Dot x={cur[0]} y={cur[1]} color={C.orange} r={5} />
         <DraggablePoint x={q[0]} y={q[1]} onChange={(x, y) => setQ([x, y])} name="Point de départ" color={C.ink} label="q" bounds={[-2.1, 2.1, -1.5, 1.5]} step={0.05} r={6} />
       </Plot>
-      <Caption>Niveaux de V = (x² + 2,16 y²)/2 ; les courbes intégrales les traversent vers le centre.</Caption>
+      <Caption><MathText text="Niveaux de V = (x² + 2,16 y²)/2 ; les courbes intégrales les traversent vers le centre." /></Caption>
     </div>
   );
 

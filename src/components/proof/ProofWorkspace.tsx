@@ -19,6 +19,10 @@ import { nodeText } from './text';
 import { type AttemptStats, type Feedback, useProofSession, type ProofSession } from './useProofSession';
 import { ProofBlocks } from './blocks/ProofBlocks';
 import type { FadingLevel, FadingSeed } from './blocks/model';
+import { Ici, PanneauProvider, usePanneauFixe } from '@/panneau/contexte';
+import { FigureVoisine, useVoisine } from '@/panneau/FigureVoisine';
+import { PanneauGeometrique } from '@/panneau/PanneauGeometrique';
+import { EssaiFigure, ReponseFigure } from '@/panneau/essai';
 
 export type WorkspaceMode = 'guide' | 'examen' | 'labo' | 'demo';
 
@@ -42,6 +46,8 @@ export interface WorkspaceProps {
   track?: DicoTrack;
   /** Effacement progressif (laboratoire de démonstration) : preuve modèle partiellement effacée. */
   fading?: { level: Exclude<FadingLevel, 'blanche'>; seed: FadingSeed };
+  /** Preuve à illustrer dans le panneau géométrique (clé du registre) ; jamais en examen. */
+  figure?: string;
 }
 
 const HINT_NAMES = ['Orientation', 'Structure', 'Déblocage'];
@@ -87,9 +93,12 @@ export function ProofWorkspace(props: WorkspaceProps) {
     }
   };
 
+  const cleFigure = props.mode === 'examen' ? undefined : props.figure;
+
   // L'effacement progressif se joue en blocs : la preuve modèle y garde sa mise en page.
   if (props.fading) {
     return (
+      <PanneauProvider cle={cleFigure} spec={spec} session={session}>
       <ProofBlocks
         spec={spec}
         session={session}
@@ -102,10 +111,12 @@ export function ProofWorkspace(props: WorkspaceProps) {
         track={props.track}
         fading={props.fading}
       />
+      </PanneauProvider>
     );
   }
 
   return (
+    <PanneauProvider cle={cleFigure} spec={spec} session={session}>
     <div>
       <div className="mb-3 flex justify-end">
         <div className="inline-flex rounded-lg border border-line p-0.5" role="tablist" aria-label="Vue de la preuve" title="Les deux vues montrent la même preuve.">
@@ -146,6 +157,7 @@ export function ProofWorkspace(props: WorkspaceProps) {
         <GraphView {...props} session={session} showHint={showHint} />
       )}
     </div>
+    </PanneauProvider>
   );
 }
 
@@ -153,6 +165,10 @@ function GraphView(props: WorkspaceProps & { session: ProofSession; showHint: (l
   const { spec, mode, guided, hints, solvedSlot, session, showHint } = props;
   const { graph, analysis, passedChecks, feedback, place, verify, removeNode, passCheck, removed, toggleRemoved, reset, refused } = session;
 
+  const { present, voisine, regarder } = usePanneauFixe();
+  const [voisineOuverte, basculerVoisine] = useVoisine();
+  /** Une figure occupe la colonne de droite. */
+  const illustree = present || Boolean(voisine && voisineOuverte);
   const [selected, setSelected] = useState<NodeId | null>(null);
   const hintLevel = session.hints;
   const model = useGraphModel(spec, graph);
@@ -173,6 +189,7 @@ function GraphView(props: WorkspaceProps & { session: ProofSession; showHint: (l
   // Sur un écran étroit, l'inspecteur est sous le graphe : on le rapproche après une sélection.
   const select = (id: NodeId) => {
     setSelected(id);
+    regarder(id);
     requestAnimationFrame(() => {
       const el = inspectorRef.current;
       if (!el) return;
@@ -186,10 +203,77 @@ function GraphView(props: WorkspaceProps & { session: ProofSession; showHint: (l
     select(id);
   };
 
+  const banque = (
+    <Card className="@container/banque p-3.5">
+      <SectionTitle className="mb-1">Propositions à poser</SectionTitle>
+      <p className="mb-2 text-[12px] text-text-3">Une proposition posée apparaît dans le graphe ; sélectionne-la pour choisir ses prémisses et sa justification.</p>
+      <ul className="grid max-h-[38vh] content-start gap-1.5 overflow-auto pr-1 @lg/banque:grid-cols-2">
+        {propositions
+          .filter((n) => visible.has(n.id))
+          .map((n) => {
+            const placed = graph.placed.includes(n.id);
+            return (
+              <li key={n.id}>
+                <button
+                  type="button"
+                  onClick={() => pick(n.id)}
+                  className={cx(
+                    'flex h-full w-full cursor-pointer flex-col rounded-md border px-2.5 py-1.5 text-left text-[13px] transition-colors',
+                    placed ? 'border-line-strong bg-surface-2' : 'border-line hover:bg-surface-2',
+                    n.id === spec.goal && 'border-dashed',
+                  )}
+                  data-testid={`bank-${n.id}`}
+                >
+                  <span className="flex w-full items-center justify-between gap-2 text-[12px] font-medium text-text-3">
+                    <span>{n.id === spec.goal ? 'But' : NODE_KIND_LABEL[n.kind]}</span>
+                    {placed && <span>Posée {refOf(n.id)}</span>}
+                  </span>
+                  <MathText text={nodeText(n, passedChecks)} />
+                </button>
+              </li>
+            );
+          })}
+      </ul>
+      {hiddenCount > 0 && (
+        <p className="mt-2 text-xs text-text-3">
+          {hiddenCount} proposition{hiddenCount > 1 ? 's' : ''} apparaîtr{hiddenCount > 1 ? 'ont' : 'a'} à mesure que tu établis ce dont elle{hiddenCount > 1 ? 's' : ''} dépend{hiddenCount > 1 ? 'ent' : ''}.
+        </p>
+      )}
+    </Card>
+  );
+  const inspecteur = (
+    <>
+      <div ref={inspectorRef} data-ligne-preuve={selected ?? undefined}>
+        <Inspector
+          key={selected ?? 'none'}
+          spec={spec}
+          session={session}
+          nodeId={selected}
+          refOf={refOf}
+          onVerify={verify}
+          onRemove={(id) => {
+            removeNode(id);
+            setSelected(null);
+          }}
+          onPassCheck={passCheck}
+          feedback={feedback}
+        />
+      </div>
+
+      {selectedNode === undefined && (!illustree || graph.placed.length > 0) && (
+        <Card className="p-3.5">
+          <p className="text-sm text-text-2">
+            Sélectionne une étape du graphe pour indiquer ses prémisses et sa justification.
+          </p>
+        </Card>
+      )}
+    </>
+  );
+
+  // Avec une figure : à gauche on travaille (graphe, étape, propositions), à droite on regarde.
   return (
     <div className="@container">
-      <div className="grid gap-4 @5xl:grid-cols-[minmax(0,1fr)_300px]">
-        {/* Graphe */}
+      <div className={cx('grid grid-cols-[minmax(0,1fr)] gap-4', illustree ? '@5xl:grid-cols-[minmax(0,1fr)_minmax(360px,40%)]' : '@5xl:grid-cols-[minmax(0,1fr)_300px]')}>
         <div className="min-w-0 space-y-3">
           <Card className="p-3">
             <ProofGraph spec={spec} graph={graph} analysis={analysis} model={model} selected={selected} passedChecks={passedChecks} onSelect={select} />
@@ -207,71 +291,16 @@ function GraphView(props: WorkspaceProps & { session: ProofSession; showHint: (l
             </div>
           </div>
           {solved && solvedSlot}
+          {illustree && inspecteur}
+          {illustree && banque}
         </div>
 
-        {/* Banque, inspecteur, indices */}
         <div className="space-y-4 @5xl:sticky @5xl:top-4 @5xl:max-h-[calc(100vh-2rem)] @5xl:self-start @5xl:overflow-auto @5xl:pr-1">
-          <Card className="p-3.5">
-            <SectionTitle className="mb-1">Propositions à poser</SectionTitle>
-            <p className="mb-2 text-[12px] text-text-3">Une proposition posée apparaît dans le graphe ; sélectionne-la pour choisir ses prémisses et sa justification.</p>
-            <ul className="max-h-[38vh] space-y-1.5 overflow-auto pr-1">
-              {propositions
-                .filter((n) => visible.has(n.id))
-                .map((n) => {
-                  const placed = graph.placed.includes(n.id);
-                  return (
-                    <li key={n.id}>
-                      <button
-                        type="button"
-                        onClick={() => pick(n.id)}
-                        className={cx(
-                          'w-full text-left rounded-md border px-2.5 py-1.5 text-[13px] transition-colors cursor-pointer',
-                          placed ? 'border-line-strong bg-surface-2' : 'border-line hover:bg-surface-2',
-                          n.id === spec.goal && 'border-dashed',
-                        )}
-                        data-testid={`bank-${n.id}`}
-                      >
-                        <span className="flex items-center justify-between gap-2 text-[12px] font-medium text-text-3">
-                          <span>{n.id === spec.goal ? 'But' : NODE_KIND_LABEL[n.kind]}</span>
-                          {placed && <span>Posée {refOf(n.id)}</span>}
-                        </span>
-                        <MathText text={nodeText(n, passedChecks)} />
-                      </button>
-                    </li>
-                  );
-                })}
-            </ul>
-            {hiddenCount > 0 && (
-              <p className="mt-2 text-xs text-text-3">
-                {hiddenCount} proposition{hiddenCount > 1 ? 's' : ''} apparaîtr{hiddenCount > 1 ? 'ont' : 'a'} à mesure que tu établis ce dont elle{hiddenCount > 1 ? 's' : ''} dépend{hiddenCount > 1 ? 'ent' : ''}.
-              </p>
-            )}
-          </Card>
-
-          <div ref={inspectorRef}>
-            <Inspector
-              key={selected ?? 'none'}
-              spec={spec}
-              session={session}
-              nodeId={selected}
-              refOf={refOf}
-              onVerify={verify}
-              onRemove={(id) => {
-                removeNode(id);
-                setSelected(null);
-              }}
-              onPassCheck={passCheck}
-              feedback={feedback}
-            />
-          </div>
-
-          {selectedNode === undefined && (
-            <Card className="p-3.5">
-              <p className="text-sm text-text-2">
-                Sélectionne une étape du graphe pour indiquer ses prémisses et sa justification.
-              </p>
-            </Card>
-          )}
+          {present && <PanneauGeometrique />}
+          {illustree && !present && <FigureVoisine cle={voisine!} basculer={basculerVoisine} />}
+          {!illustree && banque}
+          {!illustree && inspecteur}
+          {!illustree && voisine && <FigureVoisine cle={voisine} ouverte={false} basculer={basculerVoisine} />}
 
           {mode === 'guide' && hints && (
             <Card className="p-3.5">
@@ -300,7 +329,7 @@ function GraphView(props: WorkspaceProps & { session: ProofSession; showHint: (l
               </div>
               {hintLevel > 0 && (
                 <p className="mt-2 text-xs text-text-3">
-                  Les indices restent disponibles : ils déterminent seulement si la réussite compte comme autonome.
+                  Les indices restent disponibles : ils déterminent seulement si la réussite compte comme autonome.
                 </p>
               )}
             </Card>
@@ -308,7 +337,7 @@ function GraphView(props: WorkspaceProps & { session: ProofSession; showHint: (l
 
           {mode !== 'examen' && spec.removable.length > 0 && (
             <Card className="p-3.5">
-              <SectionTitle className="mb-2">Et sans… ?</SectionTitle>
+              <SectionTitle className="mb-2">Et sans… ?</SectionTitle>
               <RemovalPanel spec={spec} session={session} removed={removed} toggle={toggleRemoved} />
             </Card>
           )}
@@ -370,7 +399,7 @@ function Inspector({
       <div data-testid="inspector">
         <div className="flex items-center justify-between gap-2 mb-1.5">
           <SectionTitle>Étape {refOf(nodeId)}</SectionTitle>
-          <StatusBadge status={status} />
+          <span className="flex items-center gap-1.5"><Ici id={nodeId} /><StatusBadge status={status} /></span>
         </div>
         <p className="text-[14.5px] mb-3">
           <MathText text={nodeText(node, passedChecks)} terms />
@@ -416,16 +445,18 @@ function Inspector({
           ))}
         </ul>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button variant="primary" onClick={() => onVerify(nodeId, premises, justification)} data-testid="verify-step">
             Vérifier l’étape
           </Button>
+          <EssaiFigure node={nodeId} premisses={premises} />
           <Button variant="ghost" onClick={() => onRemove(nodeId)}>
             Retirer
           </Button>
         </div>
 
         <FeedbackPanel feedback={feedback?.node === nodeId ? feedback : null} spec={spec} inline />
+        <ReponseFigure node={nodeId} />
       </div>
     </Card>
   );
@@ -468,7 +499,7 @@ function FeedbackPanel({ feedback, spec, inline = false }: { feedback: Feedback 
         </p>
         {v.counterexample && (
           <p className="text-text">
-            <span className="tabular text-[12px] text-text-3">Contre-exemple : </span>
+            <span className="tabular text-[12px] text-text-3">Contre-exemple : </span>
             <MathText text={v.counterexample} terms />
           </p>
         )}

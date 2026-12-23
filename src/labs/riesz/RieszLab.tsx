@@ -209,10 +209,10 @@ export function RieszLab() {
         showU={false}
         ariaLabel="Coupe par un plan contenant w : ellipse de coupe et droites de niveau de ℓ"
       />
-      <p className="mt-1 text-[12.5px] text-text-3">Coupe par le plan vectoriel contenant w : l’ellipse de coupe et la droite ℓ = ‖ℓ‖ y sont tangentes en w/‖w‖_G (fidèle, car w appartient au plan). La solution u n’est pas dans ce plan en général.</p>
+      <p className="mt-1 text-[12.5px] text-text-3"><MathText text="Coupe par le plan vectoriel contenant w : l’ellipse de coupe et la droite ℓ = ‖ℓ‖ y sont tangentes en w/‖w‖_G (fidèle, car w appartient au plan). La solution u n’est pas dans ce plan en général." /></p>
     </div>
   ) : (
-    <p className="text-[13px] text-miss">G n’est pas définie positive : il n’y a pas de boule unité bornée à représenter.</p>
+    <p className="text-[13px] text-miss"><MathText text="G n’est pas définie positive : il n’y a pas de boule unité bornée à représenter." /></p>
   );
 
   const geometry =
@@ -255,17 +255,17 @@ export function RieszLab() {
                       {morphPlaying ? '❚❚' : '▶'}
                     </Button>
                     <div className="min-w-[180px] flex-1">
-                      <Slider label="t (de x à y = Lᵀx)" value={morphT} min={0} max={1} step={0.05} onChange={setMorphT} format={(x) => fr(x, 2)} />
+                      <Slider label="$t$ (de $x$ à $y=L^{\mathsf T}x$)" value={morphT} min={0} max={1} step={0.05} onChange={setMorphT} format={(x) => fr(x, 2)} />
                     </div>
                   </div>
                   <RieszPlaneFigure g={cfg.g} c={cfg.c} w={d.w} u={null} tangency={d.tangency} dualNorm={d.dualNorm} showW={showW} showU={false} v={v2} morph={morph} ariaLabel="Image des objets par x ↦ ((1 − t)I + tLᵀ)x" />
                   <p className="text-[12.5px] text-text-2">
                     <MathText text={String.raw`Avec $G=LL^{\mathsf T}$ (Cholesky) et $y=L^{\mathsf T}x$ : $\langle x,x'\rangle_G=y^{\mathsf T}y'$. À $t=1$, la boule unité de $G$ devient le disque euclidien et les droites de niveau de $\ell$ restent des droites : les angles « G-droits » deviennent des angles droits ordinaires.`} />
                   </p>
-                  <Claim status="exact">Image exacte des objets par une application linéaire (interpolation affichée pour t entre 0 et 1).</Claim>
+                  <Claim status="exact"><MathText text="Image exacte des objets par une application linéaire (interpolation affichée pour t entre 0 et 1)." /></Claim>
                 </div>
               ) : (
-                <p className="text-[13px] text-miss">G n’est pas définie positive : pas de factorisation de Cholesky.</p>
+                <p className="text-[13px] text-miss"><MathText text="G n’est pas définie positive : pas de factorisation de Cholesky." /></p>
               ),
           },
           { id: 'formes', title: 'Linéaire / quadratique', render: () => <FormsCompare a={cfg.a} c={cfg.c} v={v2} /> },
@@ -279,7 +279,7 @@ export function RieszLab() {
           <EquationsPanel equations={readout.equations} />
           <div className="border-t border-line pt-3">
             <MeasuresPanel measures={readout.measures} />
-            <p className="mt-1.5 text-[12px] text-text-3">L’égalité ℓ(v) = ⟨v, w⟩_G observée pour un v donné illustre une identité démontrée pour tout v.</p>
+            <p className="mt-1.5 text-[12px] text-text-3"><MathText text="L’égalité ℓ(v) = ⟨v, w⟩_G observée pour un v donné illustre une identité démontrée pour tout v." /></p>
           </div>
         </div>
       ),
@@ -339,12 +339,12 @@ export function RieszLab() {
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[13px] text-text-2">Dimension</span>
             <div className="flex gap-1" role="group" aria-label="Dimension de l’espace">
-              <Button className="px-2.5 py-1" variant={dim === 2 ? 'primary' : 'outline'} aria-pressed={dim === 2} onClick={() => switchDim(2)}>ℝ²</Button>
-              <Button className="px-2.5 py-1" variant={dim === 3 ? 'primary' : 'outline'} aria-pressed={dim === 3} onClick={() => switchDim(3)}>ℝ³</Button>
+              <Button className="px-2.5 py-1" variant={dim === 2 ? 'primary' : 'outline'} aria-pressed={dim === 2} aria-label="ℝ²" onClick={() => switchDim(2)}><MathText text="ℝ²" /></Button>
+              <Button className="px-2.5 py-1" variant={dim === 3 ? 'primary' : 'outline'} aria-pressed={dim === 3} aria-label="ℝ³" onClick={() => switchDim(3)}><MathText text="ℝ³" /></Button>
             </div>
             <label className="ml-auto flex items-center gap-2 text-[12.5px] text-text-3 cursor-pointer">
               <input type="checkbox" checked={free} onChange={(e) => setFree(e.target.checked)} />
-              Exploration libre : afficher w et u sans établir les hypothèses (rien n’est alors établi par toi)
+              <MathText text="Exploration libre : afficher w et u sans établir les hypothèses (rien n’est alors établi par toi)" />
             </label>
           </div>
           <MathViewStudio id="riesz" views={views} initial={['geometrie', 'equations']} explanations={EXPLANATIONS(dim)} weights={STUDIO_WEIGHTS} />
@@ -362,7 +362,7 @@ export function RieszLab() {
                   <MathText text={String.raw`Ici $A$ est singulière : selon $c$, le système $A^{\mathsf T}u=c$ n'a aucune solution, ou en a une infinité. La conclusion de Lax–Milgram est fausse pour cette forme.`} />
                 </p>
               )}
-              <Chip className="mt-2">a(x, x) ne dépend que de la partie symétrique de A</Chip>
+              <Chip className="mt-2"><MathText text="a(x, x) ne dépend que de la partie symétrique de A" /></Chip>
             </Panel>
           )}
         </div>
@@ -382,14 +382,14 @@ export function RieszLab() {
               {Array.from({ length: n }, (_, i) => slider(`c_${i + 1}`, cfg.c[i]!, (x) => setC(i, x)))}
             </div>
             <details className="mt-2" open={dim === 2}>
-              <summary className="cursor-pointer text-[12.5px] text-text-2">Coefficients de A ({n * n})</summary>
+              <summary className="cursor-pointer text-[12.5px] text-text-2"><MathText text={`Coefficients de $A$ (${n * n})`} /></summary>
               <div className="mt-1.5 grid grid-cols-2 gap-x-4 gap-y-1.5">
                 {Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => slider(`A_{${i + 1}${j + 1}}`, cfg.a[i]![j]!, (x) => setA(i, j, x)))).flat()}
               </div>
             </details>
             {dim === 3 && (
               <fieldset className="mt-2 space-y-1.5" aria-label="Vecteur de test v">
-                <legend className="text-[12.5px] text-text-2">Vecteur de test v</legend>
+                <legend className="text-[12.5px] text-text-2"><MathText text="Vecteur de test v" /></legend>
                 {[0, 1, 2].map((i) => (
                   <Slider key={i} label={`v${idx(i)}`} value={v3[i]!} min={-3} max={3} step={0.05} onChange={(x) => setV3((old) => old.map((y, k) => (k === i ? x : y)))} format={(x) => fr(x, 2)} />
                 ))}
@@ -427,7 +427,7 @@ export function RieszLab() {
 
               <Hypothesis state={lOk ? 'ok' : 'todo'} title="$\ell$ est une forme linéaire continue">
                 <p className="text-[12.5px] text-text-2 mb-1.5"><MathText text={String.raw`En dimension finie, toute forme linéaire est continue. C'est un argument à part entière, pas une évidence : en dimension infinie il faut l'établir.`} /></p>
-                <Button onClick={() => setLOk(true)} disabled={lOk}>Dimension finie : continue</Button>
+                <Button onClick={() => setLOk(true)} disabled={lOk}>Dimension finie : continue</Button>
               </Hypothesis>
 
               <Hypothesis state={mOk === true ? 'ok' : 'todo'} title="$a$ est continue">
@@ -437,7 +437,7 @@ export function RieszLab() {
                   <Button onClick={verifyM}>Vérifier</Button>
                 </div>
                 {mOk === false && <p className="text-[12.5px] text-invalid mt-1" role="status">Cette valeur ne majore pas la forme (test exact).</p>}
-                {mOk === true && <p className="text-[12.5px] text-text-3 mt-1">Plus petite constante : <span className="tabular">M ≈ {fr(d.M)}</span> (valeur numérique).</p>}
+                {mOk === true && <p className="text-[12.5px] text-text-3 mt-1">Plus petite constante : <span className="tabular"><MathText text="M ≈" /> {fr(d.M)}</span> (valeur numérique).</p>}
               </Hypothesis>
 
               <Hypothesis state={alphaOk === true ? 'ok' : !ex.coercive ? 'missing' : 'todo'} title="$a$ est coercive">
@@ -447,7 +447,7 @@ export function RieszLab() {
                   <Button onClick={verifyAlpha}>Vérifier</Button>
                 </div>
                 {alphaOk === false && <p className="text-[12.5px] text-invalid mt-1" role="status">Cette constante ne convient pas (test exact).</p>}
-                {alphaOk === true && <p className="text-[12.5px] text-text-3 mt-1">Meilleure constante : <span className="tabular">α ≈ {fr(d.alpha)}</span> (valeur numérique).</p>}
+                {alphaOk === true && <p className="text-[12.5px] text-text-3 mt-1">Meilleure constante : <span className="tabular"><MathText text="α ≈" /> {fr(d.alpha)}</span> (valeur numérique).</p>}
               </Hypothesis>
             </div>
           </Panel>
@@ -461,7 +461,7 @@ export function RieszLab() {
                 <MathText text={String.raw`Il existe un unique $u$ tel que $a(u,v)=\ell(v)$ pour tout $v$, et $\|u\|_G\le\alpha^{-1}\|\ell\|_{G'}$.`} />
               </p>
               <p className="mt-1 text-[13px] tabular">
-                ‖u‖_G = {fr(Math.sqrt(dot(d.u, cfg.g.map((r) => dot(r, d.u!)))))} ≤ {fr(d.dualNorm / d.alpha)}
+                <MathText text="‖u‖_G =" /> {fr(Math.sqrt(dot(d.u, cfg.g.map((r) => dot(r, d.u!)))))} ≤ {fr(d.dualNorm / d.alpha)}
               </p>
             </Panel>
           )}

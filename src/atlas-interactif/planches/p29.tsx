@@ -80,10 +80,10 @@ export default function P29() {
         <>
           <Slider label="Angle de Q" value={phi} min={-3.14} max={3.14} step={0.01} onChange={setPhi} format={(x) => `${Math.round((x * 180) / Math.PI)}°`} />
           <Check label="Q est une réflexion (det Q = −1)" checked={refl} onChange={setRefl} />
-          <Slider label="A : coefficient a" value={a} min={0.4} max={2.2} step={0.01} onChange={setA} format={(x) => f2(x)} />
+          <Slider label="$A$ : coefficient $a$" value={a} min={0.4} max={2.2} step={0.01} onChange={setA} format={(x) => f2(x)} />
           <Slider label="A : coefficient b" value={b} min={-1.5} max={1.5} step={0.01} onChange={setB} format={(x) => f2(x)} />
           <Slider label="A : coefficient c" value={c} min={-1.5} max={1.5} step={0.01} onChange={setC} format={(x) => f2(x)} />
-          <Slider label="Angle θ de u = e^{iθ}" value={th} min={-3.14} max={3.14} step={0.01} onChange={setTh} format={(x) => `${Math.round((x * 180) / Math.PI)}°`} />
+          <Slider label="Angle $\theta$ de $u=e^{i\theta}$" value={th} min={-3.14} max={3.14} step={0.01} onChange={setTh} format={(x) => `${Math.round((x * 180) / Math.PI)}°`} />
         </>
       }
       observations={[

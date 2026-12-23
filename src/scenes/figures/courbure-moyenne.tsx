@@ -116,7 +116,7 @@ export default function CourbureMoyenne() {
       id="courbure-moyenne"
       figure={
         <>
-          <Toile3D label={`${FORMES[forme].nom} : un petit carré poussé de ${f2(t)} le long de la normale`} camera={[2.5, -3.1, 1.9]} hauteur="min(44vh, 420px)">
+          <Toile3D label={`${FORMES[forme].nom} : un petit carré poussé de ${f2(t)} le long de la normale`} camera={[2.5, -3.1, 1.9]} hauteur="var(--h-basse)">
             <group position={[0, 0, forme === 'creux' ? -0.45 : 0.1]}>
               <ParamSurface f={base} u={[-1.15, 1.15, 40]} v={[-1.15, 1.15, 40]} color={OBJET} opacity={0.55} deps={[forme]} />
               <ParamSurface f={decal(forme, 0.006)} u={[-C0, C0, 12]} v={[-C0, C0, 12]} color={AIDE} opacity={0.95} deps={[forme]} />

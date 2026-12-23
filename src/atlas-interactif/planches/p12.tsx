@@ -96,7 +96,7 @@ export default function P12() {
               { id: 'contact', label: String.raw`$\ker(dz-x\,dy)$` },
             ]}
           />
-          <Slider label="Côté a de la boucle" value={a} min={0.2} max={1.6} step={0.01} onChange={setA} format={(x) => f2(x)} />
+          <Slider label="Côté $a$ de la boucle" value={a} min={0.2} max={1.6} step={0.01} onChange={setA} format={(x) => f2(x)} />
           {integrable && <Slider label="Feuille affichée (niveau)" value={lv} min={-1} max={1} step={0.01} onChange={setLv} format={(x) => f2(x)} />}
         </>
       }

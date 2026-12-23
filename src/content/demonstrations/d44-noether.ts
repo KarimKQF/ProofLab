@@ -97,7 +97,7 @@ const demonstration: Demonstration = {
     ],
   },
   plan: [
-    'Dériver le lagrangien le long de la famille q_ε, par la règle de chaîne.',
+    t`Dériver le lagrangien le long de la famille $q_\varepsilon$, par la règle de chaîne.`,
     t`Faire apparaître $\frac{d}{dt}(p_i\eta^i)$ par Leibniz.`,
     'Le terme restant est nul le long d’une solution d’Euler–Lagrange.',
   ],

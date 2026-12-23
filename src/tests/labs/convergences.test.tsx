@@ -125,7 +125,7 @@ describe('Laboratoire C — mode déduction', () => {
     const box = screen.getByRole('region', { name: 'Non-linéarité' });
     expect(box.textContent).toContain(shown(byId('carre-sin').weakProof));
 
-    await user.click(within(box).getByRole('button', { name: /Afficher « Carré du sinus »/ }));
+    await user.click(within(box).getByRole('button', { name: /Afficher «\sCarré du sinus\s»/ }));
     expect(screen.getByRole('button', { name: 'Carré du sinus' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('region', { name: 'Suite étudiée' })).toHaveFocus();
   });

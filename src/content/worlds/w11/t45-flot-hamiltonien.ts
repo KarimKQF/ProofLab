@@ -73,14 +73,14 @@ const facile: Exercise = {
     removable: [],
   },
   solution: t`Pour $X_H=A\partial_q+B\partial_p$, $\iota_{X_H}(dq\wedge dp)=A\,dp-B\,dq$. En identifiant avec $dH=q\,dq+p\,dp$ : $A=p$, $B=-q$, donc $X_H=p\partial_q-q\partial_p$ et $X_H(1,2)=(2,-1)$. Par antisymétrie, $dH(X_H)=\omega(X_H,X_H)=0$ : $H$ est constante sur les courbes intégrales. Le système $q'=p$, $p'=-q$ a pour flot $\Phi_t(q,p)=(q\cos t+p\sin t,-q\sin t+p\cos t)$, une rotation qui préserve les cercles $H=c$.`,
-  steps: ['Contraction de ω par X_H.', 'Identification avec dH.', 'Conservation de H.', 'Flot explicite.'],
+  steps: [t`Contraction de $\omega$ par $X_H$.`, t`Identification avec $dH$.`, t`Conservation de $H$.`, 'Flot explicite.'],
   commonErrors: [
     { id: 'e-gradient', description: 'Confondre champ hamiltonien et gradient.', concept: 'lie-symplectique' },
     { id: 'e-signe', description: 'Se tromper de signe dans les équations canoniques.', concept: 'lie-crochet-convention' },
   ],
   hints: [t`Calcule $\iota_X(dq\wedge dp)$ pour $X=A\partial_q+B\partial_p$.`, t`Identifie les coefficients de $dq$ et $dp$ avec ceux de $dH$.`, t`Pourquoi $\omega(X,X)=0$ ? Déduis-en $dH(X_H)$.`],
   rubric: rubric({
-    hypotheses: 'La convention ω = dq ∧ dp et ι_{X_H}ω = dH est explicitée.',
+    hypotheses: t`La convention $\omega=dq\wedge dp$ et $\iota_{X_H}\omega=dH$ est explicitée.`,
     methode: 'Contraction, identification, conservation.',
     validite: 'Signes et flot exacts.',
     justifications: 'L’antisymétrie de ω justifie la conservation.',
@@ -301,7 +301,7 @@ const difficile: Exercise = {
     { id: 'e-ordre', description: 'Juger un schéma par son seul ordre.', concept: 'lie-symplectique' },
     { id: 'e-exact', description: 'Croire qu’un schéma symplectique conserve exactement H.', concept: 'lie-symplectique' },
   ],
-  hints: [t`Calcule $\det A_E$ et développe $(q+hp)^2+(p-hq)^2$.`, t`Pour Euler symplectique, remplace $p_{n+1}$ dans l'expression de $q_{n+1}$.`, 'Trace et déterminant de A_S donnent le polynôme caractéristique : regarde son discriminant.'],
+  hints: [t`Calcule $\det A_E$ et développe $(q+hp)^2+(p-hq)^2$.`, t`Pour Euler symplectique, remplace $p_{n+1}$ dans l'expression de $q_{n+1}$.`, t`Trace et déterminant de $A_S$ donnent le polynôme caractéristique : regarde son discriminant.`],
   rubric: rubric({
     hypotheses: t`La condition $0<h<2$ est utilisée pour les valeurs propres.`,
     methode: 'Comparaison des déterminants, puis analyse spectrale.',
@@ -334,7 +334,7 @@ const mod: TheoremModule = {
     ],
     warnings: [
       'Le champ hamiltonien n’est pas le gradient : il est tangent aux niveaux de H.',
-      'Les signes dépendent de la convention ω = dq ∧ dp et ι_{X_H}ω = dH.',
+      t`Les signes dépendent de la convention $\omega=dq\wedge dp$ et $\iota_{X_H}\omega=dH$.`,
       'Un schéma précis n’est pas forcément symplectique ; un schéma symplectique ne conserve pas H exactement.',
     ],
     usefulFor: 'Intégration géométrique, intégrales premières, systèmes intégrables, modèles hamiltoniens appris.',

@@ -8,6 +8,7 @@ import { PlateScene } from '../PlateScene';
 import { Arrow, C, Caption, Circle, DragOnCurve, f2, Plot, Slider } from '../kit2d';
 import { ParamSurface, Point3, Polyline3, Scene3D, Segment3 } from '../kit3d';
 import { TAU } from '../math';
+import { MathText } from '@/components/Math';
 
 export default function P05() {
   const [a, setA] = useState(0.5);
@@ -33,7 +34,7 @@ export default function P05() {
         <Arrow a={[Math.cos(th0), Math.sin(th0)]} b={[Math.cos(th0) - c(th0) * 0.6 * Math.sin(th0), Math.sin(th0) + c(th0) * 0.6 * Math.cos(th0)]} color={C.orange} width={2.8} />
         <DragOnCurve curve={(s) => [Math.cos(s), Math.sin(s)]} s={th0} range={[0, TAU]} onChange={setTh0} name="Point du cercle" label="p" color={C.orange} />
       </Plot>
-      <Caption>Le vecteur en p vaut c(θ)·Jp, avec c(θ) = a + b cos θ.</Caption>
+      <Caption><MathText text="Le vecteur en p vaut c(θ)·Jp, avec c(θ) = a + b cos θ." /></Caption>
     </div>
   );
 
@@ -50,7 +51,7 @@ export default function P05() {
         <Segment3 a={[Math.cos(th0), Math.sin(th0), -1.2]} b={[Math.cos(th0), Math.sin(th0), 1.2]} color="#d8743a" width={1.4} />
         <Point3 p={[Math.cos(th0), Math.sin(th0), K * c(th0)]} color="#d8743a" size={0.06} />
       </Scene3D>
-      <Caption>Hauteur = coefficient tangent. Gris : section nulle ; orange : la fibre au-dessus de p.</Caption>
+      <Caption><MathText text="Hauteur = coefficient tangent. Gris : section nulle ; orange : la fibre au-dessus de p." /></Caption>
     </div>
   );
 
@@ -64,7 +65,7 @@ export default function P05() {
       identity={String.raw`$TM=\{(p,v):p\in M,\ v\in T_pM\}$, $\ \pi(p,v)=p$ ; $\ TS^1\to S^1\times\mathbb R$, $(p,\,c\,Jp)\mapsto(p,c)$.`}
       controls={
         <>
-          <Slider label="Coefficient constant a" value={a} min={-1} max={1} step={0.05} onChange={setA} format={(x) => f2(x)} />
+          <Slider label="Coefficient constant $a$" value={a} min={-1} max={1} step={0.05} onChange={setA} format={(x) => f2(x)} />
           <Slider label="Coefficient b de cos θ" value={b} min={-1} max={1} step={0.05} onChange={setB} format={(x) => f2(x)} />
         </>
       }

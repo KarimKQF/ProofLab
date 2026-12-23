@@ -15,6 +15,8 @@ export interface Objectif {
   /** Vignette et scène conseillée pour commencer. */
   vignette: string;
   scene?: string;
+  /** Une lecture guidée accompagne cet objectif (`/lecture`). */
+  lecture?: boolean;
 }
 
 export const OBJECTIFS: Objectif[] = [
@@ -51,6 +53,7 @@ export const OBJECTIFS: Objectif[] = [
     cours: ['spin', 'riemann', 'spectral'],
     vignette: 'raulot',
     scene: 'balance-reilly',
+    lecture: true,
   },
   {
     id: 'hasard',
@@ -60,6 +63,24 @@ export const OBJECTIFS: Objectif[] = [
     cours: ['probabilites', 'mesure', 'hilbert'],
     vignette: 'esperance-conditionnelle',
     scene: 'moyenne-conditionnelle',
+  },
+  {
+    id: 'ito',
+    title: 'Calculer avec le mouvement brownien',
+    body: 'De la variation quadratique à la formule d’Itô, puis changer de probabilité et lire une EDP comme une moyenne.',
+    cibles: ['girsanov', 'feynman-kac'],
+    cours: ['processus', 'probabilites', 'edp'],
+    vignette: 'feynman-kac',
+    scene: 'brownien-loupe',
+  },
+  {
+    id: 'varietes',
+    title: 'Voir et mesurer une variété',
+    body: 'Reconnaître une surface lisse, intégrer dessus, puis dériver un champ de vecteurs sans sortir de la surface.',
+    cibles: ['niveau-regulier', 'stokes', 'levi-civita'],
+    cours: ['varietes', 'formes', 'riemann'],
+    vignette: 'geodesiques',
+    scene: 'loupe',
   },
 ];
 

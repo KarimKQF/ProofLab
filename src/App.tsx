@@ -28,8 +28,15 @@ const DictionaryPage = lazy(() => import('./pages/DictionaryPage').then((m) => (
 const MatieresPage = lazy(() => import('./pages/MatieresPage').then((m) => ({ default: m.MatieresPage })));
 const CoursPage = lazy(() => import('./pages/MatieresPage').then((m) => ({ default: m.CoursPage })));
 const DemontrerPage = lazy(() => import('./pages/DemontrerPage').then((m) => ({ default: m.DemontrerPage })));
+const EntrainementsPage = lazy(() => import('./pages/EntrainementPage').then((m) => ({ default: m.EntrainementsPage })));
+const EntrainementPage = lazy(() => import('./pages/EntrainementPage').then((m) => ({ default: m.EntrainementPage })));
 const ScenesPage = lazy(() => import('./pages/ScenesPage').then((m) => ({ default: m.ScenesPage })));
 const ScenePage = lazy(() => import('./pages/ScenesPage').then((m) => ({ default: m.ScenePage })));
+const LecturePage = lazy(() => import('./pages/LecturePage').then((m) => ({ default: m.LecturePage })));
+const PassagePage = lazy(() => import('./pages/LecturePage').then((m) => ({ default: m.PassagePage })));
+const FormesPage = lazy(() => import('./pages/FormesPage').then((m) => ({ default: m.FormesPage })));
+const SeancePage = lazy(() => import('./pages/SeancePage').then((m) => ({ default: m.SeancePage })));
+const SeanceNotionsPage = lazy(() => import('./pages/SeancePage').then((m) => ({ default: m.SeanceNotionsPage })));
 const NotesPage = lazy(() => import('./pages/NotesPage').then((m) => ({ default: m.NotesPage })));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
 
@@ -87,12 +94,19 @@ export function App() {
         <Suspense fallback={<div className="p-8 text-text-2" role="status">Chargement…</div>}>
           <Routes>
             <Route path="/" element={<HomePage />} />
+            <Route path="/seance" element={<SeancePage />} />
+            <Route path="/seance/notions" element={<SeanceNotionsPage />} />
             <Route path="/carte" element={<MapPage />} />
             <Route path="/matieres" element={<MatieresPage />} />
             <Route path="/matieres/:id" element={<CoursPage />} />
             <Route path="/demontrer" element={<DemontrerPage />} />
+            <Route path="/entrainement" element={<EntrainementsPage />} />
+            <Route path="/entrainement/:id" element={<EntrainementPage />} />
             <Route path="/scenes" element={<ScenesPage />} />
             <Route path="/scenes/:id" element={<ScenePage />} />
+            <Route path="/formes" element={<FormesPage />} />
+            <Route path="/lecture" element={<LecturePage />} />
+            <Route path="/lecture/:id" element={<PassagePage />} />
             <Route path="/theoreme/:id" element={<TheoremPage />} />
             <Route path="/preuve/:id" element={<ExercisePage />} />
             <Route path="/preuve-libre/:id" element={<FreeProofPage />} />

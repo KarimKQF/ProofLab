@@ -44,7 +44,7 @@ export default function P47() {
         ))}
         <ClippedCurve points={us.map((v) => [v, Cc * v])} domain={DOM2} color={C.teal} width={2.4} />
         {u <= 3 && <Dot x={u} y={p} color={C.orange} r={5} />}
-        {u <= 3 && <Label x={u} y={p} text="(u(x), u′(x))" color={C.orange} anchor={u > 1.5 ? 'end' : 'start'} dx={u > 1.5 ? -8 : 8} dy={-9} />}
+        {u <= 3 && <Label x={u} y={p} text="(u(x), u′(x))" color={C.orange} anchor={u > 1.5 ? 'end' : 'start'} dx={u > 1.5 ? -8 : 8} dy={-9} halo />}
       </Plot>
       <Caption>{String.raw`Plan $(u,p)$ : l'équation réduite $p\,\frac{dp}{du}=\frac{p^2}{u}$ a pour solutions les droites $p=Cu$.`}</Caption>
     </div>
@@ -61,7 +61,7 @@ export default function P47() {
         <>
           <Slider label="Facteur λ de la dilatation" value={lam} min={0.4} max={1.8} step={0.01} onChange={setLam} format={(v) => f2(v)} />
           <Slider label="Constante C (p = Cu)" value={Cc} min={-0.8} max={1} step={0.01} onChange={setCc} format={(v) => f2(v)} />
-          <Slider label="Constante A (u = A e^{Cx})" value={A} min={0.1} max={1.5} step={0.01} onChange={setA} format={(v) => f2(v)} />
+          <Slider label="Constante $A$ ($u=A\,e^{Cx}$)" value={A} min={0.1} max={1.5} step={0.01} onChange={setA} format={(v) => f2(v)} />
           <Slider label="Abscisse x" value={x} min={0} max={3} step={0.01} onChange={setX} format={(v) => f2(v)} />
         </>
       }

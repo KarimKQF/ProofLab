@@ -53,7 +53,7 @@ export function FormsCompare({ a, c, v }: { a: Mat; c: Vec; v: Vec }) {
             })}
             <Dot x={v[0]!} y={v[1]!} r={4.5} color="var(--text)" label="v" />
           </Plot>
-          <p className="mt-1 text-[12.5px] text-text-2">Droites parallèles, équidistantes : ℓ est linéaire.</p>
+          <p className="mt-1 text-[12.5px] text-text-2">Droites parallèles, équidistantes : ℓ est linéaire.</p>
         </figure>
         <figure>
           <figcaption className="mb-1 text-[13px]">
@@ -73,7 +73,7 @@ export function FormsCompare({ a, c, v }: { a: Mat; c: Vec; v: Vec }) {
       <table className="w-full text-[13px] tabular" data-testid="homogeneite">
         <thead>
           <tr className="text-text-3 text-left">
-            <th className="font-normal">t</th>
+            <th className="font-normal"><MathText text="t" /></th>
             <th className="font-normal"><MathText text={String.raw`$\ell(tv)$`} /></th>
             <th className="font-normal"><MathText text={String.raw`$t\,\ell(v)$`} /></th>
             <th className="font-normal"><MathText text={String.raw`$q(tv)$`} /></th>
@@ -99,7 +99,7 @@ export function FormsCompare({ a, c, v }: { a: Mat; c: Vec; v: Vec }) {
           />
         </p>
       )}
-      <Claim status="exact">Valeurs en formule fermée ; les courbes sont tracées à partir de leur équation polaire exacte.</Claim>
+      <Claim status="exact">Valeurs en formule fermée ; les courbes sont tracées à partir de leur équation polaire exacte.</Claim>
     </div>
   );
 }

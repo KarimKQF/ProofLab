@@ -26,9 +26,9 @@ Deux fonctions ajoutées le 15 novembre 2026 :
 | `spin.ts` | Clifford, spineurs, opérateur de Dirac, conditions au bord |
 | `mesure.ts`, `probabilites.ts`, `processus-statistique.ts` | Théorie de la mesure, probabilités, processus, statistique |
 | `outils.ts` | Outils admis du catalogue (`AUX_TOOLS`) : Cauchy–Schwarz, Baire, convergence dominée… |
-| `resultats.ts` | Formes sous lesquelles les 59 résultats sont cités ; leur fiche est construite à partir du contenu |
+| `resultats.ts` | Formes sous lesquelles les 66 résultats sont cités ; leur fiche est construite à partir du contenu |
 
-Au total : 428 notions et 59 fiches de résultats. Chaque notion est rangée dans un ou plusieurs cours : voir `docs/MATIERES_SCENES_GUIDES.md`.
+Au total : 438 notions et 66 fiches de résultats. Chaque notion est rangée dans un ou plusieurs cours : voir `docs/MATIERES_SCENES_GUIDES.md`.
 
 Chaque entrée : `term`, `domain`, `forms` (formes repérées dans les textes), `definition` ou `from` (reprise mot pour mot d'une définition du carnet), `complements` (« À retenir », « Exemple », « Contre-exemple », « Attention », « Image mentale », « Comment le montrer »), `prerequisites` (notions préalables), `related`, et facultativement `track` (parcours) et `symbols` (formules isolées comme `$H^1_0(\Omega)$`).
 
@@ -78,7 +78,7 @@ Ajouter une entrée dans le fichier du domaine, avec des formes en minuscules (s
 
 ## 3. Laboratoire H — Démonstration (`/labo/demonstration`)
 
-- Liste des 76 démonstrations jouables : au moins une pour chacun des 59 résultats (exercices et variantes dont le but est l'énoncé même, et quinze démonstrations rédigées à part).
+- Liste des 89 démonstrations jouables : au moins une pour chacun des 66 résultats (exercices et variantes dont le but est l'énoncé même, et quinze démonstrations rédigées à part). Chacune a sa figure à côté : voir `docs/PANNEAU_GEOMETRIQUE.md`.
 - Bac à sable : le brouillon est conservé (`labo:demonstration:<exercice>`), mais aucune tentative ni erreur n'entre dans la progression.
 - Chaque fiche de résultat qui a une démonstration jouable propose « Laboratoire de démonstration ».
 

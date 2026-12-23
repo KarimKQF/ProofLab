@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { PlateScene } from '../PlateScene';
 import { Arrow, C, Caption, Curve, Dot, DraggablePoint, f2, Plot, Slider } from '../kit2d';
 import { linspace } from '../math';
+import { MathText } from '@/components/Math';
 
 type V = [number, number];
 const F = ([x, y]: V): V => [x + 0.15 * y * y, y + 0.25 * x * x];
@@ -75,7 +76,7 @@ export default function P03() {
       controls={
         <>
           <Slider label="Pas t de la sécante" value={t} min={0.02} max={1.5} step={0.01} onChange={setT} format={(x) => f2(x)} />
-          <p className="text-[12.5px] text-text-3">Déplace p et l’extrémité de v dans la carte de départ.</p>
+          <p className="text-[12.5px] text-text-3"><MathText text="Déplace p et l’extrémité de v dans la carte de départ." /></p>
         </>
       }
       observations={[

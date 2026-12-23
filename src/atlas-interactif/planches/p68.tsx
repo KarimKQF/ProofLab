@@ -5,6 +5,7 @@
  * F(x) = (1,3x₁ + 0,2, 0,7x₂) ils diffèrent.
  */
 import { useState } from 'react';
+import { Texte } from '@/components/etiquettes';
 import { PlateScene } from '../PlateScene';
 import { C, Caption, Choice, f2, Plot, Poly, Slider } from '../kit2d';
 import { rot } from '../math';
@@ -35,7 +36,7 @@ export default function P68() {
       ].map(([x, y, t]) => (
         <g key={String(t)}>
           <rect x={Number(x)} y={Number(y)} width={110} height={40} rx={6} fill="#4a86d0" fillOpacity={0.12} stroke="#4a86d0" />
-          <text x={Number(x) + 55} y={Number(y) + 25} textAnchor="middle" fontSize={12} fill="var(--text)" fontStyle="italic">{String(t)}</text>
+          <Texte x={Number(x) + 55} y={Number(y) + 25} textAnchor="middle" fontSize={13.5} fill="var(--text)" fontFamily="var(--font-serif)">{String(t)}</Texte>
         </g>
       ))}
       <line x1={122} y1={40} x2={196} y2={40} stroke="var(--text-3)" strokeWidth={1.4} />

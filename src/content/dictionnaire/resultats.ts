@@ -62,4 +62,11 @@ export const THEOREM_FORMS: Record<string, string[]> = {
   'esperance-conditionnelle': [],
   'grands-nombres': ['loi des grands nombres', 'lois des grands nombres'],
   'vecteurs-gaussiens': [],
+  'theoreme-central-limite': [],
+  'arret-martingales': ['théorème d’arrêt', 'théorème d’arrêt de doob'],
+  'variation-brownienne': [],
+  'isometrie-ito': ['isométrie d’itô'],
+  'formule-ito': [],
+  girsanov: ['girsanov', 'théorème de girsanov'],
+  'feynman-kac': ['feynman–kac', 'formule de feynman–kac'],
 };

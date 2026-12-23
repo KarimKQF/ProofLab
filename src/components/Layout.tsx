@@ -3,12 +3,13 @@
  * courante est dépliée ; il se réduit aux icônes sur les pages de travail (preuve, scène,
  * planche). Téléphone : barre du bas pour les sections, sous-onglets en haut.
  */
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { cx } from './ui';
 import { isFocusPath, SECTIONS, SectionIcon, sectionOf } from './navigation';
 import { useReviewQueue } from './useReviewQueue';
 import { useNotionQueue } from './NotionReview';
+import { SeanceBar } from './seance/SeanceBar';
 
 const MENU_KEY = 'prooflab:menu';
 type Menu = 'auto' | 'large' | 'etroit';
@@ -46,6 +47,14 @@ export function Layout({ children }: { children: ReactNode }) {
       /* préférence non conservée */
     }
   };
+
+  // Téléphone : l'onglet de la page courante reste visible, même s'il est loin dans la rangée.
+  const onglets = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const rangee = onglets.current;
+    const actif = rangee?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (rangee && actif) rangee.scrollLeft = actif.offsetLeft - (rangee.clientWidth - actif.offsetWidth) / 2;
+  }, [pathname]);
 
   return (
     <div className={cx('min-h-full md:grid', narrow ? 'md:grid-cols-[68px_minmax(0,1fr)]' : 'md:grid-cols-[216px_minmax(0,1fr)]')}>
@@ -125,7 +134,7 @@ export function Layout({ children }: { children: ReactNode }) {
           {current && <span className="ml-auto text-[13px] text-text-3">{current.label}</span>}
         </div>
         {current && (
-          <nav className="overflow-x-auto px-3 pb-2" aria-label={`Pages de « ${current.label} »`}>
+          <nav ref={onglets} className="relative overflow-x-auto px-3 pb-2" aria-label={`Pages de « ${current.label} »`}>
             <ul className="flex gap-1.5">
               {current.items.map((i) => (
                 <li key={i.to}>
@@ -144,6 +153,7 @@ export function Layout({ children }: { children: ReactNode }) {
       </div>
 
       <main id="contenu" className="min-w-0 pb-20 md:pb-0">
+        <SeanceBar />
         {children}
       </main>
 

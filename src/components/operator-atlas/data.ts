@@ -31,7 +31,7 @@ export const OPERATOR_PLATES: OperatorPlate[] = [
   {
     id: 'domaine-adjoint', lessonId: 'domaine-adjoint',
     title: 'L’adjoint transporte le produit scalaire',
-    description: 'Comparer Au et A*v, puis comprendre pourquoi le domaine devient essentiel.',
+    description: 'Comparer $Au$ et $A^*v$, puis comprendre pourquoi le domaine devient essentiel.',
     theoremIds: ['adjoint'],
     formula: t`$A=\begin{pmatrix}1&s\\0&1\end{pmatrix}$, $u=(1,0)$, $v=(\cos\theta,\sin\theta)$ : $\langle Au,v\rangle=\langle u,A^*v\rangle=\cos\theta$.`,
     reading: t`Les deux dessins gardent le même produit scalaire : à gauche on transforme $u$ par $A$, à droite on transforme $v$ par $A^*=A^\mathsf T$. Pour $s\ne0$, $A\ne A^*$ : un opérateur peut posséder un adjoint sans être symétrique.`,
@@ -55,7 +55,7 @@ export const OPERATOR_PLATES: OperatorPlate[] = [
   {
     id: 'compacite-fredholm', lessonId: 'compacite-fredholm',
     title: 'Compact : les directions restantes se contractent',
-    description: 'Comparer diag(1/n) à l’identité à mesure que le rang de troncature augmente.',
+    description: 'Comparer $\\operatorname{diag}(1/n)$ à l’identité à mesure que le rang de troncature augmente.',
     theoremIds: ['fredholm', 'spectral-compact'],
     formula: t`Sur $\ell^2(\mathbb N^*)$, $Ke_n=n^{-1}e_n$ et $K_N=KP_N$. Alors $\|K-K_N\|=1/(N+1)\to0$, tandis que $\|I-P_N\|=1$.`,
     reading: t`Les barres bleues sont les coefficients conservés dans les $N$ premières directions ; les barres orange montrent quelques directions omises. Pour $K$, l’erreur exacte est le premier coefficient omis. Pour l’identité, les vecteurs $e_{N+1}$ gardent toujours une image de norme $1$.`,
@@ -79,7 +79,7 @@ export const OPERATOR_PLATES: OperatorPlate[] = [
   {
     id: 'operateurs-integraux', lessonId: 'operateurs-integraux',
     title: 'Un noyau intégral projette sur une direction',
-    description: 'Transformer une fonction par le noyau axy et repérer celles qui sont annulées.',
+    description: 'Transformer une fonction par le noyau $axy$ et repérer celles qui sont annulées.',
     theoremIds: ['spectral-compact', 'fredholm'],
     formula: t`$K_au(x)=a x\int_0^1 y u(y)\,dy=\frac a3\langle u,e\rangle e$, avec $e(x)=\sqrt3x$. Pour $a\ne0$, le rang vaut $1$, la valeur propre non nulle vaut $a/3$ et $\|K_a\|=|a|/3$.`,
     reading: t`La courbe grise représente $u$, la bleue représente $K_au$. Toute image est proportionnelle à $x$. Pour $u(x)=1-3x/2$, l’intégrale $\int_0^1yu(y)\,dy$ s’annule : une fonction non nulle peut être envoyée sur zéro.`,
@@ -115,7 +115,7 @@ export const OPERATOR_PLATES: OperatorPlate[] = [
   {
     id: 'calcul-fonctionnel', lessonId: 'calcul-fonctionnel',
     title: 'Appliquer une fonction aux valeurs spectrales',
-    description: 'Comparer les composantes de u, Au et f(A)u sans confondre calcul fonctionnel et composition.',
+    description: 'Comparer les composantes de $u$, $Au$ et $f(A)u$ sans confondre calcul fonctionnel et composition.',
     theoremIds: ['spectral-general', 'formes-fermees'],
     formula: t`$A=\operatorname{diag}(1,2,4)$, $u=(1,1/2,1/4)$. Pour chaque coordonnée, $(f(A)u)_j=f(\lambda_j)u_j$, et non $f(\lambda_ju_j)$.`,
     reading: t`Les barres grises sont les coordonnées de $u$, les bleues celles de $f(A)u$. Changer $f$ modifie séparément chaque coefficient spectral, tout en conservant les sous-espaces propres. Le carré renforce les grandes valeurs spectrales ; la résolvante $1/(1+\lambda)$ les réduit.`,
@@ -139,7 +139,7 @@ export const OPERATOR_PLATES: OperatorPlate[] = [
   {
     id: 'semi-groupes', lessonId: 'semi-groupes',
     title: 'Le semi-groupe agit mode par mode',
-    description: 'Observer exp(−tA), la loi de composition et la distinction entre continuité forte et en norme.',
+    description: 'Observer $\\exp(-tA)$, la loi de composition et la distinction entre continuité forte et en norme.',
     theoremIds: ['hille-yosida', 'lumer-phillips'],
     formula: t`$Ae_n=ne_n$ sur $\ell^2(\mathbb N^*)$. Alors $T(t)e_n=e^{-nt}e_n$, $T(t+s)=T(t)T(s)$ et $\|T(t)\|=e^{-t}$. Pour tout $t>0$, $\|T(t)-I\|=\sup_n(1-e^{-nt})=1$.`,
     reading: t`Chaque barre montre le multiplicateur $e^{-nt}$ d’une coordonnée. Les grands indices sont plus fortement réduits. Le produit des multiplicateurs aux temps $t$ et $s$ donne celui au temps $t+s$. Le générateur de ce semi-groupe est $-A$.`,
@@ -150,7 +150,7 @@ export const OPERATOR_PLATES: OperatorPlate[] = [
   },
   {
     id: 'spectral-generalise', lessonId: 'spectral-generalise',
-    title: 'Changer de géométrie : Au\u00a0=\u00a0λBu',
+    title: 'Changer de géométrie : $Au=\\lambda Bu$',
     description: 'Transformer une ellipse unité pour ramener un problème spectral généralisé au cas symétrique.',
     theoremIds: ['spectral-compact', 'formes-fermees'],
     formula: t`$A=\operatorname{diag}(1,4)$, $B=\operatorname{diag}(b,1)$, $b>0$. Avec $v=B^{1/2}u$, $Au=\lambda Bu\iff B^{-1/2}AB^{-1/2}v=\lambda v$. Les valeurs propres sont $1/b$ et $4$.`,

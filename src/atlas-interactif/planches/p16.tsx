@@ -63,7 +63,7 @@ export default function P16() {
           );
         })}
       </Plot>
-      <Caption>Orange et violet : une même arête intérieure parcourue dans les deux sens.</Caption>
+      <Caption>Orange et violet : une même arête intérieure parcourue dans les deux sens.</Caption>
     </div>
   );
 

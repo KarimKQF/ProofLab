@@ -1,5 +1,6 @@
 /** Petit vocabulaire de dessin des vignettes (SVG 160 × 100, couleurs du thème). */
 import { createElement, Fragment, type ReactNode } from 'react';
+import { avecIndices } from '@/components/etiquettes';
 
 /** Teinte de la famille (posée par `--teinte`), objet étudié, résultat, support, repères. */
 export const A = 'var(--teinte, var(--accent))';
@@ -24,8 +25,8 @@ export const e = (x: number, y: number, rx: number, ry: number, fill = 'none', s
   <ellipse cx={x} cy={y} rx={rx} ry={ry} fill={fill} fillOpacity={op} stroke={s} strokeWidth={s ? w : 0} transform={rot ? `rotate(${rot} ${x} ${y})` : undefined} />
 );
 export const t = (x: number, y: number, s: string, col: string = 'var(--text-2)', size = 13, anchor: 'start' | 'middle' | 'end' = 'middle') => (
-  <text x={x} y={y} fill={col} fontSize={size} textAnchor={anchor}>
-    {s}
+  <text x={x} y={y} fill={col} fontSize={size} textAnchor={anchor} fontFamily="var(--font-serif)">
+    {avecIndices(s)}
   </text>
 );
 

@@ -77,6 +77,6 @@ describe('Parcours pédagogique opérateurs', () => {
   it('montre le résultat nul pour une fonction orthogonale au noyau intégral', () => {
     at('/atlas/operateurs/operateurs-integraux');
     fireEvent.change(screen.getByRole('combobox', { name: 'Fonction u' }), { target: { value: 'orthogonal' } });
-    expect(screen.getByTestId('operator-scene-result')).toHaveTextContent('Kₐu(x) = 0 x');
+    expect(screen.getByTestId('operator-scene-result')).toHaveTextContent(/u\(x\)=\s*0\s*x/);
   });
 });

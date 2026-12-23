@@ -54,7 +54,11 @@ src/components/math-visualizations/
 
 src/labs/visual-scenes/           scènes par laboratoire (SVG et 3D), sans calcul
 src/labs/kit.tsx                  brique de tracé commune (Plot) : graduations, textes et marges adaptés à la taille affichée
-src/scenes/                       onze scènes guidées (prédire, manipuler, comprendre, démontrer)
+src/scenes/                       vingt-trois scènes guidées (prédire, manipuler, comprendre, démontrer)
+src/panneau/                      la figure à côté de la preuve : situations, lecture ligne à ligne, contre-exemples
+src/formes/                       galerie de formes : surfaces, courbure, géodésiques, voisinages
+src/lecture/                      figures de la lecture guidée d'un article
+src/components/entrainement/      figures des calculs à nombres nouveaux
 src/components/vignettes/         petits dessins des résultats, scènes, cours, laboratoires et opérateurs
 src/labs/sobolev/SobolevLab.tsx   laboratoire F
 src/labs/groupes-lie/            laboratoire G (six scènes, onglets liés au paramètre « scene »)
@@ -123,6 +127,6 @@ Tests de non-régression : `src/tests/reliability.test.tsx`. Manipuler un point,
 - Le laboratoire F illustre le théorème de trace ; il ne le fait pas démontrer (lien vers la fiche du théorème).
 - En dimension 2, la convergence de Galerkin est affichée comme une généralisation de la preuve jouée en dimension 1, jamais comme démontrée.
 - La démonstration animée existe pour le théorème de projection seulement.
-- Les scènes guidées et les guides de figures sont décrits dans `docs/MATIERES_SCENES_GUIDES.md`.
+- Les scènes guidées, la galerie de formes et les guides de figures sont décrits dans `docs/MATIERES_SCENES_GUIDES.md`, la figure à côté des preuves dans `docs/PANNEAU_GEOMETRIQUE.md`.
 - Le laboratoire G illustre les résultats 35 à 45 ; il ne fait rien démontrer (renvois vers les fiches). Les notions avancées du cours de géométrie de Lie ne sont présentes que par les planches de l'atlas.
 - Les vérifications en navigateur ont été faites avec Chrome 157 sans interface, sur le GPU de la machine (ANGLE / Direct3D 11). Le rendu WebGL logiciel (SwiftShader) n'a pas été testé ; l'alternative sans WebGL est testée sous jsdom. Aucun test sur un téléphone réel : l'affichage et le toucher sont vérifiés dans Chrome en émulation mobile (`e2e/telephone.spec.ts`).

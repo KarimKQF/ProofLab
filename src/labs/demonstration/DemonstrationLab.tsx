@@ -4,23 +4,24 @@
  * complet (méthode, ce qu'on peut établir maintenant, ce qu'il suffit de montrer, plan).
  *
  * Effacement progressif : on lit d'abord la preuve modèle, puis on retrouve ses
- * justifications, puis on reconstruit les étapes effacées, enfin on l'écrit sur une page
- * blanche. C'est un bac à sable : rien n'entre dans la progression.
+ * justifications, on reconstruit les étapes effacées, on écrit soi-même les formules clés,
+ * enfin on part d'une page blanche. C'est un bac à sable : rien n'entre dans la progression.
  */
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { DEMONSTRATIONS, EXERCISES, THEOREM_CATALOG, WORLDS } from '@/content';
 import type { ProofSpec, Verification } from '@/content/schema';
 import { LEVEL_LABEL } from '@/content/schema';
 import { allowedTheorems } from '@/content/catalog';
 import { trackOfTheorem } from '@/content/dictionnaire';
+import { ECRITURE } from '@/content/ecriture';
 import { Button, Card, cx, LinkButton, PageHeader, REVIEW_LABEL, SectionTitle, VERIFICATION_LABEL } from '@/components/ui';
 import { MathText, Prose } from '@/components/Math';
 import { FiltreParcours, type FiltreDeParcours } from '@/components/matieres';
 import { TermScope } from '@/components/glossary/context';
 import { ProofWorkspace } from '@/components/proof/ProofWorkspace';
 import type { ProofSession } from '@/components/proof/useProofSession';
-import { FADING_LEVELS, FADING_META, fadingSeed, type FadingLevel } from '@/components/proof/blocks/model';
+import { FADING_LEVELS, FADING_META, fadingSeed, lignesAEcrire, specAEcrire, type FadingLevel } from '@/components/proof/blocks/model';
 import { useGame } from '@/storage/store';
 import { toRoman } from '@/pages/MapPage';
 
@@ -121,12 +122,19 @@ export function DemonstrationLab() {
 
   return (
     <div className="max-w-[1500px] mx-auto px-5 md:px-8 py-7">
-      <PageHeader eyebrow={<><Link to="/labos" className="hover:text-text-2">Laboratoires</Link> · Laboratoire H</>} title="Démonstration">
-        On ne manipule ici que les démonstrations des énoncés. Choisis un résultat : on lit d’abord la preuve modèle, puis on retrouve ses justifications, puis on reconstruit les étapes effacées, enfin on l’écrit sur une page blanche, en blocs logiques. Le guide propose la méthode, ce qu’on peut établir maintenant, ce qu’il suffit de montrer et le plan. Rien n’est enregistré dans ta progression.
-      </PageHeader>
+      {!current && (
+        <PageHeader eyebrow={<><Link to="/labos" className="hover:text-text-2">Laboratoires</Link> · Laboratoire H</>} title="Démonstration">
+          Choisis un résultat : on lit d’abord sa preuve modèle, puis on retrouve ses justifications, on reconstruit les étapes effacées, on écrit les formules clés, enfin on part d’une page blanche. Rien n’est enregistré dans ta progression.
+        </PageHeader>
+      )}
 
+      {/* Une démonstration choisie va droit au but : l'en-tête tient sur une ligne. */}
       {current && (
-        <div className="mb-3">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-baseline gap-1.5 text-[13px] text-text-3">
+            <Link to="/labos" className="hover:text-text-2">Laboratoires</Link> ·
+            <h1 className="text-[13px] font-medium text-text-2">Démonstration</h1>
+          </div>
           <button
             type="button"
             onClick={() => setListOpen((v) => !v)}
@@ -139,7 +147,7 @@ export function DemonstrationLab() {
         </div>
       )}
 
-      <div className={cx('grid gap-5', !current && 'lg:grid-cols-[minmax(250px,300px)_minmax(0,1fr)]')}>
+      <div className={cx('grid grid-cols-[minmax(0,1fr)] gap-5', !current && 'lg:grid-cols-[minmax(250px,300px)_minmax(0,1fr)]')}>
         <div className={cx('space-y-3', !showList && 'hidden')}>
           <FiltreParcours value={filter} onChange={setFilter} />
           <Card className="max-h-[70vh] overflow-auto p-2" data-testid="liste-demonstrations">
@@ -174,7 +182,7 @@ export function DemonstrationLab() {
           </Card>
           {withoutDemo.length > 0 ? (
             <p className="text-[12px] text-text-3">
-              {withoutDemo.length} résultat{withoutDemo.length > 1 ? 's' : ''} n’{withoutDemo.length > 1 ? 'ont' : 'a'} pas de démonstration jouable : leur preuve est décrite dans leur fiche.
+              {withoutDemo.length} résultat{withoutDemo.length > 1 ? 's' : ''} n’{withoutDemo.length > 1 ? 'ont' : 'a'} pas de démonstration jouable : leur preuve est décrite dans leur fiche.
             </p>
           ) : (
             <p className="text-[12px] text-text-3">Les {THEOREM_CATALOG.length} résultats ont au moins une démonstration jouable.</p>
@@ -196,11 +204,11 @@ function Welcome({ onPick }: { onPick: (d: DemoItem) => void }) {
     <Card className="p-5 md:p-6 space-y-3 text-[14px]">
       <SectionTitle>Comment ça marche</SectionTitle>
       <ol className="list-decimal space-y-1.5 pl-5">
-        <li>Lis l’énoncé : les mots soulignés en pointillé ouvrent leur définition.</li>
-        <li>Lis la preuve modèle, bloc par bloc : ce que chaque bloc utilise, ce qui le justifie, ce qu’il établit.</li>
-        <li>Retrouve ensuite ses justifications, puis reconstruis les étapes effacées : l’effacement progresse jusqu’à la page blanche.</li>
-        <li>Chaque bloc se vérifie : il n’est validé que si une règle explicite relie ses prémisses, sa justification et son affirmation.</li>
-        <li>Bloqué ? « Que puis-je établir maintenant ? », « Remonter depuis le but », puis le plan, étape par étape.</li>
+        <li>Lis l’énoncé : les mots soulignés en pointillé ouvrent leur définition.</li>
+        <li>Lis la preuve modèle, bloc par bloc : ce que chaque bloc utilise, ce qui le justifie, ce qu’il établit.</li>
+        <li>Retrouve ensuite ses justifications, reconstruis les étapes effacées, puis écris toi-même ses formules : l’effacement progresse jusqu’à la page blanche.</li>
+        <li>Chaque bloc se vérifie : il n’est validé que si une règle explicite relie ses prémisses, sa justification et son affirmation.</li>
+        <li>Bloqué ? « Que puis-je établir maintenant ? », « Remonter depuis le but », puis le plan, étape par étape.</li>
       </ol>
       <p>
         <button type="button" onClick={() => onPick(first)} className="text-accent hover:underline cursor-pointer" data-testid="premiere-demo">
@@ -241,18 +249,28 @@ function writeFading(key: string, state: FadingState) {
   }
 }
 
+/** Prévient une fois, quand la preuve vient d'être complétée. */
+function AuMontage({ faire }: { faire: () => void }) {
+  useEffect(faire, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return null;
+}
+
 function DemoRun({ item }: { item: DemoItem }) {
   const { spec } = item;
   const cat = THEOREM_CATALOG.find((c) => c.id === item.theoremId)!;
   const track = trackOfTheorem(item.theoremId);
   const allowed = useMemo(() => allowedTheorems(item.theoremId, spec.purpose, item.prerequisites), [item, spec]);
+  // « Écrire les formules » : même preuve, dont les formules clés se tapent au clavier.
+  const specEcrite = useMemo(() => specAEcrire(spec, ECRITURE[item.key] ?? []), [item, spec]);
+  const niveaux = useMemo(() => FADING_LEVELS.filter((l) => l !== 'ecrire' || lignesAEcrire(specEcrite).length > 0), [specEcrite]);
   const draftKey = `labo:demonstration:${item.key}`;
   const hasDraft = useGame((s) => Boolean(s.save.drafts[draftKey]));
   const [fading, setFading] = useState<FadingState>(() => readFading(item.key, hasDraft));
   const [attempt, setAttempt] = useState(0);
   const session = useRef<ProofSession | null>(null);
-  const level = fading.level;
-  const seed = useMemo(() => (level === 'blanche' ? null : fadingSeed(spec, level)), [spec, level, attempt]); // eslint-disable-line react-hooks/exhaustive-deps
+  const level = niveaux.includes(fading.level) ? fading.level : 'lire';
+  const specNiveau = level === 'ecrire' ? specEcrite : spec;
+  const seed = useMemo(() => (level === 'blanche' ? null : fadingSeed(specNiveau, level)), [specNiveau, level, attempt]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const update = (next: FadingState) => {
     setFading(next);
@@ -265,7 +283,7 @@ function DemoRun({ item }: { item: DemoItem }) {
   const markReached = (l: FadingLevel) => {
     if (!fading.reached.includes(l)) update({ ...fading, reached: [...fading.reached, l] });
   };
-  const nextLevel = FADING_LEVELS[FADING_LEVELS.indexOf(level) + 1];
+  const nextLevel = niveaux[niveaux.indexOf(level) + 1];
   const goNext = () => {
     const reached = fading.reached.includes(level) ? fading.reached : [...fading.reached, level];
     if (nextLevel) {
@@ -297,7 +315,7 @@ function DemoRun({ item }: { item: DemoItem }) {
         <Prose text={item.statement} className="font-serif text-[16px] leading-relaxed" terms={{ exclude: [`resultat-${item.theoremId}`] }} />
         {item.scopeNote && (
           <p className="mt-2 text-[13px] text-text-2" data-testid="portee-demo">
-            <span className="tabular text-[12px] text-text-3">Portée : </span>
+            <span className="tabular text-[12px] text-text-3">Portée : </span>
             <MathText text={item.scopeNote} />
           </p>
         )}
@@ -310,7 +328,7 @@ function DemoRun({ item }: { item: DemoItem }) {
 
       <div className="mb-3" data-testid="effacement">
         <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Effacement progressif">
-          {FADING_LEVELS.map((l, i) => (
+          {niveaux.map((l, i) => (
             <button
               key={l}
               type="button"
@@ -333,11 +351,12 @@ function DemoRun({ item }: { item: DemoItem }) {
 
       <ProofWorkspace
         key={`${level}:${attempt}`}
-        spec={spec}
+        spec={specNiveau}
         allowed={allowed}
         draftKey={level === 'blanche' ? draftKey : null}
         errorKey={null}
         mode="demo"
+        figure={item.key}
         guided
         plan={item.plan}
         track={track}
@@ -348,6 +367,8 @@ function DemoRun({ item }: { item: DemoItem }) {
         onSolved={() => markReached(level)}
         solvedSlot={
           <Card className="p-4" data-testid="demo-reussie">
+            {/* La dernière formule écrite ferme la preuve sans autre vérification. */}
+            {level === 'ecrire' && <AuMontage faire={() => markReached('ecrire')} />}
             {level === 'lire' ? (
               <p className="text-[14px]">
                 <span className="font-semibold text-proved">Preuve modèle lue. </span>
@@ -356,13 +377,13 @@ function DemoRun({ item }: { item: DemoItem }) {
             ) : (
               <p className="text-[14px]">
                 <span className="font-semibold text-proved">{level === 'blanche' ? 'Démonstration complète. ' : 'Étape réussie. '}</span>
-                Chaque bloc repose sur une règle explicite, jusqu’au but. « Lire la démonstration rédigée » la donne en phrases.
+                Chaque bloc repose sur une règle explicite, jusqu’au but. « Lire la démonstration rédigée » la donne en phrases.
               </p>
             )}
             <div className="mt-2 flex flex-wrap items-center gap-3">
               {nextLevel && (
                 <Button variant="primary" onClick={goNext} data-testid="etape-suivante">
-                  Étape {FADING_LEVELS.indexOf(nextLevel) + 1} : {FADING_META[nextLevel].label.toLowerCase()}
+                  Étape {niveaux.indexOf(nextLevel) + 1} : {FADING_META[nextLevel].label.toLowerCase()}
                 </Button>
               )}
               {level !== 'lire' && (

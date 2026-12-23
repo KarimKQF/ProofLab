@@ -304,7 +304,7 @@ const mod: TheoremModule = {
     statement: t`Si $C=0$, alors $X$ et $Y$ sont indépendants. En général, la loi de $X$ sachant $Y=y$ est la loi gaussienne $\mathcal N\big(m_X+CB^{-1}(y-m_Y),\;A-CB^{-1}C^\top\big)$. L'espérance conditionnelle $\mathbb E[X\mid Y]$ est donc une fonction affine de $Y$, et la covariance conditionnelle ne dépend pas de $y$.`,
     conclusions: { autre: t`$A-CB^{-1}C^\top$ est le complément de Schur de $B$ : une matrice symétrique positive.` },
     sourceProof: 'complete',
-    proofOutline: ['Fonction caractéristique : non corrélés entraîne indépendants.', 'Le résidu R = X − m_X − CB⁻¹(Y − m_Y) est non corrélé à Y.', 'Lire la loi de X quand Y est fixé.'],
+    proofOutline: ['Fonction caractéristique : non corrélés entraîne indépendants.', t`Le résidu $R=X-m_X-CB^{-1}(Y-m_Y)$ est non corrélé à $Y$.`, t`Lire la loi de $X$ quand $Y$ est fixé.`],
     warnings: ['Des coordonnées gaussiennes ne suffisent pas : c’est le vecteur qui doit l’être.', t`$\Sigma_{ij}=0$ signifie indépendance ; $(\Sigma^{-1})_{ij}=0$ signifie indépendance conditionnelle aux autres coordonnées.`],
     usefulFor: 'Régression, filtre de Kalman, processus gaussiens : toute la mise à jour tient dans cette formule.',
     verification: FROM_PROBA,

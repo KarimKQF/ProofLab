@@ -5,6 +5,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { PageHeader, SectionTitle, cx } from '@/components/ui';
+import { TexteCerne } from '@/components/etiquettes';
 import { MathText } from '@/components/Math';
 import { auDoigt, useRetenirLaPage } from '@/components/doigt';
 import { ProofWorkspace } from '@/components/proof/ProofWorkspace';
@@ -48,7 +49,7 @@ export function LabShell({
 export function Panel({ title, children, className }: { title?: ReactNode; children: ReactNode; className?: string }) {
   return (
     <section className={cx('rounded-lg border border-line bg-surface p-4', className)}>
-      {title && <SectionTitle className="mb-2.5">{title}</SectionTitle>}
+      {title && <SectionTitle className="mb-2.5">{typeof title === 'string' ? <MathText text={title} /> : title}</SectionTitle>}
       {children}
     </section>
   );
@@ -74,8 +75,8 @@ export function Slider({
   return (
     <label className="block text-[13px]">
       <span className="flex justify-between gap-2 mb-0.5">
-        <span>{label}</span>
-        <span className="font-mono tabular text-text-2">{format ? format(value) : value}</span>
+        <span>{typeof label === 'string' ? <MathText text={label} /> : label}</span>
+        <span className="tabular whitespace-nowrap text-text-2"><MathText text={String(format ? format(value) : value)} /></span>
       </span>
       <input type="range" className="w-full" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} />
     </label>
@@ -137,7 +138,7 @@ const DOIGT = 22;
 const agrandir = (reduction: number): number => Math.min(2.2, Math.max(1, TEXTE_MIN / (12 * reduction)));
 
 /** Largeur affichée du dessin rapportée à sa largeur propre, suivie en continu. */
-function useReduction(svg: React.RefObject<SVGSVGElement | null>, width: number): number {
+function useReduction(svg: React.RefObject<Element | null>, width: number): number {
   const [k, setK] = useState(1);
   useEffect(() => {
     const el = svg.current;
@@ -153,8 +154,8 @@ function useReduction(svg: React.RefObject<SVGSVGElement | null>, width: number)
   return k;
 }
 
-/** Même agrandissement pour un dessin SVG qui n'utilise pas <Plot>. */
-export const useTexte = (svg: React.RefObject<SVGSVGElement | null>, width: number): number => agrandir(useReduction(svg, width));
+/** Même agrandissement pour un dessin SVG qui n'utilise pas <Plot>, ou pour la boîte qui le contient. */
+export const useTexte = (svg: React.RefObject<Element | null>, width: number): number => agrandir(useReduction(svg, width));
 
 const PlotContext = createContext<PlotScale | null>(null);
 
@@ -239,14 +240,14 @@ export function Plot({
           xt.map(({ v, label }) => (
             <g key={`x${v}`}>
               <line x1={sx(v)} x2={sx(v)} y1={sy(yDomain[0])} y2={sy(yDomain[1])} stroke="var(--line)" strokeWidth={v === 0 ? 1.2 : 0.6} />
-              <text x={sx(v)} y={height - dessous + 15 * texte} textAnchor="middle" fontSize={corps} fill="var(--text-3)" fontFamily="var(--font-mono)">{label}</text>
+              <text x={sx(v)} y={height - dessous + 15 * texte} textAnchor="middle" fontSize={corps} fill="var(--text-3)" className="chiffres">{label}</text>
             </g>
           ))}
         {grid &&
           yt.map(({ v, label }) => (
             <g key={`y${v}`}>
               <line x1={sx(xDomain[0])} x2={sx(xDomain[1])} y1={sy(v)} y2={sy(v)} stroke="var(--line)" strokeWidth={v === 0 ? 1.2 : 0.6} />
-              <text x={padding - 6} y={sy(v) + 3.5 * texte} textAnchor="end" fontSize={corps} fill="var(--text-3)" fontFamily="var(--font-mono)">{label}</text>
+              <text x={padding - 6} y={sy(v) + 3.5 * texte} textAnchor="end" fontSize={corps} fill="var(--text-3)" className="chiffres">{label}</text>
             </g>
           ))}
         {children}
@@ -273,7 +274,7 @@ export function Dot({ x, y, r = 4.5, color = 'var(--text)', label, dx = 8, dy = 
   return (
     <g>
       <circle cx={sx(x)} cy={sy(y)} r={r} fill={color} />
-      {label && <text x={sx(x) + dx * texte} y={sy(y) + dy * texte} fontSize={13 * texte} fill={color} fontFamily="var(--font-mono)">{label}</text>}
+      {label && <TexteCerne text={label} cerne={4 * texte} x={sx(x) + dx * texte} y={sy(y) + dy * texte} fontSize={14.5 * texte} fill={color} fontFamily="var(--font-serif)" />}
     </g>
   );
 }
@@ -296,6 +297,17 @@ export function Segment({ a, b, color = 'var(--accent)', width = 1.5, dash, arro
   );
 }
 
+/** Nom d'un point déplaçable : du côté où il tient dans le cadre, lisible même posé sur un tracé. */
+export function NomDuPoint({ x, y, label, color, dx = 11, dy = -9 }: { x: number; y: number; label: string; color: string; dx?: number; dy?: number }) {
+  const { sx, sy, w, h, texte } = usePlot();
+  const corps = 15 * texte;
+  const aGauche = dx > 0 && sx(x) + dx * texte + 0.55 * corps * label.length > w - 2;
+  const px = sx(x) + (aGauche ? -dx : dx) * texte;
+  const haut = sy(y) + dy * texte;
+  const py = haut < 0.8 * corps ? sy(y) + 20 * texte : haut > h - 0.28 * corps ? sy(y) - 9 * texte : haut;
+  return <TexteCerne text={label} cerne={4 * texte} x={px} y={py} textAnchor={aGauche || dx < 0 ? 'end' : undefined} fontSize={corps} fill={color} fontFamily="var(--font-serif)" />;
+}
+
 /** Point déplaçable au pointeur et aux flèches du clavier. */
 export function DraggablePoint({
   x,
@@ -307,11 +319,16 @@ export function DraggablePoint({
   step = 0.1,
   bounds,
   r = 7,
+  dx,
+  dy,
 }: {
   x: number;
   y: number;
   onChange: (x: number, y: number) => void;
   label?: string;
+  /** Place du nom par rapport au point. */
+  dx?: number;
+  dy?: number;
   color?: string;
   /** Nom annoncé par les lecteurs d'écran. */
   name: string;
@@ -319,7 +336,7 @@ export function DraggablePoint({
   bounds?: [number, number, number, number];
   r?: number;
 }) {
-  const { sx, sy, ix, iy, svg, texte, prise } = usePlot();
+  const { sx, sy, ix, iy, svg, prise } = usePlot();
   const poignee = useRetenirLaPage();
 
   const clamp = useCallback(
@@ -381,7 +398,7 @@ export function DraggablePoint({
     >
       <circle cx={sx(x)} cy={sy(y)} r={Math.max(r + 6, prise)} fill="transparent" stroke="transparent" strokeWidth={2} />
       <circle cx={sx(x)} cy={sy(y)} r={r} fill={color} stroke="var(--bg)" strokeWidth={2} />
-      {label && <text x={sx(x) + 11 * texte} y={sy(y) - 9 * texte} fontSize={14 * texte} fill={color} fontFamily="var(--font-mono)">{label}</text>}
+      {label && <NomDuPoint x={x} y={y} label={label} color={color} dx={dx} dy={dy} />}
     </g>
   );
 }

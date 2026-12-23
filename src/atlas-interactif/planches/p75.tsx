@@ -6,6 +6,7 @@
 import { useState } from 'react';
 import { PlateScene } from '../PlateScene';
 import { C, Caption, ClippedCurve, f2, Plot, Slider } from '../kit2d';
+import { avecIndices } from '@/components/etiquettes';
 import { linspace, simpson, TAU } from '../math';
 
 export default function P75() {
@@ -42,7 +43,7 @@ export default function P75() {
           return (
             <g key={String(lab)}>
               <rect x={30 + i * 90} y={200 - h} width={60} height={h} fill={String(col)} fillOpacity={0.5} stroke={String(col)} />
-              <text x={60 + i * 90} y={220} textAnchor="middle" fontSize={12} fill="var(--text)">{String(lab)}</text>
+              <text x={60 + i * 90} y={220} textAnchor="middle" fontSize={14} fill="var(--text)" fontFamily="var(--font-serif)">{avecIndices(String(lab))}</text>
               <text x={60 + i * 90} y={194 - h} textAnchor="middle" fontSize={11} fill="var(--text-2)">{f2(Number(v), 3)}</text>
             </g>
           );
@@ -61,7 +62,7 @@ export default function P75() {
       identity={String.raw`$\langle\Delta_H\alpha,\alpha\rangle_{L^2}=\|d\alpha\|^2_{L^2}+\|\delta\alpha\|^2_{L^2}$ ; ici $\|\delta\alpha\|^2=\pi(b^2+4c^2)$.`}
       controls={
         <>
-          <Slider label="a (constante)" value={a} min={-1} max={1} step={0.01} onChange={setA} format={(v) => f2(v)} />
+          <Slider label="$a$ (constante)" value={a} min={-1} max={1} step={0.01} onChange={setA} format={(v) => f2(v)} />
           <Slider label="b (cos θ)" value={b} min={-1} max={1} step={0.01} onChange={setB} format={(v) => f2(v)} />
           <Slider label="c (sin 2θ)" value={c} min={-1} max={1} step={0.01} onChange={setC} format={(v) => f2(v)} />
         </>

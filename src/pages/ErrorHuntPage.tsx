@@ -18,6 +18,8 @@ import { Button, Card, cx, LinkButton, PageHeader, SectionTitle } from '@/compon
 import { MathText, Prose } from '@/components/Math';
 import { FiltreParcours, type FiltreDeParcours } from '@/components/matieres';
 import { useGame } from '@/storage/store';
+import { Ici, PanneauProvider, usePanneauFixe, useRegard } from '@/panneau/contexte';
+import { cleDeLErreur, ErreurSurFigure } from '@/panneau/ErreurSurFigure';
 import { toRoman } from './MapPage';
 
 export function ErrorHuntPage() {
@@ -68,7 +70,7 @@ function HuntList() {
   return (
     <div className="max-w-5xl mx-auto px-6 md:px-10 py-9">
       <PageHeader title="Trouver l’erreur">
-        Une démonstration complète t’est proposée, mais une étape est fautive. Désigne-la, puis dis ce qui ne va pas : une affirmation fausse, une justification qui ne permet pas de conclure, une hypothèse jamais vérifiée, ou un résultat invoqué alors qu’il dépend de ce qu’on démontre. Chaque démonstration reprend un exercice du jeu ; le moteur de preuve confirme que seule l’étape désignée est fautive.
+        Une démonstration complète t’est proposée, mais une étape est fautive. Désigne-la, puis dis ce qui ne va pas : une affirmation fausse, une justification qui ne permet pas de conclure, une hypothèse jamais vérifiée, ou un résultat invoqué alors qu’il dépend de ce qu’on démontre. Chaque démonstration reprend un exercice du jeu ; le moteur de preuve confirme que seule l’étape désignée est fautive.
       </PageHeader>
 
       <div className="mb-5 flex flex-wrap items-center gap-3">
@@ -89,7 +91,7 @@ function HuntList() {
         <FiltreParcours value={filter} onChange={setFilter} />
       </div>
       <p className="mb-5 text-[13px] text-text-3">
-        Chaque démonstration fautive contient la preuve complète d’un exercice : mieux vaut l’avoir résolu d’abord. Les résultats encore verrouillés sur la carte le sont aussi ici.
+        Chaque démonstration fautive contient la preuve complète d’un exercice : mieux vaut l’avoir résolu d’abord. Les résultats encore verrouillés sur la carte le sont aussi ici.
       </p>
 
       <div className="space-y-5">
@@ -142,7 +144,19 @@ function HuntList() {
 
 type Phase = { status: 'choix' } | { status: 'mauvaise-ligne'; line: number } | { status: 'mauvaise-nature'; nature: FlawKind } | { status: 'trouve' } | { status: 'montre' };
 
+/** La figure n'est chargée qu'une fois la réponse donnée : avant, elle désignerait l'étape fautive. */
 function HuntRun({ item }: { item: HuntItem }) {
+  const [fini, setFini] = useState(false);
+  return (
+    <PanneauProvider cle={fini ? cleDeLErreur(item) : undefined} spec={item.spec} session={null}>
+      <Demonstration item={item} onFini={() => setFini(true)} />
+    </PanneauProvider>
+  );
+}
+
+function Demonstration({ item, onFini }: { item: HuntItem; onFini: () => void }) {
+  const { present: illustree, regarder } = usePanneauFixe();
+  const regard = useRegard();
   const exercise = EXERCISE_BY_ID.get(item.exerciseId)!;
   const cat = CATALOG_BY_ID.get(item.theoremId)!;
   const track = trackOfTheorem(item.theoremId);
@@ -201,11 +215,13 @@ function HuntRun({ item }: { item: HuntItem }) {
       return;
     }
     setPhase({ status: 'trouve' });
+    onFini();
     finish({ found: true, firstTry: tries === 0, missed: false });
   };
 
   const reveal = () => {
     setPhase({ status: 'montre' });
+    onFini();
     setLine(item.faulty[0]!);
     setNature(item.kind);
     if (!missed) finish({ found: false, firstTry: false, missed: true });
@@ -221,7 +237,7 @@ function HuntRun({ item }: { item: HuntItem }) {
 
   return (
     <TermScope track={track}>
-      <div className="max-w-4xl mx-auto px-5 md:px-10 py-8">
+      <div className={cx('mx-auto px-5 py-8 md:px-10', illustree ? 'max-w-[1280px]' : 'max-w-4xl')}>
         <PageHeader eyebrow={<><Link to="/trouver-erreur" className="hover:text-text-2">Trouver l’erreur</Link> · Résultat {cat.n}</>} title={<MathText text={exercise.title} />}>
           <span className="text-[13px]">
             <Link to={`/theoreme/${cat.id}`} className="hover:underline"><MathText text={cat.name} /></Link> · {LEVEL_LABEL[exercise.level]}
@@ -229,6 +245,8 @@ function HuntRun({ item }: { item: HuntItem }) {
           </span>
         </PageHeader>
 
+        <div className={cx(illustree && 'gap-x-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(380px,45%)] lg:grid-rows-[auto_1fr]')}>
+        <div className="min-w-0">
         <Card className="mb-4 p-4">
           <SectionTitle className="mb-1.5">Énoncé</SectionTitle>
           <Prose text={item.statement} className="font-serif text-[16px] leading-relaxed" terms />
@@ -239,7 +257,7 @@ function HuntRun({ item }: { item: HuntItem }) {
                 {givens.map((n) => (
                   <li key={n.id} className="flex gap-2">
                     <span className="shrink-0 tabular text-[12px] text-text-3">{ref(n.id)}</span>
-                    <span className="min-w-0"><MathText text={n.text} terms /></span>
+                    <span className="min-w-0"><MathText text={n.text} terms /> <Ici id={n.id} /></span>
                   </li>
                 ))}
               </ul>
@@ -250,34 +268,43 @@ function HuntRun({ item }: { item: HuntItem }) {
         <Card className="mb-4 p-4">
           <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
             <SectionTitle>Démonstration proposée</SectionTitle>
-            <span className="text-[12px] text-text-3">{done ? 'L’étape fautive est signalée en rouge.' : 'Clique sur l’étape fautive.'}</span>
+            <span className="text-[12px] text-text-3">{illustree ? 'Clique sur une ligne pour la voir sur la figure.' : done ? 'L’étape fautive est signalée en rouge.' : 'Clique sur l’étape fautive.'}</span>
           </div>
-          <ol className="space-y-1" role="radiogroup" aria-label="Étapes de la démonstration" data-testid="lignes-demonstration">
+          <ol className="space-y-1" role={done ? undefined : 'radiogroup'} aria-label="Étapes de la démonstration" data-testid="lignes-demonstration">
             {item.lines.map((l, i) => {
               const selected = line === i;
               const faulty = done && item.faulty.includes(i);
               const wrong = phase.status === 'mauvaise-ligne' && phase.line === i;
               return (
-                <li key={`${l.node}-${i}`}>
+                <li key={`${l.node}-${i}`} data-ligne-preuve={l.node}>
                   <button
                     type="button"
-                    role="radio"
-                    aria-checked={selected}
-                    disabled={done}
+                    role={done ? undefined : 'radio'}
+                    aria-checked={done ? undefined : selected}
+                    aria-pressed={illustree ? regard === l.node : undefined}
+                    disabled={done && !illustree}
                     onClick={() => {
+                      if (done) {
+                        regarder(l.node);
+                        return;
+                      }
                       setLine(i);
                       if (phase.status === 'mauvaise-ligne') setPhase({ status: 'choix' });
                     }}
                     className={cx(
                       'flex w-full gap-2 rounded-md border px-2.5 py-1.5 text-left text-[14px] transition-colors',
-                      done ? 'cursor-default' : 'cursor-pointer hover:border-line-strong',
+                      done && !illustree ? 'cursor-default' : 'cursor-pointer hover:border-line-strong',
+                      illustree && regard === l.node && 'bg-surface-2',
                       faulty ? 'border-invalid bg-[color-mix(in_srgb,var(--st-invalid)_10%,transparent)]' : wrong ? 'border-miss' : selected ? 'border-accent' : 'border-transparent',
                     )}
                     data-ligne={i}
                     data-fautive={faulty ? 'oui' : undefined}
                   >
-                    <span className="w-8 shrink-0 pt-0.5 tabular text-[12px] text-text-3">({i + 1})</span>
-                    <Prose text={sentences[i]!} className="min-w-0" />
+                    <span className="w-6 shrink-0 pt-0.5 tabular text-[12px] text-text-3 sm:w-8">({i + 1})</span>
+                    <span className="min-w-0 flex-1 sm:flex sm:gap-2">
+                      <Prose text={sentences[i]!} className="min-w-0 flex-1 [&>p:last-child]:mb-0!" />
+                      <Ici id={l.node} className="mt-0.5 self-start" />
+                    </span>
                   </button>
                 </li>
               );
@@ -320,7 +347,7 @@ function HuntRun({ item }: { item: HuntItem }) {
             </div>
             {phase.status === 'mauvaise-ligne' && (
               <p className="mt-2 text-[13.5px] text-miss" role="status" data-testid="retour-erreur">
-                L’étape ({phase.line + 1}) est correcte : elle découle de ce qu’elle cite par une règle explicite. Cherche ailleurs.
+                L’étape ({phase.line + 1}) est correcte : elle découle de ce qu’elle cite par une règle explicite. Cherche ailleurs.
               </p>
             )}
             {phase.status === 'mauvaise-nature' && (
@@ -347,29 +374,31 @@ function HuntRun({ item }: { item: HuntItem }) {
             <Prose text={item.explanation} className="text-[14.5px]" terms />
             {item.counterexample && (
               <p className="mt-2 text-[14px]">
-                <span className="tabular text-[12px] text-text-3">Contre-exemple : </span>
+                <span className="tabular text-[12px] text-text-3">Contre-exemple : </span>
                 <MathText text={item.counterexample} terms />
               </p>
             )}
             {correctJustification && (
               <p className="mt-2 text-[14px]">
-                <span className="tabular text-[12px] text-text-3">Justification qui convient : </span>
+                <span className="tabular text-[12px] text-text-3">Justification qui convient : </span>
                 <MathText text={correctJustification} terms />
               </p>
             )}
             {missingNode && (
               <p className="mt-2 text-[14px]">
-                <span className="tabular text-[12px] text-text-3">Il fallait d’abord établir : </span>
+                <span className="tabular text-[12px] text-text-3">Il fallait d’abord établir : </span>
                 <MathText text={text(missingNode)} terms />
               </p>
             )}
             {item.kind === 'affirmation-fausse' && (
-              <p className="mt-2 text-[13px] text-text-2">La démonstration correcte n’a pas besoin de cette affirmation : sans elle, la conclusion reste établie.</p>
+              <p className="mt-2 text-[13px] text-text-2">La démonstration correcte n’a pas besoin de cette affirmation : sans elle, la conclusion reste établie.</p>
             )}
           </Card>
         )}
 
-        <div className="flex flex-wrap gap-2">
+        </div>
+        {illustree && <ErreurSurFigure item={item} className="mb-5 min-w-0 self-start lg:sticky lg:top-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-h-[calc(100vh-2rem)] lg:overflow-auto" />}
+        <div className="flex flex-wrap items-start gap-2">
           {done && (
             <Button variant="primary" onClick={goNext} data-testid="erreur-suivante">
               Démonstration suivante
@@ -381,6 +410,7 @@ function HuntRun({ item }: { item: HuntItem }) {
           <LinkButton to="/trouver-erreur" variant="ghost">
             Tous les résultats
           </LinkButton>
+        </div>
         </div>
         {past?.found && !done && <p className="mt-3 text-xs text-text-3">Déjà trouvée par le passé.</p>}
       </div>

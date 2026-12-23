@@ -41,7 +41,7 @@ test('projection : du demi-plan à la boule de ℝ³, vues synchronisées, démo
   const errors = watchErrors(page);
   await page.goto('/#/labo/projection');
   await expect(page.getByText('Le projeté n’est pas encore garanti')).toBeVisible();
-  await expect(page.locator('[data-view="geometrie"]')).not.toContainText('PₖX');
+  await expect(page.locator('[data-view="geometrie"]')).not.toContainText('PkX');
 
   // Exploration libre : le projeté et les produits scalaires apparaissent, signalés illustratifs.
   await page.getByLabel(/Exploration libre/).check();
@@ -143,7 +143,7 @@ test('Sobolev et traces : surface, trace invariante par ajout d’un élément d
   await expect(page.locator('[data-testid="canvas-3d"] canvas')).toBeVisible({ timeout: 20_000 });
   await page.waitForTimeout(500);
   expect(await webglColors(page)).toBeGreaterThan(8);
-  await page.getByRole('slider', { name: /Ajouter t·u₀/ }).fill('0.6');
+  await page.getByRole('slider', { name: /^Ajouter/ }).fill('0.6');
   await expect(page.getByTestId('trace-view')).toContainText('écart maximal 0.');
   await page.locator('[data-example="singuliere"]').click();
   await toggleView(page, 'sobolev', 'Comparer');

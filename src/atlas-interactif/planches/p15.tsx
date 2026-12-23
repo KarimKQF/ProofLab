@@ -36,8 +36,8 @@ export default function P15() {
         <ClippedCurve points={xs.map((x) => [x, chi1(x)])} domain={DOM} color={C.teal} width={2.6} />
         <ClippedCurve points={xs.map((x) => [x, chi2(x)])} domain={DOM} color={C.orange} width={2.6} />
         <ClippedCurve points={xs.map((x) => [x, chi1(x) + chi2(x)])} domain={DOM} color={C.violet} width={1.4} dash="6 4" />
-        <Label x={0.05} y={1.06} text="χ₁" color={C.teal} italic />
-        <Label x={0.95} y={1.06} text="χ₂" color={C.orange} anchor="end" italic />
+        <Label x={0.05} y={1.06} text="χ₁" color={C.teal} />
+        <Label x={0.95} y={1.06} text="χ₂" color={C.orange} anchor="end" />
         <Label x={(lo + hi) / 2} y={1.62} text="recouvrement ]a, b[" color={C.violet} anchor="middle" size={12} />
       </Plot>
       <Caption>{String.raw`Pointillé gris : $f$. Aires colorées : $\chi_1f$ et $\chi_2f$. Pointillé violet : $\chi_1+\chi_2$.`}</Caption>
@@ -51,7 +51,7 @@ export default function P15() {
       identity={String.raw`$\sum_i\chi_i=1$, $\ \operatorname{supp}\chi_i\subset U_i$, $\quad\displaystyle\int_M\omega=\sum_i\int_M\chi_i\,\omega$.`}
       controls={
         <>
-          <Slider label="Début a du recouvrement" value={a} min={0.05} max={0.85} step={0.01} onChange={setA} format={(x) => f2(x)} />
+          <Slider label="Début $a$ du recouvrement" value={a} min={0.05} max={0.85} step={0.01} onChange={setA} format={(x) => f2(x)} />
           <Slider label="Fin b du recouvrement" value={b} min={0.15} max={0.95} step={0.01} onChange={setB} format={(x) => f2(x)} />
         </>
       }

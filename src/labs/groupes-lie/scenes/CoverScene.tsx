@@ -143,7 +143,7 @@ export function CoverScene() {
           <Dot key={`l${i}`} x={oblique(f)[0]} y={oblique(f)[1]} r={0} color={[LIE_COLORS.orange, LIE_COLORS.X, LIE_COLORS.blue][i]!} label={['γ(τ)e₁', 'γ(τ)e₂', 'γ(τ)e₃'][i]} />
         ))}
       </Plot>
-      <p className="mt-1 text-[12px] text-text-3">Projection oblique. Après un tour comme après deux, le repère revient à sa position initiale : seul le relevé les distingue.</p>
+      <p className="mt-1 text-[12px] text-text-3">Projection oblique. Après un tour comme après deux, le repère revient à sa position initiale : seul le relevé les distingue.</p>
     </div>
   );
 
@@ -167,7 +167,7 @@ export function CoverScene() {
                   setPlaying(false);
                   setTurns(n as 1 | 2);
                 }} data-turns={n} className="text-[13px]">
-                {n === 1 ? 'Un tour (2π)' : 'Deux tours (4π)'}
+                <MathText text={n === 1 ? 'Un tour ($2\\pi$)' : 'Deux tours ($4\\pi$)'} />
               </Button>
             ))}
           </div>
@@ -196,7 +196,7 @@ export function CoverScene() {
           <p className="text-[13.5px]" data-testid="verdict-revetement">
             {data.done ? data.readout.conclusions[0]!.label : 'Le lacet n’est pas encore parcouru en entier.'}
           </p>
-          <p className="mt-1 text-[12.5px] text-text-3">Partie réelle du relevé : {fmt(data.qLift[0], 4)}.</p>
+          <p className="mt-1 text-[12.5px] text-text-3">Partie réelle du relevé : {fmt(data.qLift[0], 4)}.</p>
         </Panel>
         <RelatedPanel theorems={['revetement-su2', 'rodrigues']} plates={[36]} />
       </div>

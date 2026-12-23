@@ -98,7 +98,7 @@ export function DashboardPage() {
           <Card className="p-5">
             <SectionTitle className="mb-2">Théorèmes maîtrisés</SectionTitle>
             {mastery.filter(({ m }) => m.status === 'maitrise').length === 0 ? (
-              <p className="text-sm text-text-2">Aucun pour l’instant : un résultat est maîtrisé lorsque son exercice difficile a été obtenu de façon autonome.</p>
+              <p className="text-sm text-text-2">Aucun pour l’instant : un résultat est maîtrisé lorsque son exercice difficile a été obtenu de façon autonome.</p>
             ) : (
               <ul className="text-[13.5px] space-y-1">
                 {mastery.filter(({ m }) => m.status === 'maitrise').map(({ t }) => (

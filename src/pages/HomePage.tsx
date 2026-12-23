@@ -3,7 +3,7 @@
  * les matières et quelques scènes. Les statistiques détaillées vivent dans le tableau de bord.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { CATALOG_BY_ID, EXERCISE_BY_ID, EXERCISES, THEOREM_CATALOG } from '@/content';
 import { LEVEL_LABEL } from '@/content/schema';
 import { OBJECTIF_BY_ID, OBJECTIFS } from '@/content/objectifs';
@@ -18,6 +18,9 @@ import { Vignette } from '@/components/vignettes/Vignette';
 import { useReviewQueue } from '@/components/useReviewQueue';
 import { useNotionQueue } from '@/components/NotionReview';
 import { useGame } from '@/storage/store';
+import { GENRE, GenreIcone } from '@/components/seance/genres';
+import { useProgramme } from '@/components/seance/useSeance';
+import { etapeCourante, minutesRestantes } from '@/core/parcours/seance';
 
 const VIGNETTE_FAMILLE: Record<string, CoursId> = {
   analyse: 'mesure',
@@ -69,57 +72,74 @@ function useSuite(chemin: string[]): Suite | null {
       title: CATALOG_BY_ID.get(next.theoremId)!.name,
       detail: `${LEVEL_LABEL[next.level]} · ${ex.title}`,
       to: started ? `/preuve/${ex.id}` : `/theoreme/${next.theoremId}`,
-      action: started ? 'Construire la preuve' : Object.keys(save.exercises).length ? 'Continuer' : 'Commencer',
+      action: started ? 'Construire la preuve' : 'Ouvrir la fiche',
     };
   }, [save, chemin]);
 }
 
+/**
+ * La carte du haut : la prochaine chose à faire, et la séance du jour qui y mène en quatre
+ * petites étapes. Un seul bouton principal : la séance, ou la suite quand elle est faite.
+ */
 function Continuer({ suite }: { suite: Suite | null }) {
   const reviews = useReviewQueue().length;
   const notions = useNotionQueue().length;
   const due = reviews + notions;
+  const { seance, etapes, commencer } = useProgramme();
+  const navigate = useNavigate();
+  const courante = etapeCourante(etapes);
+  const finie = seance !== null && courante < 0;
   const famille = suite ? famillePrincipale(coursDuResultat(suite.theoremId)) : 'methodes';
   return (
     <section className="tuile overflow-hidden" style={teinteDe(famille)} aria-label="Continuer" data-testid="continuer">
-      <div className="grid items-stretch md:grid-cols-[minmax(0,1fr)_minmax(260px,40%)]">
+      <div className="grid items-stretch md:grid-cols-[minmax(0,1fr)_minmax(260px,38%)]">
         <div className="flex flex-col justify-center gap-1 p-6 md:p-8">
-          {suite ? (
-            <>
-              <p className="text-[13px] text-text-2">{suite.eyebrow}</p>
-              <h2 className="font-serif text-[27px] leading-tight md:text-[31px]">
-                <MathText text={suite.title} />
-              </h2>
-              <p className="text-[14.5px] text-text-2">
-                <MathText text={suite.detail} />
-              </p>
-              <div className="mt-4 flex flex-wrap items-center gap-3">
-                <LinkButton to={suite.to} variant="primary" className="px-6 py-3 text-[15.5px]">
-                  {suite.action}
-                </LinkButton>
-                {due > 0 && (
-                  <LinkButton to="/revision" className="px-4 py-3">
-                    {due} révision{due > 1 ? 's' : ''} aujourd’hui
-                  </LinkButton>
-                )}
-              </div>
-            </>
-          ) : (
-            <>
-              <p className="text-[13px] text-text-2">Objectif atteint</p>
-              <h2 className="font-serif text-[27px] leading-tight">Tous les exercices de ce chemin sont validés.</h2>
-              <p className="text-[14.5px] text-text-2">Choisis un autre objectif ci-dessous, ou passe un examen.</p>
-              <div className="mt-4 flex flex-wrap gap-3">
-                <LinkButton to="/examen" variant="primary" className="px-6 py-3">Passer un examen</LinkButton>
-                {due > 0 && <LinkButton to="/revision" className="px-4 py-3">{due} révision{due > 1 ? 's' : ''} aujourd’hui</LinkButton>}
-              </div>
-            </>
-          )}
+          <p className="text-[13px] text-text-2">{suite ? suite.eyebrow : 'Objectif atteint'}</p>
+          <h2 className="font-serif text-[27px] leading-tight md:text-[31px]">
+            {suite ? <MathText text={suite.title} /> : 'Tous les exercices de ce chemin sont validés.'}
+          </h2>
+          <p className="text-[14.5px] text-text-2">
+            {suite ? <MathText text={suite.detail} /> : 'Choisis un autre objectif ci-dessous, ou passe un examen.'}
+          </p>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            {!finie &&
+              (seance ? (
+                <LinkButton to={etapes[courante]!.to} variant="primary" className="px-6 py-3 text-[15.5px]">Reprendre la séance</LinkButton>
+              ) : (
+                <Button variant="primary" className="px-6 py-3 text-[15.5px]" onClick={() => void navigate(commencer())} data-testid="commencer-seance">Séance de {minutesRestantes(etapes)} minutes</Button>
+              ))}
+            <LinkButton to={suite?.to ?? '/examen'} variant={finie ? 'primary' : 'outline'} className="px-4 py-3">{suite?.action ?? 'Passer un examen'}</LinkButton>
+            {due > 0 && (
+              <LinkButton to="/revision" variant="ghost" className="px-3 py-3">
+                {due} révision{due > 1 ? 's' : ''} aujourd’hui
+              </LinkButton>
+            )}
+          </div>
         </div>
         {suite && (
           <div className="teinte hidden items-center justify-center p-5 md:flex">
             <Vignette id={suite.theoremId} className="max-w-[340px]" />
           </div>
         )}
+      </div>
+      <div className="flex flex-wrap items-center gap-x-7 gap-y-3 border-t border-line px-6 py-4 md:px-8" data-testid="seance-du-jour">
+        <p className="text-[13.5px] leading-snug">
+          <span className="block font-medium">{finie ? 'Séance faite aujourd’hui' : seance ? 'Séance en cours' : 'Dans la séance'}</span>
+          <Link to="/seance" className="text-text-2 underline decoration-line-strong underline-offset-4 hover:text-text">{finie ? 'Voir le bilan' : 'Voir ou changer'}</Link>
+        </p>
+        <ol className="grid min-w-0 flex-1 basis-[300px] grid-cols-2 gap-x-5 gap-y-3 lg:grid-cols-4">
+          {etapes.map((e) => (
+            <li key={e.genre} className={cx('flex min-w-0 items-center gap-2.5', e.etat === 'passe' && 'opacity-55')}>
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full" style={{ background: `color-mix(in srgb, ${GENRE[e.genre].couleur} 18%, var(--surface))`, color: GENRE[e.genre].couleur }}>
+                {e.etat === 'fait' ? <span role="img" aria-label="fait">✓</span> : <GenreIcone genre={e.genre} />}
+              </span>
+              <span className="min-w-0 text-[13px] leading-tight">
+                <span className="block font-medium">{GENRE[e.genre].nom}</span>
+                <span className="line-clamp-2 text-[12.5px] text-text-2"><MathText text={e.titre} /></span>
+              </span>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );
@@ -204,12 +224,13 @@ export function HomePage() {
       <section className="mt-9" aria-labelledby="titre-objectif">
         <div className="mb-2 flex flex-wrap items-end justify-between gap-x-5 gap-y-2">
           <div className="min-w-0">
-            <h2 id="titre-objectif" className="font-serif text-[22px] leading-tight">Objectif : {objectif.title}</h2>
+            <h2 id="titre-objectif" className="font-serif text-[22px] leading-tight">Objectif : {objectif.title}</h2>
             <p className="text-[13.5px] text-text-2">
               <MathText text={objectif.body} />
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            {objectif.lecture && <LinkButton to="/lecture" variant="primary">Lire l’article</LinkButton>}
             <Button onClick={() => setChoosing((v) => !v)} aria-expanded={choosing}>
               Changer d’objectif
             </Button>
@@ -259,7 +280,7 @@ export function HomePage() {
       <section className="mt-8" aria-labelledby="titre-matieres">
         <div className="mb-3 flex items-baseline justify-between gap-3">
           <h2 id="titre-matieres" className="font-serif text-[22px]">Par matière</h2>
-          <Link to="/matieres" className="text-[13.5px] text-accent hover:underline">Tous les cours →</Link>
+          <Link to="/matieres" className="shrink-0 whitespace-nowrap text-[13.5px] text-accent hover:underline">Tous les cours →</Link>
         </div>
         <ul className="grid grid-cols-2 gap-3 md:grid-cols-5">
           {FAMILLES.map((f) => (
@@ -282,7 +303,7 @@ export function HomePage() {
       <section className="mt-8" aria-labelledby="titre-scenes">
         <div className="mb-3 flex items-baseline justify-between gap-3">
           <h2 id="titre-scenes" className="font-serif text-[22px]">À voir en deux minutes</h2>
-          <Link to="/scenes" className="text-[13.5px] text-accent hover:underline">Toutes les scènes →</Link>
+          <Link to="/scenes" className="shrink-0 whitespace-nowrap text-[13.5px] text-accent hover:underline">Toutes les scènes →</Link>
         </div>
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {scenes.map((s) => {
@@ -312,7 +333,7 @@ export function HomePage() {
 
       <p className="mt-9 border-t border-line pt-4 text-[13px] text-text-3">
         {solved} exercice{solved > 1 ? 's' : ''} validé{solved > 1 ? 's' : ''} sur {EXERCISES.length}, {THEOREM_CATALOG.length} résultats dans le jeu.{' '}
-        <Link to="/tableau" className="underline hover:text-text">Tableau de bord</Link>. Fonctionne hors ligne : la progression reste sur cet appareil.
+        <Link to="/tableau" className="underline hover:text-text">Tableau de bord</Link>. Fonctionne hors ligne : la progression reste sur cet appareil.
       </p>
     </div>
   );

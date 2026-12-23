@@ -10,6 +10,7 @@ import { useState } from 'react';
 import { PlateScene } from '../PlateScene';
 import { Arrow, C, Caption, Choice, Dot, Label, Plot, Segment, Slider } from '../kit2d';
 import { Button } from '@/components/ui';
+import { MathText } from '@/components/Math';
 
 type Mat = number[][];
 const zeros = (n: number): Mat => Array.from({ length: n }, () => Array(n).fill(0) as number[]);
@@ -85,7 +86,7 @@ export default function P84() {
         {(['F', 'H', 'E'] as const).map((name) => (
           <g key={name}>
             <Dot x={ROOT[name].lambda} y={0} color={ROOT[name].color} r={name === X ? 8 : 5} />
-            <Label x={ROOT[name].lambda} y={0.55} text={name} color={ROOT[name].color} size={16} anchor="middle" italic />
+            <Label x={ROOT[name].lambda} y={0.55} text={name} color={ROOT[name].color} size={16} anchor="middle" />
             <Label x={ROOT[name].lambda} y={-0.6} text={ROOT[name].lambda > 0 ? `+${ROOT[name].lambda}` : ROOT[name].lambda === 0 ? '0' : `−${-ROOT[name].lambda}`} color={ROOT[name].color} size={13} anchor="middle" />
           </g>
         ))}
@@ -131,7 +132,7 @@ export default function P84() {
       controls={
         <>
           <div>
-            <p className="mb-1.5 text-[13px] text-text-2">Élément X de sl₂ (à gauche)</p>
+            <p className="mb-1.5 text-[13px] text-text-2"><MathText text="Élément X de sl₂ (à gauche)" /></p>
             <Choice options={[{ id: 'E', label: 'E' }, { id: 'H', label: 'H' }, { id: 'F', label: 'F' }]} value={X} onChange={(v) => setX(v as 'E' | 'H' | 'F')} name="Élément de sl₂" />
           </div>
           <Slider
@@ -148,13 +149,13 @@ export default function P84() {
           />
           <div className="flex flex-wrap gap-2">
             <Button variant="primary" className="text-[13px]" onClick={applyE} disabled={Boolean(killed)}>
-              Appliquer E
+              <MathText text="Appliquer E" />
             </Button>
             <Button variant="primary" className="text-[13px]" onClick={applyF} disabled={Boolean(killed)}>
-              Appliquer F
+              <MathText text="Appliquer F" />
             </Button>
             <Button variant="outline" className="text-[13px]" onClick={() => reset()}>
-              Repartir de {mono(m - 1, 1)}
+              <MathText text={`Repartir de ${mono(m - 1, 1)}`} />
             </Button>
           </div>
         </>

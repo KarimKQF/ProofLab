@@ -51,7 +51,7 @@ export function RodriguesScene() {
         <Dot x={plane(v)[0]} y={plane(v)[1]} r={0} color={LIE_COLORS.X} label="v" />
         <Dot x={plane(data.image)[0]} y={plane(data.image)[1]} r={0} color={LIE_COLORS.Y} label="Rv" />
       </Plot>
-      <p className="mt-1 text-[12px] text-text-3">Vue de repli : projection orthogonale sur le plan u⊥ (l’axe pointe vers le lecteur).</p>
+      <p className="mt-1 text-[12px] text-text-3"><MathText text="Vue de repli : projection orthogonale sur le plan u⊥ (l’axe pointe vers le lecteur)." /></p>
     </div>
   );
 
@@ -94,7 +94,7 @@ export function RodriguesScene() {
           <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Vecteur v">
             {VECTORS.map((x) => (
               <Button key={x.id} variant={vId === x.id ? 'primary' : 'outline'} aria-pressed={vId === x.id} onClick={() => setVId(x.id)} className="text-[12.5px]">
-                {x.label}
+                <MathText text={x.label} />
               </Button>
             ))}
           </div>

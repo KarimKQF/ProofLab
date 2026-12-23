@@ -133,11 +133,11 @@ export function FreeModePage() {
 
           {report.cycles.length > 0 && (
             <p className="mt-3 text-sm text-invalid" role="status">
-              Raisonnement circulaire : une assertion finit par dépendre d’elle-même.
+              Raisonnement circulaire : une assertion finit par dépendre d’elle-même.
             </p>
           )}
           <p className="mt-3 text-[12.5px] text-text-3">
-            « Ancrée » signifie que la structure est complète. Ce n’est ni « Validé » ni une preuve.
+            « Ancrée » signifie que la structure est complète. Ce n’est ni « Validé » ni une preuve.
           </p>
         </Card>
 

@@ -11,6 +11,7 @@ import { Arc, C, Caption, Choice, Circle, Dot, f2, Label, Plot, Slider } from '.
 import { ParamSurface, Point3, Polyline3, Scene3D } from '../kit3d';
 import { PlayButton, usePlayer } from '../hooks';
 import { TAU } from '../math';
+import { MathText } from '@/components/Math';
 
 const RATIOS = [
   { id: '1', label: '1', value: 1, p: 1, q: 1 },
@@ -54,8 +55,8 @@ export default function P87() {
         <Arc c={[1.6, 0]} r={rho2} a0={-0.6} a1={-1.2} color={C.orange} width={2.4} arrow />
         <Dot x={-1.6 + rho1 * Math.cos(th1(T))} y={rho1 * Math.sin(th1(T))} color={C.teal} r={5} />
         <Dot x={1.6 + rho2 * Math.cos(th2(T))} y={rho2 * Math.sin(th2(T))} color={C.orange} r={5} />
-        <Label x={-1.6} y={-0.08} text="H₁" color={C.teal} size={14} anchor="middle" italic />
-        <Label x={1.6} y={-0.08} text="H₂" color={C.orange} size={14} anchor="middle" italic />
+        <Label x={-1.6} y={-0.08} text="H₁" color={C.teal} size={14} anchor="middle" />
+        <Label x={1.6} y={-0.08} text="H₂" color={C.orange} size={14} anchor="middle" />
       </Plot>
       <Caption>{String.raw`Plans $(q_1,p_1)$ et $(q_2,p_2)$ : chaque niveau fixe un cercle ; un point du niveau commun, c'est deux angles.`}</Caption>
     </div>
@@ -82,7 +83,7 @@ export default function P87() {
           <Slider label="Niveau h₁ de H₁" value={h1} min={0.15} max={1.2} step={0.01} onChange={setH1} format={(x) => f2(x)} />
           <Slider label="Niveau h₂ de H₂" value={h2} min={0.15} max={1.2} step={0.01} onChange={setH2} format={(x) => f2(x)} />
           <div>
-            <p className="mb-1.5 text-[13px] text-text-2">Rapport des fréquences ω₂/ω₁</p>
+            <p className="mb-1.5 text-[13px] text-text-2"><MathText text="Rapport des fréquences ω₂/ω₁" /></p>
             <Choice options={RATIOS.map((x) => ({ id: x.id, label: x.label }))} value={rid} onChange={(x) => setRid(x as RatioId)} name="Rapport des fréquences" />
           </div>
           <Slider

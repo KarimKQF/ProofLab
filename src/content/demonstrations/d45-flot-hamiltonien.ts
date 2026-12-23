@@ -43,7 +43,7 @@ const demonstration: Demonstration = {
       { id: 'j-cartan', label: 'Formule de Cartan pour la dérivée de Lie, et d ∘ d = 0.', theorem: 'formule-cartan' },
       { id: 'j-syn', label: 'Réunion des résultats établis.' },
       // Justifications séduisantes mais fausses.
-      { id: 'j-tout', label: 'Toute fonction lisse est constante le long des courbes intégrales de X_H.' },
+      { id: 'j-tout', label: t`Toute fonction lisse est constante le long des courbes intégrales de $X_H$.` },
       { id: 'j-thm', label: 'Flots hamiltoniens et intégration symplectique.', theorem: 'flot-hamiltonien' },
     ],
     rules: [

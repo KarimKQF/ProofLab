@@ -55,7 +55,7 @@ export default function P39() {
       controls={
         <>
           <Slider label="Temps t" value={t} min={0.01} max={2} step={0.01} onChange={setT} format={(x) => f2(x)} />
-          <Slider label="Inclinaison de b(0) sur a" value={bt} min={0} max={3.14} step={0.01} onChange={setBt} format={(x) => `${Math.round((x * 180) / Math.PI)}°`} />
+          <Slider label="Inclinaison de $b(0)$ sur $a$" value={bt} min={0} max={3.14} step={0.01} onChange={setBt} format={(x) => `${Math.round((x * 180) / Math.PI)}°`} />
         </>
       }
       observations={[

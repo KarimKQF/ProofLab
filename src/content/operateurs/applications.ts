@@ -52,7 +52,7 @@ export const OPERATOR_APPLICATIONS: OperatorLesson[] = [
     ],
   },
   {
-    id: 'spectral-generalise', title: 'Problème spectral généralisé : Au = λBu',
+    id: 'spectral-generalise', title: t`Problème spectral généralisé : $Au=\lambda Bu$`,
     lead: 'Changer le produit scalaire pour ramener deux matrices à un problème spectral symétrique ordinaire.',
     prerequisites: ['spectral-compact', 'formes-friedrichs'], sources: [{ kind: 'complement', label: 'Complément matriciel aux sections 6.4 et 6.6 ; distinct du théorème spectral général par mesure', pdfPages: [] }],
     theoremIds: ['spectral-compact', 'formes-fermees'], atlasId: 'spectral-generalise',
@@ -71,7 +71,7 @@ export const OPERATOR_APPLICATIONS: OperatorLesson[] = [
     ] },
     pitfalls: [t`$B^{-1}A$ n’est pas forcément symétrique dans les coordonnées usuelles ; utiliser $B^{-1/2}AB^{-1/2}$.`, t`Si $B$ est singulière ou indéfinie, cette démonstration ne s’applique plus.`, t`Le passage à des opérateurs non bornés demanderait des hypothèses supplémentaires sur les domaines et sur $B^{-1/2}$.`],
     questions: [
-      { id: 'changement', prompt: 'Quel changement de variable redonne un problème symétrique ordinaire ?', options: [{ text: t`$v=B^{1/2}u$`, feedback: 'Oui : la matrice obtenue est B^(−1/2) A B^(−1/2).' }, { text: t`$v=Bu$`, feedback: 'Ce choix ne donne pas en général la matrice symétrique annoncée.' }], correctIndex: 0 },
+      { id: 'changement', prompt: 'Quel changement de variable redonne un problème symétrique ordinaire ?', options: [{ text: t`$v=B^{1/2}u$`, feedback: t`Oui : la matrice obtenue est $B^{-1/2}AB^{-1/2}$.` }, { text: t`$v=Bu$`, feedback: 'Ce choix ne donne pas en général la matrice symétrique annoncée.' }], correctIndex: 0 },
       { id: 'double', prompt: t`Pour $b=1/4$, quelles sont les valeurs propres de l’exemple ?`, options: [{ text: '1/4 et 4', feedback: 'La première valeur est 1/b, pas b.' }, { text: '4 et 4', feedback: 'Oui : le problème est alors A=4B, et tout vecteur non nul est propre pour λ=4.' }], correctIndex: 1 },
     ],
   },

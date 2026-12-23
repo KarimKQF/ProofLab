@@ -7,6 +7,7 @@
 import { useState } from 'react';
 import { PlateScene } from '../PlateScene';
 import { Arrow, C, Caption, Dot, DraggablePoint, f2, Label, Plot, Slider } from '../kit2d';
+import { MathText } from '@/components/Math';
 
 export default function P08() {
   const [p, setP] = useState<[number, number]>([0.6, 0.3]);
@@ -66,7 +67,7 @@ export default function P08() {
       controls={
         <>
           <Slider label="Durée t de chaque déplacement" value={t} min={0.05} max={1.2} step={0.01} onChange={setT} format={(v) => f2(v)} />
-          <p className="text-[12.5px] text-text-3">Déplace p : l’écart ne dépend pas du point de départ.</p>
+          <p className="text-[12.5px] text-text-3"><MathText text="Déplace p : l’écart ne dépend pas du point de départ." /></p>
         </>
       }
       observations={[

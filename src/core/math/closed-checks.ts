@@ -4,6 +4,7 @@
  */
 import * as Q from './rational';
 import { expressionsEquivalent, parseExpression, SymbolicError } from './symbolic';
+import { comparer, contient, FormuleErreur, lire, nombreCourt, nomTex, type Contexte, type Temoin } from './formule';
 import { isPositiveDefinite, isSymmetric, isCoercive } from './matrix';
 import type { Matrix } from './matrix';
 
@@ -11,6 +12,14 @@ export type ClosedCheck =
   | { kind: 'rational'; prompt: string; expected: string; placeholder?: string }
   | { kind: 'rational-vector'; prompt: string; expected: string[]; labels?: string[] }
   | { kind: 'expr-equiv'; prompt: string; expected: string; vars: string[]; placeholder?: string }
+  | ({
+      kind: 'formule';
+      prompt: string;
+      expected: string;
+      gauche?: string;
+      pieges?: { valeur: string; message: string; juste?: boolean }[];
+      evite?: { motif: string; message: string }[];
+    } & Contexte)
   | { kind: 'matrix-spd'; prompt: string; size: number; property: 'spd' | 'coercive-nonsymmetric' | 'symmetric-not-spd' }
   | { kind: 'choice'; prompt: string; options: string[]; correct: number[]; explanation: string };
 
@@ -18,11 +27,13 @@ export type CheckAnswer =
   | { kind: 'rational'; value: string }
   | { kind: 'rational-vector'; values: string[] }
   | { kind: 'expr-equiv'; value: string }
+  | { kind: 'formule'; value: string }
   | { kind: 'matrix-spd'; values: string[][] }
   | { kind: 'choice'; selected: number[] };
 
 export interface CheckResult {
-  status: 'valide' | 'incorrect' | 'illisible';
+  /** « autre-forme » : vrai, mais ce n'est pas la réponse demandée. */
+  status: 'valide' | 'incorrect' | 'illisible' | 'autre-forme';
   message: string;
 }
 
@@ -59,6 +70,34 @@ function parseMatrix(values: string[][]): Matrix | null {
   return out;
 }
 
+const valeurTex = (x: number | number[]): string => (Array.isArray(x) ? `(${x.map((c) => nombreCourt(c)).join('\\,;\\,')})` : nombreCourt(x));
+
+/** « Avec t = 2 et θ = 1, ta formule vaut 2 ; il faut trouver 0. » */
+function casConcret(t: Temoin, ctx: Contexte): string {
+  const cas = t.cas.map((c) => `$${nomTex(c.nom, ctx)}=${c.valeur}$`);
+  const avec = cas.length === 0 ? '' : `Avec ${cas.length === 1 ? cas[0] : `${cas.slice(0, -1).join(', ')} et ${cas[cas.length - 1]}`}, `;
+  return `${avec}${avec ? 't' : 'T'}a formule vaut $${valeurTex(t.saisi)}$, et il faut trouver $${valeurTex(t.attendu)}$.`;
+}
+
+function verifieFormule(value: string, check: Extract<ClosedCheck, { kind: 'formule' }>): CheckResult {
+  try {
+    const saisie = lire(value, check);
+    const d = comparer(saisie, lire(check.expected, check), check);
+    if (d.etat === 'egales') {
+      // Juste, mais ce n'est pas la forme demandée : réécrire l'énoncé n'est pas le calculer.
+      const e = check.evite?.find((x) => contient(saisie, x.motif === 'scal' ? 'scal' : lire(x.motif, check), check));
+      return e ? { status: 'autre-forme', message: e.message } : { status: 'valide', message: 'Égalité établie par calcul exact.' };
+    }
+    if (d.etat === 'indecis') return unreadable('Cette écriture donne les bonnes valeurs, mais je ne sais pas la réduire exactement. Écris-la plus simplement.');
+    const piege = check.pieges?.find((p) => comparer(saisie, lire(p.valeur, check), check).etat === 'egales');
+    if (piege) return piege.juste ? { status: 'autre-forme', message: piege.message } : bad(piege.message);
+    return bad(d.temoin ? casConcret(d.temoin, check) : 'Les deux formules ne sont pas égales : développe-les, un terme diffère.');
+  } catch (e) {
+    if (e instanceof FormuleErreur) return unreadable(e.message);
+    throw e;
+  }
+}
+
 /** Décide exactement une réponse fermée. Ne jette jamais pour une saisie utilisateur. */
 export function evaluateCheck(check: ClosedCheck, answer: CheckAnswer): CheckResult {
   switch (check.kind) {
@@ -88,6 +127,9 @@ export function evaluateCheck(check: ClosedCheck, answer: CheckAnswer): CheckRes
         ? { status: 'valide', message: 'Identité établie par réduction à une forme normale.' }
         : bad('Les deux expressions ne sont pas identiques : leur différence n’est pas identiquement nulle.');
     }
+    case 'formule':
+      if (answer.kind !== 'formule') return unreadable('Réponse de type inattendu.');
+      return verifieFormule(answer.value, check);
     case 'matrix-spd': {
       if (answer.kind !== 'matrix-spd') return unreadable('Réponse de type inattendu.');
       const m = parseMatrix(answer.values);
@@ -131,6 +173,8 @@ export function referenceAnswer(check: ClosedCheck): CheckAnswer | null {
       return { kind: 'rational-vector', values: check.expected };
     case 'expr-equiv':
       return { kind: 'expr-equiv', value: check.expected };
+    case 'formule':
+      return { kind: 'formule', value: check.expected };
     case 'choice':
       return { kind: 'choice', selected: check.correct };
     case 'matrix-spd':

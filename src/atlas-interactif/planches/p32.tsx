@@ -36,8 +36,8 @@ export default function P32() {
         <Dot x={s} y={0} color={C.teal} r={3.5} />
         <Dot x={s + t} y={0} color={C.orange} r={3.5} />
         <Label x={0} y={-0.55} text="0" color={C.muted} anchor="middle" />
-        <Label x={s} y={-0.55} text="s" color={C.teal} anchor="middle" italic />
-        <Label x={s + t} y={-0.55} text="s + t" color={C.orange} anchor="middle" italic />
+        <Label x={s} y={-0.55} text="s" color={C.teal} anchor="middle" />
+        <Label x={s + t} y={-0.55} text="s + t" color={C.orange} anchor="middle" />
       </Plot>
       <Caption>{String.raw`$t\mapsto g_t$ est un morphisme $(\mathbb R,+)\to G$.`}</Caption>
     </div>

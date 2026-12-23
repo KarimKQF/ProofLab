@@ -9,6 +9,7 @@ import { PlateScene } from '../PlateScene';
 import { Arrow, C, Caption, Choice, Circle, DragOnCurve, f2, Label, Plot, Slider } from '../kit2d';
 import { Arrow3, ParamSurface, Polyline3, Scene3D } from '../kit3d';
 import { TAU, vcross } from '../math';
+import { MathText } from '@/components/Math';
 
 const WIDTH = 0.38;
 const strip = (k: number) => (u: number, v: number): [number, number, number] => {
@@ -42,12 +43,12 @@ export default function P14() {
         <Circle c={[0, 0]} r={1} color={C.teal} width={2.2} fill={C.teal} />
         <Arrow a={n} b={[n[0] * 1.55, n[1] * 1.55]} color={C.orange} width={2.4} />
         <Arrow a={n} b={[n[0] + 0.55 * t[0], n[1] + 0.55 * t[1]]} color={C.violet} width={2.4} />
-        <Label x={n[0] * 1.6} y={n[1] * 1.6} text="n" color={C.orange} italic />
-        <Label x={n[0] + 0.62 * t[0]} y={n[1] + 0.62 * t[1]} text="t" color={C.violet} italic />
+        <Label x={n[0] * 1.6} y={n[1] * 1.6} text="n" color={C.orange} />
+        <Label x={n[0] + 0.62 * t[0]} y={n[1] + 0.62 * t[1]} text="t" color={C.violet} />
         <Label x={0} y={0} text={det > 0 ? '(n, t) directe' : '(n, t) indirecte'} color={det > 0 ? C.teal : C.red} anchor="middle" size={12} />
         <DragOnCurve curve={(a) => [Math.cos(a), Math.sin(a)]} s={s} range={[0, TAU]} onChange={setS} name="Point du bord" color={C.ink} r={5} />
       </Plot>
-      <Caption>n sortante, t tangente : le bord est orienté pour que (n, t) soit directe.</Caption>
+      <Caption><MathText text="n sortante, t tangente : le bord est orienté pour que (n, t) soit directe." /></Caption>
     </div>
   );
 
@@ -67,7 +68,7 @@ export default function P14() {
         <Arrow3 a={P0} b={P0.map((x, i) => x + 0.6 * N0[i]!)} color="#9aa5b4" />
         <Arrow3 a={Pu} b={Pu.map((x, i) => x + 0.6 * Nu[i]!)} color="#1a9e96" />
       </Scene3D>
-      <Caption>Gris : la normale de départ. Vert : la normale transportée jusqu’au point courant.</Caption>
+      <Caption>Gris : la normale de départ. Vert : la normale transportée jusqu’au point courant.</Caption>
     </div>
   );
 

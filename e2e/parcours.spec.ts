@@ -71,7 +71,7 @@ test('navigation : accueil, carte, monde, fiche, exercice', async ({ page }) => 
   await page.getByRole('link', { name: 'Ouvrir la carte' }).click();
   await expect(page.getByRole('heading', { name: 'Carte de la théorie' })).toBeVisible();
   // 34 résultats d'analyse et 11 de géométrie de Lie.
-  await expect(page.locator('[data-theorem]')).toHaveCount(59);
+  await expect(page.locator('[data-theorem]')).toHaveCount(66);
   await page.locator('[data-theorem="projection"]').click();
   await expect(page.getByRole('heading', { name: 'Projection sur un convexe fermé' })).toBeVisible();
   // Formules rendues par KaTeX.

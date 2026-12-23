@@ -35,6 +35,10 @@ import {
   type FadingSeed,
 } from './model';
 import { ProofGuide } from './ProofGuide';
+import { Ici, usePanneauFixe, useRegard } from '@/panneau/contexte';
+import { FigureVoisine, useVoisine } from '@/panneau/FigureVoisine';
+import { PanneauGeometrique } from '@/panneau/PanneauGeometrique';
+import { EssaiFigure, ReponseFigure } from '@/panneau/essai';
 
 export type BlocksMode = 'guide' | 'examen' | 'labo' | 'demo';
 
@@ -101,6 +105,17 @@ export function ProofBlocks({ spec, session, mode, guided, hints, hintLevel, onH
       .filter((x) => (x.node && x.premises.includes(id)) || (x.hole && !x.node && x.holeUses?.includes(id)))
       .map((x) => ref(x.node ?? x.hole!))
       .join(', ');
+
+  // Le panneau géométrique suit le bloc en cours, et connaît l'ordre des lignes.
+  const { present: illustree, voisine, regarder, setLignes } = usePanneauFixe();
+  const [voisineOuverte, basculerVoisine] = useVoisine();
+  const noeudActif = activeBlock?.node ?? null;
+  useEffect(() => {
+    if (illustree && noeudActif) regarder(noeudActif);
+  }, [illustree, noeudActif, regarder]);
+  useEffect(() => {
+    if (illustree) setLignes(blocks.flatMap((b) => (b.node ? [{ id: b.node, ref: refs.get(b.node) ?? '' }] : [])));
+  }, [illustree, blocks, refs, setLignes]);
 
   // Un bloc validé se replie aussitôt : la démonstration reste lisible, et « Modifier » le rouvre.
   useEffect(() => {
@@ -243,8 +258,8 @@ export function ProofBlocks({ spec, session, mode, guided, hints, hintLevel, onH
           <p className="mb-1.5 text-[13.5px] font-medium">Comment lire cette preuve</p>
           <ol className="list-decimal space-y-1 pl-4 text-[13px] text-text-2">
             <li>Repère les hypothèses du résultat (H1, H2…) et où chacune sert.</li>
-            <li>Pour chaque bloc : ce qu’il utilise (« de »), ce qui le justifie (« car »), ce qu’il établit.</li>
-            <li>Relis la démonstration rédigée, puis passe à l’étape suivante : retrouver les justifications.</li>
+            <li>Pour chaque bloc : ce qu’il utilise (« de »), ce qui le justifie (« car »), ce qu’il établit.</li>
+            <li>Relis la démonstration rédigée, puis passe à l’étape suivante : retrouver les justifications.</li>
           </ol>
         </div>
       )}
@@ -271,16 +286,18 @@ export function ProofBlocks({ spec, session, mode, guided, hints, hintLevel, onH
 
   return (
     <div className="@container" data-testid="editeur-blocs">
-      <div className="grid items-start gap-x-8 gap-y-6 @4xl:grid-cols-[minmax(0,1fr)_340px]">
+      <div className={cx('grid grid-cols-[minmax(0,1fr)] items-start gap-x-8 gap-y-6', illustree || (voisine && voisineOuverte) ? '@4xl:grid-cols-[minmax(0,1fr)_minmax(380px,45%)]' : '@4xl:grid-cols-[minmax(0,1fr)_340px]')} data-illustree={illustree}>
         {/* La démonstration, de haut en bas */}
-        <div className="min-w-0 space-y-3">
+        <div className="order-2 min-w-0 space-y-3 @4xl:order-none">
           {fading && (
             <p className="rounded-xl bg-surface-2 px-4 py-2.5 text-[13.5px] text-text-2" data-testid="effacement-consigne">
               {fading.level === 'lire'
                 ? 'Chaque bloc se lit « de … car … ⟹ affirmation ». Les repères H1, H2… sont les hypothèses, (3) le bloc 3.'
                 : fading.level === 'justifier'
                   ? 'Pour chaque bloc ouvert, choisis la justification (« car »), puis « Vérifier le bloc ».'
-                  : 'Les blocs marqués « étape effacée » sont à reconstruire : choisis l’affirmation (« alors »), ses prémisses (« si ») et sa justification (« car »).'}
+                  : fading.level === 'ecrire'
+                    ? 'Complète les cases ouvertes, de haut en bas. Au clavier : 2t, x^2, sqrt(t), exp(x), <u,v>, |u|. Toute écriture égale est acceptée.'
+                    : 'Les blocs marqués « étape effacée » sont à reconstruire : choisis l’affirmation (« alors »), ses prémisses (« si ») et sa justification (« car »).'}
             </p>
           )}
           <div className="rounded-xl px-4 py-3 @4xl:sticky @4xl:top-3 @4xl:z-10" style={{ background: 'color-mix(in srgb, var(--accent) 9%, var(--surface))', boxShadow: '0 6px 14px -8px var(--bg)' }} data-testid="but-preuve">
@@ -358,7 +375,7 @@ export function ProofBlocks({ spec, session, mode, guided, hints, hintLevel, onH
             >
               {introMenu && pendingLocals.length > 0 && (
                 <div className="anim-rise mt-2.5 rounded-lg border border-line bg-surface p-3">
-                  <p className="mb-1.5 text-[13px] text-text-2">Que veux-tu introduire ?</p>
+                  <p className="mb-1.5 text-[13px] text-text-2">Que veux-tu introduire ?</p>
                   <ul className="space-y-1.5">
                     {pendingLocals.map((n) => (
                       <li key={n.id}>
@@ -392,18 +409,26 @@ export function ProofBlocks({ spec, session, mode, guided, hints, hintLevel, onH
           {showProse && <WrittenProof spec={spec} blocks={blocks} grounded={analysis.grounded} txt={txt} refOf={ref} framed={inAbsurd} />}
         </div>
 
-        <Panneau panneaux={panneaux} initial={mode === 'demo' ? 'aide' : 'faits'} />
+        {illustree || voisine ? (
+          // Écran étroit : la figure passe au-dessus de la preuve, l'appui en dessous.
+          <div className="contents @4xl:sticky @4xl:top-3 @4xl:block @4xl:max-h-[calc(100vh-1.5rem)] @4xl:space-y-4 @4xl:overflow-auto">
+            {illustree ? <PanneauGeometrique className="order-1 @4xl:order-none" /> : <FigureVoisine cle={voisine!} ouverte={voisineOuverte} basculer={basculerVoisine} className="order-1 @4xl:order-none" />}
+            <Panneau panneaux={panneaux} initial={mode === 'demo' ? 'aide' : 'faits'} range />
+          </div>
+        ) : (
+          <Panneau panneaux={panneaux} initial={mode === 'demo' ? 'aide' : 'faits'} />
+        )}
       </div>
     </div>
   );
 }
 
 /** Panneau latéral : un seul sujet à la fois (faits, aide, hypothèse retirée). */
-function Panneau({ panneaux, initial }: { panneaux: { id: string; label: string; body: ReactNode }[]; initial: string }) {
+function Panneau({ panneaux, initial, range = false }: { panneaux: { id: string; label: string; body: ReactNode }[]; initial: string; /** Placé sous une figure : c'est la colonne entière qui défile. */ range?: boolean }) {
   const [actif, setActif] = useState(initial);
   const courant = panneaux.some((p) => p.id === actif) ? actif : panneaux[0]!.id;
   return (
-    <aside className="rounded-xl border border-line bg-surface @4xl:sticky @4xl:top-3 @4xl:max-h-[calc(100vh-1.5rem)] @4xl:overflow-auto" aria-label="Appui">
+    <aside className={cx('order-3 rounded-xl border border-line bg-surface @4xl:order-none', !range && '@4xl:sticky @4xl:top-3 @4xl:max-h-[calc(100vh-1.5rem)] @4xl:overflow-auto')} aria-label="Appui">
       {panneaux.length > 1 && (
         <div className="sticky top-0 z-10 flex gap-1 rounded-t-xl border-b border-line bg-surface px-2 pt-2" role="tablist" aria-label="Appui pour la preuve">
           {panneaux.map((p) => (
@@ -447,7 +472,7 @@ function Ajouter({ vide, discret, choix, onChoose, track, children }: { vide: bo
       <p className="mb-2.5 text-[13.5px]">
         {vide ? (
           <>
-            <span className="font-medium">Par quoi commencer ?</span> <span className="text-text-2">Choisis un bloc, puis complète ses cases « si », « alors », « car ».</span>
+            <span className="font-medium">Par quoi commencer ?</span> <span className="text-text-2">Choisis un bloc, puis complète ses cases « si », « alors », « car ».</span>
           </>
         ) : (
           <span className="text-text-2">Ajouter un bloc</span>
@@ -537,7 +562,7 @@ function FactGroup({
             >
               <RefBadge label={refOf(n.id)} />
               <span className="min-w-0 flex-1">
-                <MathText text={txt(n.id)} terms />
+                <MathText text={txt(n.id)} terms /> <Ici id={n.id} />
               </span>
               {canAdd && (
                 <button type="button" onClick={() => onAdd(n.id)} className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full border border-line-strong text-[14px] hover:border-accent hover:text-accent" aria-label="Ajouter aux prémisses du bloc en cours" data-testid={`fait-${n.id}`}>
@@ -609,6 +634,9 @@ function BlockCard(p: BlockCardProps) {
   const collapsed = Boolean(b.node) && (b.lock === 'tout' || (established && !p.active));
   const fixed = Boolean(b.lock);
   const [dragOver, setDragOver] = useState(false);
+  // Ligne montrée par le panneau géométrique.
+  const regard = useRegard();
+  const regarde = Boolean(b.node) && regard === b.node;
 
   return (
     <li
@@ -616,6 +644,7 @@ function BlockCard(p: BlockCardProps) {
       data-bloc={p.index}
       data-kind={b.kind}
       data-node={b.node ?? ''}
+      data-ligne-preuve={b.node ?? undefined}
       data-status={status}
       data-testid={`bloc-${p.index}`}
       data-trou={b.hole}
@@ -624,7 +653,7 @@ function BlockCard(p: BlockCardProps) {
       {p.framed && <span aria-hidden className="absolute -left-3 top-0 bottom-0 w-0.5 rounded" style={{ background: 'var(--st-invalid)', opacity: 0.55 }} />}
       {p.frameStart && <div className="mb-1 text-[12px] font-medium" style={{ color: 'var(--st-invalid)' }}>Raisonnement par l’absurde</div>}
       <div
-        className={cx('rounded-lg border bg-surface p-3 transition-colors', p.active ? 'border-line-strong' : 'border-line', dragOver && 'border-accent')}
+        className={cx('rounded-lg border bg-surface p-3 transition-colors', p.active || regarde ? 'border-line-strong' : 'border-line', regarde && 'bg-surface-2', dragOver && 'border-accent')}
         style={{ borderLeft: `4px solid ${meta.color}` }}
         onClick={p.onActivate}
         onDragOver={(e) => {
@@ -648,6 +677,7 @@ function BlockCard(p: BlockCardProps) {
             {meta.label}
           </span>
           <span className="flex items-center gap-1.5">
+            {b.node && !b.hole && <Ici id={b.node} />}
             {b.kind !== 'intro' && b.node && status !== 'absent' && <StatusBadge status={status} />}
             {!fixed && !b.hole && (
               <>
@@ -688,8 +718,13 @@ function BlockCard(p: BlockCardProps) {
                 Modifier
               </button>
             )}
-            {b.lock === 'tout' && !established && (
-              <p className="text-[12px] text-text-3">Bloc de la preuve modèle : il sera établi quand les étapes qu’il utilise le seront.</p>
+            {node?.check && !session.passedChecks.has(node.id) ? (
+              <div className="rounded-lg border border-line-strong bg-surface p-3" onClick={(e) => e.stopPropagation()} data-testid={`a-ecrire-${node.id}`}>
+                <CheckInput check={node.check} devoiler onResult={(r) => r.status === 'valide' && session.passCheck(node.id)} />
+              </div>
+            ) : (
+              b.lock === 'tout' &&
+              !established && <p className="text-[12px] text-text-3">Bloc de la preuve modèle : il sera établi quand les étapes qu’il utilise le seront.</p>
             )}
           </div>
         ) : (
@@ -778,6 +813,7 @@ function BlockCard(p: BlockCardProps) {
               <Button variant="primary" onClick={p.onVerify} data-testid="verifier-bloc">
                 Vérifier le bloc
               </Button>
+              {node && <EssaiFigure node={node.id} premisses={b.premises} />}
               {node && (
                 <span className="tabular text-[12px] text-text-3">{node.id === spec.goal ? 'But' : NODE_KIND_LABEL[node.kind]}</span>
               )}
@@ -791,6 +827,7 @@ function BlockCard(p: BlockCardProps) {
           </p>
         )}
         {verdict && !collapsed && <Verdict verdict={verdict} />}
+        {!collapsed && <ReponseFigure node={b.node} />}
       </div>
     </li>
   );
@@ -866,7 +903,7 @@ function PremisePicker({
       </ul>
       {notIntroduced.length > 0 && (
         <p className="mt-1.5 text-[12px] text-text-3">
-          Les hypothèses locales (« Soit… », « Supposons… ») apparaissent ici une fois introduites par un bloc.
+          Les hypothèses locales (« Soit… », « Supposons… ») apparaissent ici une fois introduites par un bloc.
         </p>
       )}
     </div>
@@ -926,7 +963,7 @@ function TargetPicker({
         </>
       )}
       {visible.size < spec.nodes.length && (
-        <p className="mt-1.5 text-[11.5px] text-text-3">Banque progressive : d’autres affirmations apparaîtront à mesure que tu établis ce dont elles dépendent.</p>
+        <p className="mt-1.5 text-[11.5px] text-text-3">Banque progressive : d’autres affirmations apparaîtront à mesure que tu établis ce dont elles dépendent.</p>
       )}
     </div>
   );
@@ -982,7 +1019,7 @@ function Verdict({ verdict }: { verdict: NonNullable<ProofSession['feedback']>['
         </p>
         {verdict.status === 'incorrect' && verdict.counterexample && (
           <p className="text-text">
-            <span className="tabular text-[12px] text-text-3">Contre-exemple : </span>
+            <span className="tabular text-[12px] text-text-3">Contre-exemple : </span>
             <MathText text={verdict.counterexample} terms />
           </p>
         )}

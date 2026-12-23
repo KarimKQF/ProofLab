@@ -64,7 +64,7 @@ export function MatieresPage() {
   return (
     <div className="mx-auto max-w-6xl px-5 py-8 md:px-10">
       <PageHeader title="Matières">
-        {COURS.length} cours en cinq familles. Une notion peut appartenir à plusieurs cours : l’espérance conditionnelle, par exemple, relève des probabilités et des espaces de Hilbert.
+        {COURS.length} cours en cinq familles. Une notion peut appartenir à plusieurs cours : l’espérance conditionnelle, par exemple, relève des probabilités et des espaces de Hilbert.
       </PageHeader>
 
       <div className="mb-6 flex flex-wrap items-center gap-2">
@@ -139,7 +139,7 @@ export function MatieresPage() {
               </ul>
               {shared.length > 0 && (
                 <p className="mt-3 flex flex-wrap items-center gap-1.5 text-[13px] text-text-3">
-                  Aussi concernés :
+                  Aussi concernés :
                   {shared.map((c) => (
                     <CoursChip key={c.id} id={c.id} />
                   ))}
@@ -211,7 +211,7 @@ export function CoursPage() {
           <div>
             <p className="mb-1.5 text-text-3">À voir avant</p>
             <div className="flex flex-wrap gap-1.5">
-              {cours.avant.length ? cours.avant.map((x) => <CoursChip key={x} id={x} />) : <span className="text-text-2">Rien : on peut commencer ici.</span>}
+              {cours.avant.length ? cours.avant.map((x) => <CoursChip key={x} id={x} />) : <span className="text-text-2">Rien : on peut commencer ici.</span>}
             </div>
           </div>
           {apres.length > 0 && (

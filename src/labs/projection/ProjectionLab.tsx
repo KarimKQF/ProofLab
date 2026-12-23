@@ -166,7 +166,7 @@ export function ProjectionLab() {
         <Scene2D K={K} vis={vis} x={x2} p={p} zs={zs} onX={setX2} onZ={setZ2} without={without} minimizers={report.minimizers.map((m) => [m.x, m.y])} />
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
           <StatusLegend />
-          <p className="text-[12px] text-text-3">Flèches du clavier sur un point pour le déplacer ; Maj pour aller plus vite.</p>
+          <p className="text-[12px] text-text-3">Flèches du clavier sur un point pour le déplacer ; Maj pour aller plus vite.</p>
         </div>
       </div>
     ) : (
@@ -214,7 +214,7 @@ export function ProjectionLab() {
           <EquationsPanel equations={equations} />
           <div className="border-t border-line pt-3">
             <MeasuresPanel measures={measures} />
-            {!vis.point && <p className="mt-1.5 text-text-3 text-[12.5px]">Le projeté n’est pas encore garanti : démontre les hypothèses.</p>}
+            {!vis.point && <p className="mt-1.5 text-text-3 text-[12.5px]">Le projeté n’est pas encore garanti : démontre les hypothèses.</p>}
             {vis.point && !vis.vectors && <p className="mt-1.5 text-text-3 text-[12.5px]">L’inégalité caractéristique reste à établir.</p>}
           </div>
         </div>
@@ -286,7 +286,7 @@ export function ProjectionLab() {
           <Panel title="Points">
             {dim === 3 && (
               <fieldset className="space-y-1.5 mb-3" aria-label="Point x à projeter, coordonnées">
-                <legend className="text-[12.5px] text-text-2 mb-1">Point x à projeter</legend>
+                <legend className="text-[12.5px] text-text-2 mb-1"><MathText text="Point x à projeter" /></legend>
                 {[0, 1, 2].map((i) => (
                   <Slider key={i} label={`x${'₁₂₃'[i]}`} value={x3[i]!} min={-4} max={4} step={0.05} onChange={(v) => setX3((old) => old.map((w, k) => (k === i ? v : w)))} format={(v) => fr(v, 2)} />
                 ))}
@@ -295,22 +295,22 @@ export function ProjectionLab() {
             {dim === 3 &&
               zs.map((_, i) => (
                 <fieldset key={`${family}-z${i}`} className="space-y-1.5 mb-3" aria-label={`Point z${i + 1} de K, coordonnées intrinsèques`}>
-                  <legend className="text-[12.5px] text-text-2 mb-1">Point z{i + 1} de K (appartient à K par construction)</legend>
+                  <legend className="text-[12.5px] text-text-2 mb-1"><MathText text={`Point $z_{${i + 1}}$ de $K$ (appartient à $K$ par construction)`} /></legend>
                   {pointParams(family).map((s, j) => (
                     <Slider key={s.id} label={s.label} value={zParams[family][i]![j]!} min={s.min} max={s.max} step={s.step} onChange={(v) => setZParam(i, j, v)} format={(v) => fr(v, 2)} />
                   ))}
                 </fieldset>
               ))}
-            {dim === 2 && <p className="text-[12.5px] text-text-3 mb-2">Déplace x et les points z sur la figure (pointeur ou flèches du clavier). Un point z placé hors de K est ramené sur K.</p>}
+            {dim === 2 && <p className="text-[12.5px] text-text-3 mb-2"><MathText text="Déplace x et les points z sur la figure (pointeur ou flèches du clavier). Un point z placé hors de K est ramené sur K." /></p>}
             <div className="flex flex-wrap gap-1.5">
               <Button className="px-2 py-1 text-[12.5px]" disabled={zCount >= 3} onClick={() => setZCount((c) => Math.min(3, c + 1))}>
-                Ajouter un point z
+                <MathText text="Ajouter un point z" />
               </Button>
               <Button className="px-2 py-1 text-[12.5px]" variant="ghost" disabled={zCount <= 1} onClick={() => setZCount((c) => Math.max(1, c - 1))}>
-                Retirer un point z
+                <MathText text="Retirer un point z" />
               </Button>
             </div>
-            <p className="mt-2 text-[12px] text-text-3">Des points z en nombre fini ne démontrent jamais un énoncé « pour tout z de K ».</p>
+            <p className="mt-2 text-[12px] text-text-3"><MathText text="Des points z en nombre fini ne démontrent jamais un énoncé « pour tout z de K »." /></p>
           </Panel>
 
           {dim === 2 ? (
@@ -322,11 +322,11 @@ export function ProjectionLab() {
               </div>
               {mode === 'non-ferme' && (
                 <div className="mt-3 text-[13.5px] space-y-1.5 anim-rise">
-                  <p>Ensemble : disque ouvert de rayon 2. Il est convexe et non vide, mais pas fermé.</p>
-                  <p><span className="text-text-3">Infimum de la distance : </span><span className="tabular">{fr(report.infimum)}</span></p>
+                  <p>Ensemble : disque ouvert de rayon 2. Il est convexe et non vide, mais pas fermé.</p>
+                  <p><span className="text-text-3">Infimum de la distance : </span><span className="tabular">{fr(report.infimum)}</span></p>
                   <p className={report.attained ? 'text-hyp' : 'text-miss'}>{report.attained ? 'x est dans le disque : la distance nulle est atteinte en x.' : 'L’infimum n’est atteint en aucun point : le projeté n’existe pas.'}</p>
-                  <Claim status="exact">Si ‖x‖ ≥ 2, la distance à tout point du disque ouvert dépasse strictement ‖x‖ − 2.</Claim>
-                  <Button variant="ghost" className="px-0" onClick={() => setX2([4, 1.5])}>Placer x hors du disque</Button>
+                  <Claim status="exact"><MathText text="Si ‖x‖ ≥ 2, la distance à tout point du disque ouvert dépasse strictement ‖x‖ − 2." /></Claim>
+                  <Button variant="ghost" className="px-0" onClick={() => setX2([4, 1.5])}><MathText text="Placer x hors du disque" /></Button>
                 </div>
               )}
               {mode === 'non-convexe' && (
@@ -338,7 +338,7 @@ export function ProjectionLab() {
                   <p className={report.unique ? 'text-text-2' : 'text-miss'}>
                     {report.unique ? 'Ici le point le plus proche est unique : c’est un cas particulier.' : 'Plusieurs points réalisent la distance minimale : l’unicité est perdue.'}
                   </p>
-                  <p><span className="text-text-3">Distance minimale : </span><span className="tabular">{fr(report.infimum)}</span></p>
+                  <p><span className="text-text-3">Distance minimale : </span><span className="tabular">{fr(report.infimum)}</span></p>
                   <Claim status="exact">Formule fermée de la distance à l’ensemble.</Claim>
                   <Button variant="ghost" className="px-0" onClick={() => setX2([0, nonConvex === 'cercle' ? 0 : 1.2])}>
                     {nonConvex === 'cercle' ? 'Placer x au centre' : 'Placer x sur la médiatrice'}
@@ -348,7 +348,7 @@ export function ProjectionLab() {
             </Panel>
           ) : (
             <Panel title="Retirer une hypothèse">
-              <p className="text-[13px] text-text-2">En dimension 3, ouvre la vue « Avec / sans hypothèse » : boule ouverte (sans fermeture) et sphère (sans convexité), comparées à la boule fermée pour le même point x.</p>
+              <p className="text-[13px] text-text-2"><MathText text="En dimension 3, ouvre la vue « Avec / sans hypothèse » : boule ouverte (sans fermeture) et sphère (sans convexité), comparées à la boule fermée pour le même point x." /></p>
             </Panel>
           )}
 
@@ -363,10 +363,10 @@ export function ProjectionLab() {
                 );
               })}
             </ul>
-            <p className="mt-1.5 text-[12px] text-text-3">Propre à la famille courante : démontrer pour une famille ne débloque rien pour une autre.</p>
+            <p className="mt-1.5 text-[12px] text-text-3">Propre à la famille courante : démontrer pour une famille ne débloque rien pour une autre.</p>
             <label className="flex items-start gap-2 text-[12.5px] text-text-3 mt-2.5 cursor-pointer">
               <input type="checkbox" className="mt-0.5" checked={free} onChange={(e) => setFree(e.target.checked)} />
-              Exploration libre : tout afficher sans démontrer. Rien de ce qui est alors affiché n’est établi par toi.
+              Exploration libre : tout afficher sans démontrer. Rien de ce qui est alors affiché n’est établi par toi.
             </label>
           </Panel>
         </div>
@@ -385,7 +385,7 @@ export function ProjectionLab() {
           <>
             <h2 className="font-serif text-xl mb-1">Preuve guidée</h2>
             <p className="text-sm text-text-2 mb-3">
-              Convexe courant : <MathText text={KIND_LABEL[family]} />. Chaque propriété établie modifie la scène ci-dessus.
+              Convexe courant : <MathText text={KIND_LABEL[family]} />. Chaque propriété établie modifie la scène ci-dessus.
             </p>
             <LabProof key={family} labId={LAB} specKey={family} spec={spec} />
           </>
@@ -393,7 +393,7 @@ export function ProjectionLab() {
           <>
             <h2 className="font-serif text-xl mb-1">Démonstration du théorème de projection</h2>
             <p className="text-sm text-text-2 mb-3">
-              Chaque nœud établi ici débloque l’étape correspondante de la vue « Démonstration » (mode Preuve). Section 1.1 du polycopié.
+              Chaque nœud établi ici débloque l’étape correspondante de la vue « Démonstration » (mode Preuve). Section 1.1 du polycopié.
             </p>
             <LabProof labId={PROJECTION_THEOREM_LAB} specKey="theoreme" spec={projectionTheoremProof} />
           </>

@@ -3,7 +3,7 @@
  * tente de répondre de mémoire, puis on compare avec la fiche et l'on se note. La question
  * change d'une révision à l'autre (définition, exemple, contre-exemple, piège, méthode).
  */
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { COMPLEMENT_LABEL, DICO_BY_ID, type ComplementKind, type ResolvedEntry } from '@/content/dictionnaire';
 import { notionQueue, NOTION_GRADES } from '@/core/progression/notions';
@@ -58,37 +58,42 @@ export function useNotionQueue(): string[] {
   return useMemo(() => (paused ? [] : notionQueue(deck, now(), (id) => DICO_BY_ID.has(id))), [deck, paused, now]);
 }
 
-export function NotionReview({ onClose }: { onClose: () => void }) {
-  // La séance est fixée au départ : une carte notée ne réapparaît pas pendant la séance.
-  const initial = useNotionQueue();
-  const [session] = useState(() => initial);
+/** `ids` : notions choisies par la séance du jour ; sans elles, toutes celles qui sont dues. `fin` : bouton proposé à la fin. */
+export function NotionReview({ onClose, ids, fin }: { onClose: () => void; ids?: readonly string[]; fin?: ReactNode }) {
+  // La liste est fixée au départ : une carte notée ne réapparaît pas pendant la révision.
+  const dues = useNotionQueue();
+  const [session] = useState(() => ids ?? dues);
   const [index, setIndex] = useState(0);
   const [shown, setShown] = useState(false);
   const [done, setDone] = useState(0);
   const deck = useGame((s) => s.save.notions);
   const review = useGame((s) => s.reviewNotion);
+  const add = useGame((s) => s.addNotion);
 
   const id = session[index];
   const entry = id ? DICO_BY_ID.get(id) : undefined;
   const card = id ? deck[id] : undefined;
 
-  if (!entry || !card) {
+  if (!entry || (!card && !ids)) {
     return (
       <Card className="p-5" data-testid="revision-notions-fin">
         <p className="text-[14px]">
-          {done > 0 ? `Séance terminée : ${done} notion${done > 1 ? 's' : ''} revue${done > 1 ? 's' : ''}.` : 'Aucune notion à revoir maintenant.'} Les prochaines échéances suivent l’algorithme SM-2.
+          {done > 0 ? `${done} notion${done > 1 ? 's' : ''} revue${done > 1 ? 's' : ''}.` : 'Aucune notion à revoir maintenant.'} Les prochaines échéances suivent l’algorithme SM-2.
         </p>
-        <Button className="mt-3" onClick={onClose}>
-          Fermer
-        </Button>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {fin}
+          <Button onClick={onClose}>Fermer</Button>
+        </div>
       </Card>
     );
   }
 
-  const facet = facetOf(entry, card);
+  const facet = card ? facetOf(entry, card) : 'definition';
   const complement = facet === 'definition' ? undefined : entry.complements.find((c) => c.kind === facet);
 
   const grade = (q: number) => {
+    // Une notion proposée par la séance entre dans les révisions au moment où elle est notée.
+    if (!card) add(entry.id, 'consultee');
     review(entry.id, q);
     setDone((n) => n + 1);
     setShown(false);
@@ -101,7 +106,7 @@ export function NotionReview({ onClose }: { onClose: () => void }) {
         <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2 tabular text-[12px] text-text-3">
           <span>
             Notion {index + 1} / {session.length}
-            {card.stumbles > 0 && ` · liée à ${card.stumbles} erreur${card.stumbles > 1 ? 's' : ''}`}
+            {card && card.stumbles > 0 && ` · liée à ${card.stumbles} erreur${card.stumbles > 1 ? 's' : ''}`}
           </span>
           <button type="button" className="underline hover:text-text-2 cursor-pointer" onClick={onClose}>
             Interrompre
@@ -144,7 +149,7 @@ export function NotionReview({ onClose }: { onClose: () => void }) {
                 </Link>
               </p>
             </div>
-            <p className="mb-2 mt-3 text-[13px] text-text-2">Ta réponse était-elle juste et complète ?</p>
+            <p className="mb-2 mt-3 text-[13px] text-text-2">Ta réponse était-elle juste et complète ?</p>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label="Évaluer ta réponse">
               {NOTION_GRADES.map((g) => (
                 <button

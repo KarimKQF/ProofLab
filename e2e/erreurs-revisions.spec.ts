@@ -149,6 +149,6 @@ test('démonstration d’un résultat : de la fiche au laboratoire, preuve modè
   await page.locator('[data-effacement="blanche"]').click();
   await expect(page.getByTestId('bloc-0')).toHaveCount(0);
   await page.getByTestId('changer-demo').click();
-  await expect(page.getByText('Les 59 résultats ont au moins une démonstration jouable.')).toBeVisible();
+  await expect(page.getByText('Les 66 résultats ont au moins une démonstration jouable.')).toBeVisible();
   expect(errors).toEqual([]);
 });

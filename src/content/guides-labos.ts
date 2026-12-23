@@ -88,7 +88,7 @@ export const GUIDES_LABOS: Record<string, GesteDeLabo[]> = {
       voir: 'La trace vaut $0$ sur $x=0$ et sur $y=0$, puis $y$ sur $x=1$ et $x$ sur $y=1$ : une seule fonction, définie sur tout le bord.',
     },
     {
-      faire: 'Fais varier « Ajouter t·u₀ ».',
+      faire: 'Fais varier « Ajouter $t\\,u_0$ ».',
       voir: 'La surface gonfle au milieu et la trace ne bouge pas : $u_0$ appartient à $H^1_0(\\Omega)$, le noyau de la trace.',
     },
     {

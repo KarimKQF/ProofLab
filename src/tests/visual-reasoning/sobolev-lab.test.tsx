@@ -34,7 +34,7 @@ describe('Laboratoire F — Sobolev et traces', () => {
 
   it('ajouter t·u₀ ∈ H¹₀ laisse la trace inchangée (écart maximal 0)', () => {
     renderLab();
-    const slider = screen.getByRole('slider', { name: /Ajouter t·u₀/ });
+    const slider = screen.getByRole('slider', { name: /^Ajouter/ });
     fireEvent.change(slider, { target: { value: '0.8' } });
     expect(screen.getByTestId('trace-view').textContent).toMatch(/écart maximal 0\./);
   });
@@ -55,7 +55,7 @@ describe('Laboratoire F — Sobolev et traces', () => {
     renderLab();
     const before = JSON.stringify(useGame.getState().save);
     fireEvent.click(document.querySelector('[data-example="mode"]')!);
-    fireEvent.change(screen.getByRole('slider', { name: /x₀/ }), { target: { value: '0.7' } });
+    fireEvent.change(screen.getAllByRole('slider', { name: /coupe et point/ })[0]!, { target: { value: '0.7' } });
     toggleView('Coupes et dérivées');
     toggleView('Niveaux');
     fireEvent.click(screen.getByRole('button', { name: 'Pourquoi cette représentation ?' }));

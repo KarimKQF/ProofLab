@@ -1,0 +1,330 @@
+/**
+ * Résultat 64 — Formule d'Itô (complément rédigé pour ProofLab).
+ */
+import { t, rubric, complement, COMPLEMENT } from '@/content/authoring';
+import type { Exercise } from '@/content/schema';
+import type { TheoremModule } from '../types';
+
+const facile: Exercise = {
+  id: 'formule-ito.facile',
+  theoremId: 'formule-ito',
+  level: 'facile',
+  title: 'Un moment d’ordre 4 en deux lignes',
+  statement: t`Appliquer la formule d'Itô à $B_t^4$ et en déduire $\mathbb E[B_2^4]$.`,
+  source: complement('Complément : formule d’Itô'),
+  prerequisites: [],
+  concepts: ['proba-ito', 'calcul-exact'],
+  proof: {
+    purpose: 'application',
+    goal: 'fin',
+    nodes: [
+      { id: 'h-B', kind: 'hypothese', text: t`$B$ est un mouvement brownien et $f(x)=x^4$.` },
+      { id: 'der', kind: 'egalite', text: t`$f'(x)=4x^3$ et $f''(x)=12x^2$.` },
+      { id: 'ito', kind: 'application-theoreme', text: t`$B_t^4=4\int_0^tB_s^3\,dB_s+6\int_0^tB_s^2\,ds$.` },
+      { id: 'centre', kind: 'egalite', text: t`$\mathbb E\big[\int_0^tB_s^3\,dB_s\big]=0$.` },
+      { id: 'moment', kind: 'egalite', text: t`$\mathbb E[B_t^4]=6\int_0^ts\,ds=3t^2$.` },
+      {
+        id: 'fin',
+        kind: 'conclusion',
+        text: t`$\mathbb E[B_2^4]=12$.`,
+        masked: t`$\mathbb E[B_2^4]$ : à calculer.`,
+        check: { kind: 'rational', prompt: t`$\mathbb E[B_2^4]$`, expected: '12' },
+      },
+      { id: 'x-ordinaire', kind: 'egalite', distractor: true, after: ['der'], text: t`$B_t^4=4\int_0^tB_s^3\,dB_s$, comme pour une fonction dérivable.` },
+      { id: 'x-carre', kind: 'egalite', distractor: true, after: ['centre'], text: t`$\mathbb E[B_t^4]=(\mathbb E[B_t^2])^2=t^2$.` },
+    ],
+    justifications: [
+      { id: 'j-der', label: 'Dériver deux fois.' },
+      { id: 'j-ito', label: t`Formule d'Itô : $f(B_t)=f(0)+\int f'(B)\,dB+\frac12\int f''(B)\,ds$.`, theorem: 'formule-ito' },
+      { id: 'j-centre', label: t`$\mathbb E\int_0^tB_s^6\,ds<\infty$ : l'intégrale est définie et centrée.`, theorem: 'isometrie-ito' },
+      { id: 'j-esp', label: t`Prendre l'espérance, avec $\mathbb E[B_s^2]=s$.` },
+      { id: 'j-val', label: t`Prendre $t=2$.` },
+    ],
+    rules: [
+      { from: ['h-B'], to: 'der', by: 'j-der' },
+      { from: ['h-B', 'der'], to: 'ito', by: 'j-ito' },
+      { from: ['h-B'], to: 'centre', by: 'j-centre' },
+      { from: ['ito', 'centre'], to: 'moment', by: 'j-esp' },
+      { from: ['moment'], to: 'fin', by: 'j-val' },
+    ],
+    traps: [
+      {
+        conclusion: 'x-ordinaire',
+        verdict: 'incorrect',
+        concept: 'proba-ito',
+        message: t`Il manque le terme $\frac12\int f''(B_s)\,ds$. En prenant l'espérance, on trouverait $\mathbb E[B_t^4]=0$ pour une variable positive non nulle.`,
+      },
+      {
+        conclusion: 'x-carre',
+        verdict: 'incorrect',
+        concept: 'calcul-exact',
+        message: t`L'espérance du carré de $B_t^2$ n'est pas le carré de son espérance : l'écart est $\operatorname{Var}(B_t^2)=2t^2$.`,
+      },
+    ],
+    removable: [],
+  },
+  solution: t`Avec $f(x)=x^4$ : $B_t^4=4\int_0^tB_s^3\,dB_s+6\int_0^tB_s^2\,ds$. La première intégrale est centrée. En prenant l'espérance, $\mathbb E[B_t^4]=6\int_0^t\mathbb E[B_s^2]\,ds=6\int_0^ts\,ds=3t^2$, donc $\mathbb E[B_2^4]=12$.`,
+  steps: ['Dériver deux fois.', 'Appliquer la formule.', 'Prendre l’espérance : l’intégrale stochastique disparaît.', 'Intégrer en temps.'],
+  commonErrors: [
+    { id: 'e-terme', description: 'Oublier le terme en dérivée seconde.', concept: 'proba-ito' },
+    { id: 'e-demi', description: t`Oublier le facteur $\frac12$.`, concept: 'calcul-exact' },
+  ],
+  hints: [t`Calcule $f'$ et $f''$ pour $f(x)=x^4$.`, 'L’espérance d’une intégrale d’Itô est nulle.', t`Il reste $6\int_0^t\mathbb E[B_s^2]\,ds$.`],
+  rubric: rubric({
+    hypotheses: 'La fonction est de classe C².',
+    methode: 'Formule d’Itô, puis espérance.',
+    validite: 'Le facteur 1/2 est présent.',
+    justifications: 'L’intégrale stochastique est centrée, et on dit pourquoi.',
+    conclusion: 'La valeur est donnée.',
+  }),
+  variant: {
+    statement: t`De la même façon, calculer $\mathbb E[B_2^6]$.`,
+    solution: t`$d(B^6)=6B^5\,dB+15B^4\,dt$, donc $\mathbb E[B_t^6]=15\int_0^t3s^2\,ds=15t^3$, et $\mathbb E[B_2^6]=120$.`,
+    proof: {
+      purpose: 'application',
+      goal: 'fin',
+      nodes: [
+        { id: 'h', kind: 'hypothese', text: t`$B$ est un mouvement brownien, et $\mathbb E[B_s^4]=3s^2$.` },
+        { id: 'ito', kind: 'application-theoreme', text: t`$B_t^6=6\int_0^tB_s^5\,dB_s+15\int_0^tB_s^4\,ds$.` },
+        {
+          id: 'fin',
+          kind: 'conclusion',
+          text: t`$\mathbb E[B_t^6]=15t^3$, donc $\mathbb E[B_2^6]=120$.`,
+          masked: t`$\mathbb E[B_2^6]$ : à calculer.`,
+          check: { kind: 'rational', prompt: t`$\mathbb E[B_2^6]$`, expected: '120' },
+        },
+        { id: 'x-trente', kind: 'egalite', distractor: true, text: t`$B_t^6=6\int_0^tB_s^5\,dB_s+30\int_0^tB_s^4\,ds$.` },
+      ],
+      justifications: [
+        { id: 'j-ito', label: t`Formule d'Itô avec $f(x)=x^6$.`, theorem: 'formule-ito' },
+        { id: 'j-esp', label: t`L'intégrale stochastique est centrée ; $15\int_0^t3s^2\,ds=15t^3$.`, theorem: 'isometrie-ito' },
+      ],
+      rules: [
+        { from: ['h'], to: 'ito', by: 'j-ito' },
+        { from: ['ito', 'h'], to: 'fin', by: 'j-esp' },
+      ],
+      traps: [
+        {
+          conclusion: 'x-trente',
+          verdict: 'incorrect',
+          concept: 'calcul-exact',
+          message: t`$f''(x)=30x^4$, mais la formule contient $\frac12f''$ : le coefficient est $15$.`,
+        },
+      ],
+      removable: [],
+    },
+  },
+  verification: COMPLEMENT,
+};
+
+const intermediaire: Exercise = {
+  id: 'formule-ito.intermediaire',
+  theoremId: 'formule-ito',
+  level: 'intermediaire',
+  title: 'Taylor à l’ordre 2, et pas à l’ordre 1',
+  statement: t`Soit $f$ de classe $C^3$, avec $f'$, $f''$ et $f'''$ bornées. Démontrer que $f(B_t)=f(0)+\int_0^tf'(B_s)\,dB_s+\frac12\int_0^tf''(B_s)\,ds$.`,
+  source: complement('Complément : formule d’Itô'),
+  prerequisites: [],
+  concepts: ['proba-ito', 'proba-convergences', 'hypotheses-theoreme'],
+  proof: {
+    purpose: 'demonstration',
+    goal: 'fin',
+    nodes: [
+      { id: 'h-B', kind: 'hypothese', text: t`$B$ est un mouvement brownien, à trajectoires continues, avec $B_0=0$.` },
+      { id: 'h-f', kind: 'hypothese', text: t`$f$ est de classe $C^3$, et $f'$, $f''$, $f'''$ sont bornées ; $K=\sup|f'''|$.` },
+      { id: 'def', kind: 'definition', text: t`$t_i=\frac{it}n$ pour $0\le i\le n$, et $\Delta_i=B_{t_{i+1}}-B_{t_i}$.` },
+      { id: 'taylor', kind: 'egalite', text: t`$f(B_t)-f(0)=\sum_if'(B_{t_i})\Delta_i+\frac12\sum_if''(B_{t_i})\Delta_i^2+R_n$, avec $|R_n|\le\frac K6\sum_i|\Delta_i|^3$.` },
+      { id: 'reste', kind: 'consequence', text: t`$\mathbb E|R_n|\le C\,n\,\big(\frac tn\big)^{3/2}\to0$.` },
+      { id: 'ordre1', kind: 'consequence', text: t`$\sum_if'(B_{t_i})\Delta_i\to\int_0^tf'(B_s)\,dB_s$ dans $L^2$.` },
+      { id: 'carres', kind: 'consequence', text: t`$\sum_if''(B_{t_i})\big(\Delta_i^2-\frac tn\big)\to0$ dans $L^2$.` },
+      { id: 'riemann', kind: 'consequence', text: t`$\sum_if''(B_{t_i})\,\frac tn\to\int_0^tf''(B_s)\,ds$ presque sûrement.` },
+      { id: 'fin', kind: 'conclusion', text: t`$f(B_t)=f(0)+\int_0^tf'(B_s)\,dB_s+\frac12\int_0^tf''(B_s)\,ds$.` },
+      { id: 'x-lisse', kind: 'consequence', distractor: true, after: ['taylor'], text: t`$\sum_if''(B_{t_i})\Delta_i^2\to0$, comme pour une trajectoire dérivable.` },
+      { id: 'x-ordre3', kind: 'consequence', distractor: true, after: ['taylor'], text: t`Les termes d'ordre $3$ donnent à la limite $\frac16\int_0^tf'''(B_s)\,ds$ : il faut les garder.` },
+    ],
+    justifications: [
+      { id: 'j-taylor', label: 'Formule de Taylor sur chaque intervalle, puis somme télescopique.' },
+      { id: 'j-reste', label: t`$\mathbb E|\Delta_i|^3=c\,(t/n)^{3/2}$, et il y a $n$ termes.` },
+      { id: 'j-iso', label: t`Processus en escalier qui approchent $f'(B)$, puis isométrie d'Itô.`, theorem: 'isometrie-ito' },
+      { id: 'j-carres', label: t`Même calcul que pour la variation quadratique : termes orthogonaux, de variance au plus $2\sup|f''|^2\,(t/n)^2$.`, theorem: 'variation-brownienne' },
+      { id: 'j-riemann', label: t`Sommes de Riemann de la fonction continue $s\mapsto f''(B_s)$.` },
+      { id: 'j-syn', label: 'Rassembler les limites, le long d’une sous-suite qui converge presque sûrement.' },
+      { id: 'j-thm', label: 'Formule d’Itô.', theorem: 'formule-ito' },
+    ],
+    rules: [
+      { from: ['h-f', 'def'], to: 'taylor', by: 'j-taylor' },
+      { from: ['taylor', 'h-B'], to: 'reste', by: 'j-reste' },
+      { from: ['h-B', 'h-f', 'def'], to: 'ordre1', by: 'j-iso' },
+      { from: ['h-B', 'h-f', 'def'], to: 'carres', by: 'j-carres' },
+      { from: ['h-B', 'h-f', 'def'], to: 'riemann', by: 'j-riemann' },
+      { from: ['taylor', 'reste', 'ordre1', 'carres', 'riemann'], to: 'fin', by: 'j-syn' },
+    ],
+    traps: [
+      {
+        conclusion: 'x-lisse',
+        verdict: 'incorrect',
+        concept: 'proba-ito',
+        message: t`$\Delta_i^2$ est de taille $\frac tn$, pas $\frac1{n^2}$ : la somme de $n$ termes garde une limite non nulle.`,
+        counterexample: t`$f(x)=x^2$ : $\sum_i2\Delta_i^2\to2t$.`,
+      },
+      {
+        conclusion: 'x-ordre3',
+        verdict: 'incorrect',
+        concept: 'proba-ito',
+        message: t`$|\Delta_i|^3$ est de taille $n^{-3/2}$ : la somme de $n$ termes est de taille $n^{-1/2}$ et disparaît.`,
+      },
+      { conclusion: 'fin', by: 'j-thm', verdict: 'incorrect', concept: 'circularite', message: 'C’est la formule à démontrer.' },
+    ],
+    removable: [
+      {
+        hypothesis: 'h-f',
+        label: t`Ne plus demander que $f$ soit deux fois dérivable`,
+        necessary: true,
+        explanation: 'Le développement de Taylor à l’ordre 2 n’existe plus.',
+        counterexample: t`$f(x)=|x|$ : hors de $0$, $f''=0$, et la formule donnerait $|B_t|=\int_0^t\operatorname{sgn}(B_s)\,dB_s$, d'espérance nulle. Or $\mathbb E|B_t|=\sqrt{\frac{2t}\pi}>0$ : il manque un terme, concentré aux passages en $0$.`,
+      },
+    ],
+  },
+  solution: t`On coupe $[0,t]$ en $n$ et on applique Taylor sur chaque intervalle. Il apparaît trois sommes. Celle des $f'(B_{t_i})\Delta_i$ est l'intégrale d'un processus en escalier qui tend vers $f'(B)$ dans $\mathcal H^2$ : elle converge vers $\int_0^tf'(B)\,dB$. Celle des $f''(B_{t_i})\Delta_i^2$ se compare à $\sum_if''(B_{t_i})\frac tn$ : la différence a pour variance au plus $2\sup|f''|^2\,\frac{t^2}n\to0$, car $\mathbb E[\Delta_i^2-\frac tn\mid\mathcal F_{t_i}]=0$ ; et la seconde somme est une somme de Riemann. Le reste est d'espérance au plus $C\,n\,(t/n)^{3/2}\to0$.`,
+  steps: ['Appliquer Taylor sur chaque intervalle.', 'Reconnaître une intégrale d’Itô à l’ordre 1.', 'Remplacer les carrés par les durées à l’ordre 2.', 'Négliger l’ordre 3.'],
+  commonErrors: [
+    { id: 'e-ordre', description: t`S'arrêter à l'ordre $1$.`, concept: 'proba-ito' },
+    { id: 'e-carre', description: t`Écrire $\Delta_i^2=\frac tn$ : c'est vrai en moyenne, pas trajectoire par trajectoire.`, concept: 'justification-absente' },
+  ],
+  hints: [t`Développe $f(B_{t_{i+1}})$ autour de $B_{t_i}$ à l'ordre $2$.`, t`Quelle est la taille de $\Delta_i$, de $\Delta_i^2$, de $|\Delta_i|^3$ ?`, t`Compare $\Delta_i^2$ à $\frac tn$ comme pour la variation quadratique.`],
+  rubric: rubric({
+    hypotheses: 'La régularité de f et la continuité de B sont utilisées.',
+    methode: 'Taylor à l’ordre 2 sur une subdivision.',
+    validite: 'Les trois limites sont correctes.',
+    justifications: 'Isométrie et variation quadratique sont citées.',
+    conclusion: 'La formule est écrite avec le facteur 1/2.',
+  }),
+  variant: {
+    statement: t`On admet la formule pour $f(t,x)$ : $df(t,B_t)=\partial_tf\,dt+\partial_xf\,dB_t+\frac12\partial_{xx}f\,dt$. L'appliquer à $f(t,x)=tx$, et en déduire la variance de $\int_0^1B_s\,ds$.`,
+    solution: t`$d(tB_t)=B_t\,dt+t\,dB_t$, donc $\int_0^1B_s\,ds=B_1-\int_0^1s\,dB_s=\int_0^1(1-s)\,dB_s$. Par l'isométrie, la variance vaut $\int_0^1(1-s)^2\,ds=\frac13$.`,
+    closedChecks: [{ kind: 'rational', prompt: t`Variance de $\int_0^1B_s\,ds$`, expected: '1/3' }],
+  },
+  verification: COMPLEMENT,
+};
+
+const difficile: Exercise = {
+  id: 'formule-ito.difficile',
+  theoremId: 'formule-ito',
+  level: 'difficile',
+  title: 'Résoudre une équation, avec la correction',
+  statement: t`Soit $X$ vérifiant $dX_t=\mu X_t\,dt+\sigma X_t\,dB_t$ et $X_0=1$. Trouver $X_t$ en étudiant le produit $X_tY_t$, où $Y_t=\exp\big(-(\mu-\frac{\sigma^2}2)t-\sigma B_t\big)$. Que vaut $\mathbb E[\ln X_1]$ pour $\mu=\frac1{10}$ et $\sigma=\frac15$ ?`,
+  source: complement('Complément : exponentielle stochastique'),
+  prerequisites: [],
+  concepts: ['proba-ito', 'existence-unicite', 'calcul-exact'],
+  proof: {
+    purpose: 'application',
+    goal: 'fin',
+    nodes: [
+      { id: 'h-X', kind: 'hypothese', text: t`$dX_t=\mu X_t\,dt+\sigma X_t\,dB_t$ et $X_0=1$.` },
+      { id: 'def-Y', kind: 'definition', text: t`$Y_t=\exp\big(-(\mu-\frac{\sigma^2}2)t-\sigma B_t\big)$.` },
+      { id: 'dY', kind: 'egalite', text: t`$dY_t=(\sigma^2-\mu)\,Y_t\,dt-\sigma Y_t\,dB_t$.` },
+      { id: 'croise', kind: 'egalite', text: t`Le terme croisé vaut $dX_t\,dY_t=-\sigma^2X_tY_t\,dt$.` },
+      { id: 'prod', kind: 'egalite', text: t`$d(X_tY_t)=X_t\,dY_t+Y_t\,dX_t+dX_t\,dY_t=0$.` },
+      { id: 'sol', kind: 'egalite', text: t`$X_t=\frac1{Y_t}=\exp\big((\mu-\frac{\sigma^2}2)t+\sigma B_t\big)$, et c'est la seule solution.` },
+      {
+        id: 'taux',
+        kind: 'egalite',
+        text: t`Pour $\mu=\frac1{10}$ et $\sigma=\frac15$ : $\mathbb E[\ln X_1]=\mu-\frac{\sigma^2}2=\frac2{25}$.`,
+        masked: t`Pour $\mu=\frac1{10}$ et $\sigma=\frac15$ : $\mathbb E[\ln X_1]$ est à calculer.`,
+        check: { kind: 'rational', prompt: t`$\mathbb E[\ln X_1]$ pour $\mu=\frac1{10}$, $\sigma=\frac15$`, expected: '2/25' },
+      },
+      { id: 'fin', kind: 'conclusion', text: t`$\ln X_t$ a pour moyenne $(\mu-\frac{\sigma^2}2)t$, alors que $\mathbb E[X_t]=e^{\mu t}$ : l'écart est la correction d'Itô.` },
+      { id: 'x-classique', kind: 'egalite', distractor: true, after: ['def-Y'], text: t`$X_t=e^{\mu t+\sigma B_t}$, comme pour une équation différentielle ordinaire.` },
+      { id: 'x-leibniz', kind: 'egalite', distractor: true, after: ['dY'], text: t`$d(X_tY_t)=X_t\,dY_t+Y_t\,dX_t$, par la règle du produit habituelle.` },
+    ],
+    justifications: [
+      { id: 'j-dY', label: t`Formule d'Itô pour l'exponentielle : $de^L=e^L\,dL+\frac12e^L\sigma^2\,dt$.`, theorem: 'formule-ito' },
+      { id: 'j-croise', label: t`$(dB_t)^2=dt$, et les autres produits sont négligeables.`, theorem: 'variation-brownienne' },
+      { id: 'j-prod', label: 'Formule du produit d’Itô, puis calcul des coefficients.', theorem: 'formule-ito' },
+      { id: 'j-sol', label: t`$X_tY_t$ est constant, égal à $X_0Y_0=1$, et $Y_t>0$.` },
+      { id: 'j-taux', label: t`$\mathbb E[B_1]=0$.` },
+      { id: 'j-syn', label: t`$\mathbb E[e^{\sigma B_t}]=e^{\sigma^2t/2}$.` },
+    ],
+    rules: [
+      { from: ['def-Y'], to: 'dY', by: 'j-dY' },
+      { from: ['h-X', 'dY'], to: 'croise', by: 'j-croise' },
+      { from: ['h-X', 'dY', 'croise'], to: 'prod', by: 'j-prod' },
+      { from: ['prod', 'def-Y', 'h-X'], to: 'sol', by: 'j-sol' },
+      { from: ['sol'], to: 'taux', by: 'j-taux' },
+      { from: ['sol', 'taux'], to: 'fin', by: 'j-syn' },
+    ],
+    traps: [
+      {
+        conclusion: 'x-classique',
+        verdict: 'incorrect',
+        concept: 'proba-ito',
+        message: t`La formule d'Itô appliquée à $e^{\mu t+\sigma B_t}$ donne un terme en $dt$ égal à $(\mu+\frac{\sigma^2}2)X_t$, pas à $\mu X_t$.`,
+        counterexample: t`Pour $\mu=0$ : $\mathbb E[e^{\sigma B_t}]=e^{\sigma^2t/2}>1$, alors que $X$ est une martingale d'espérance $1$.`,
+      },
+      {
+        conclusion: 'x-leibniz',
+        verdict: 'incorrect',
+        concept: 'proba-ito',
+        message: t`Il manque le terme croisé $dX_t\,dY_t$. Sans lui, on trouverait $d(X_tY_t)=\sigma^2X_tY_t\,dt\ne0$.`,
+      },
+    ],
+    removable: [],
+  },
+  solution: t`$Y_t=e^{L_t}$ avec $dL_t=-(\mu-\frac{\sigma^2}2)\,dt-\sigma\,dB_t$, donc $dY_t=Y_t\,dL_t+\frac{\sigma^2}2Y_t\,dt=(\sigma^2-\mu)Y_t\,dt-\sigma Y_t\,dB_t$. La formule du produit donne $$d(XY)=XY\big[(\sigma^2-\mu)\,dt-\sigma\,dB+\mu\,dt+\sigma\,dB-\sigma^2\,dt\big]=0.$$ Donc $X_tY_t=1$, c'est-à-dire $X_t=\exp\big((\mu-\frac{\sigma^2}2)t+\sigma B_t\big)$ : toute solution a cette forme. Avec $\mu=\frac1{10}$, $\sigma=\frac15$ : $\mathbb E[\ln X_1]=\frac1{10}-\frac1{50}=\frac2{25}$, alors que $\mathbb E[X_1]=e^{1/10}$.`,
+  steps: ['Différentier Y par la formule d’Itô.', 'Calculer le terme croisé.', 'Différentier le produit.', 'En déduire X, puis la moyenne du logarithme.'],
+  commonErrors: [
+    { id: 'e-correction', description: t`Oublier le $-\frac{\sigma^2}2$ dans l'exposant.`, concept: 'proba-ito' },
+    { id: 'e-croise', description: 'Oublier le terme croisé dans la dérivée du produit.', concept: 'proba-ito' },
+  ],
+  hints: [t`Écris $Y=e^L$ et applique la formule à l'exponentielle.`, t`$dX\,dY$ : multiplie seulement les termes en $dB$.`, t`Additionne les quatre termes en $dt$ : tout s'annule.`],
+  rubric: rubric({
+    hypotheses: 'L’équation et la condition initiale sont utilisées.',
+    methode: 'Produit avec le candidat inverse.',
+    validite: 'Les coefficients en $dt$ et en $dB$ sont exacts.',
+    justifications: 'La formule du produit est citée avec son terme croisé.',
+    conclusion: 'Solution unique et moyenne du logarithme.',
+  }),
+  variant: {
+    statement: t`Résoudre $dX_t=-\theta X_t\,dt+\sigma\,dB_t$, avec $\theta>0$ et $X_0=x$, en différentiant $e^{\theta t}X_t$. Vers quoi tend $\operatorname{Var}(X_t)$ pour $\theta=2$ et $\sigma=1$ ?`,
+    solution: t`$d(e^{\theta t}X_t)=\sigma e^{\theta t}\,dB_t$, donc $X_t=xe^{-\theta t}+\sigma\int_0^te^{-\theta(t-s)}\,dB_s$. Par l'isométrie, $\operatorname{Var}(X_t)=\sigma^2\int_0^te^{-2\theta(t-s)}\,ds=\frac{\sigma^2}{2\theta}(1-e^{-2\theta t})\to\frac{\sigma^2}{2\theta}=\frac14$.`,
+    closedChecks: [{ kind: 'rational', prompt: t`Limite de $\operatorname{Var}(X_t)$ pour $\theta=2$, $\sigma=1$`, expected: '1/4' }],
+  },
+  verification: COMPLEMENT,
+};
+
+const mod: TheoremModule = {
+  theorem: {
+    id: 'formule-ito',
+    spaces: [t`$X_t=X_0+\int_0^tb_s\,ds+\int_0^t\sigma_s\,dB_s$ : un processus d'Itô, avec $b$ et $\sigma$ adaptés ; $f(t,x)$ : une fonction de classe $C^{1,2}$.`],
+    hypotheses: [
+      { id: 'regularite', text: t`$f$ est de classe $C^1$ en $t$ et $C^2$ en $x$.`, whenRemoved: t`Pour $f(x)=|x|$, il apparaît un terme supplémentaire, concentré aux passages en $0$.` },
+      { id: 'ito', text: t`$X$ est un processus d'Itô : une partie en $ds$, une partie en $dB_s$.` },
+    ],
+    statement: t`$$df(t,X_t)=\partial_tf\,dt+\partial_xf\,dX_t+\frac12\,\partial_{xx}f\;\sigma_t^2\,dt.$$ En particulier, $f(B_t)=f(0)+\int_0^tf'(B_s)\,dB_s+\frac12\int_0^tf''(B_s)\,ds$. Pour un produit : $d(XY)=X\,dY+Y\,dX+dX\,dY$, avec la règle $(dB_t)^2=dt$.`,
+    conclusions: { autre: t`Le terme $\frac12\partial_{xx}f\,\sigma^2\,dt$ vient de la variation quadratique.` },
+    sourceProof: 'idee',
+    proofOutline: ['Appliquer Taylor à l’ordre 2 sur chaque intervalle d’une subdivision.', 'Ordre 1 : une intégrale d’Itô. Ordre 2 : les carrés deviennent des durées. Ordre 3 : négligeable.'],
+    warnings: ['Le calcul différentiel ordinaire oublie le terme en dérivée seconde.', 'La démonstration jouable traite le cas f(B), avec des dérivées bornées ; le cas général se fait par le même calcul et une localisation.'],
+    usefulFor: 'Calculer des moments, résoudre des équations stochastiques, et relier un processus à une équation aux dérivées partielles.',
+    verification: COMPLEMENT,
+  },
+  definitions: [],
+  concepts: [],
+  counterexamples: [
+    {
+      id: 'ce-ito-carre',
+      theoremId: 'formule-ito',
+      title: 'La primitive habituelle est fausse',
+      claim: t`$\int_0^tB_s\,dB_s=\frac12B_t^2$, comme pour $\int x\,dx$.`,
+      correctStatement: t`$\int_0^tB_s\,dB_s=\frac12B_t^2-\frac t2$.`,
+      task: t`L'intégrale $\int_0^2B_s\,dB_s$ est d'espérance nulle. Calculer $\mathbb E\big[\frac12B_2^2\big]$.`,
+      check: { kind: 'rational', prompt: t`$\mathbb E\big[\frac12B_2^2\big]$`, expected: '1' },
+      explanation: t`$\frac12\mathbb E[B_2^2]=1\ne0$ : les deux membres n'ont pas la même espérance. La différence est exactement $\frac t2$ avec $t=2$.`,
+      concept: 'proba-ito',
+      source: complement('Complément : formule d’Itô'),
+    },
+  ],
+  exercises: [facile, intermediaire, difficile],
+};
+
+export default mod;

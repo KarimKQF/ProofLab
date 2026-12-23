@@ -59,7 +59,7 @@ export default function MoyenneConditionnelle() {
               <Segment a={[0, 0]} b={[1, 0]} color="var(--line-strong)" width={1.6} />
               <Curve points={pts} color={OBJET} width={3} />
               {toutes ? cases.map((k) => <Segment key={k.a} a={[k.a, k.m]} b={[k.b, k.m]} color={RESULTAT} width={3.4} />) : <Segment a={[la.a, c]} b={[la.b, c]} color={RESULTAT} width={4} />}
-              <Label x={0.985} y={f(0.985)} text="f" dy={-10} italic size={17} color={OBJET} />
+              <Label x={0.985} y={f(0.985)} text="f" dy={-10} size={17} color={OBJET} />
             </Plot>
           </Cadre>
           {!toutes && (

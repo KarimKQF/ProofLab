@@ -215,12 +215,12 @@ const intermediaire: Exercise = {
   solution: t`**Cas commutatif.** Si $AB=BA$, le binôme donne $(A+B)^m=\sum_k\binom mkA^kB^{m-k}$, et le produit de Cauchy des deux séries absolument convergentes donne $e^{A+B}=e^Ae^B$.
 
 **Contre-exemple.** $AB=\operatorname{diag}(1,0)$, $BA=\operatorname{diag}(0,1)$, donc $[A,B]=\operatorname{diag}(1,-1)\neq 0$. Comme $A^2=B^2=0$ : $e^A=I+A$, $e^B=I+B$, $e^Ae^B=\begin{pmatrix}2&1\\1&1\end{pmatrix}$. Pour $S=A+B$, $S^2=I$, d'où $e^S=\cosh1\,I+\sinh1\,S$. Le coefficient $(1,1)$ vaut $\cosh 1\approx1{,}54\neq 2$ : $e^{A+B}\neq e^Ae^B$. D'ailleurs $e^Be^A=\begin{pmatrix}1&1\\1&2\end{pmatrix}$ diffère encore.`,
-  steps: ['Binôme et produit de Cauchy dans le cas commutatif.', 'Crochet de l’exemple.', 'Calcul de e^Ae^B.', 'Calcul de e^{A+B} et comparaison.'],
+  steps: ['Binôme et produit de Cauchy dans le cas commutatif.', 'Crochet de l’exemple.', t`Calcul de $e^Ae^B$.`, t`Calcul de $e^{A+B}$ et comparaison.`],
   commonErrors: [
-    { id: 'e-toujours', description: 'Appliquer e^{A+B} = e^Ae^B sans commutation.', concept: 'lie-exp-somme' },
-    { id: 'e-ordre', description: 'Oublier que e^Ae^B dépend de l’ordre.', concept: 'lie-exp-somme' },
+    { id: 'e-toujours', description: t`Appliquer $e^{A+B}=e^Ae^B$ sans commutation.`, concept: 'lie-exp-somme' },
+    { id: 'e-ordre', description: t`Oublier que $e^Ae^B$ dépend de l’ordre.`, concept: 'lie-exp-somme' },
   ],
-  hints: ['Où la commutation intervient-elle dans le développement de (A + B)^m ?', t`Pour l'exemple, remarque $A^2=B^2=0$ et $(A+B)^2=I$.`, 'Compare un seul coefficient : cela suffit à montrer que deux matrices diffèrent.'],
+  hints: [t`Où la commutation intervient-elle dans le développement de $(A+B)^m$ ?`, t`Pour l'exemple, remarque $A^2=B^2=0$ et $(A+B)^2=I$.`, 'Compare un seul coefficient : cela suffit à montrer que deux matrices diffèrent.'],
   rubric: rubric({
     hypotheses: 'La commutation est utilisée exactement là où le binôme intervient.',
     methode: 'Preuve dans le cas commutatif, contre-exemple sinon.',
@@ -317,10 +317,10 @@ const difficile: Exercise = {
 **Trace en dimension 2.** Si $\operatorname{tr}X=0$, Cayley–Hamilton donne $X^2=\delta I$ avec $\delta=-\det X$. Selon le signe de $\delta$, $e^X=\cosh\sqrt\delta\,I+\frac{\sinh\sqrt\delta}{\sqrt\delta}X$, $I+X$, ou $\cos\sqrt{-\delta}\,I+\frac{\sin\sqrt{-\delta}}{\sqrt{-\delta}}X$ ; comme $\operatorname{tr}X=0$, $\operatorname{tr}e^X$ vaut $2\cosh\sqrt\delta\ge 2$, $2$, ou $2\cos\sqrt{-\delta}\ge-2$.
 
 **Conclusion.** $M=\operatorname{diag}(-2,-\frac12)$ est dans $SL(2,\mathbb R)$ mais $\operatorname{tr}M=-\frac52<-2$ : $M$ n'est l'exponentielle d'aucun $X\in\mathfrak{sl}(2,\mathbb R)$.`,
-  steps: ['Équation différentielle vérifiée par det e^{tX}.', 'Cayley–Hamilton en dimension 2.', 'Minoration de tr e^X.', 'Contradiction pour M.'],
+  steps: [t`Équation différentielle vérifiée par $\det e^{tX}$.`, 'Cayley–Hamilton en dimension 2.', t`Minoration de $\operatorname{tr}e^X$.`, 'Contradiction pour M.'],
   commonErrors: [
     { id: 'e-surj', description: 'Croire l’exponentielle surjective parce qu’elle est un difféomorphisme local.', concept: 'lie-exp-globale' },
-    { id: 'e-det', description: 'Confondre det e^X et tr e^X.', concept: 'calcul-exact' },
+    { id: 'e-det', description: t`Confondre $\det e^X$ et $\operatorname{tr}e^X$.`, concept: 'calcul-exact' },
   ],
   hints: [t`Dérive $t\mapsto\det e^{tX}$ avec la formule de Jacobi : quelle équation obtiens-tu ?`, t`En dimension 2 et pour une trace nulle, $X^2$ est un multiple de $I$.`, t`Calcule $\operatorname{tr}e^X$ dans chacun des trois cas de signe de $\delta$, puis compare à $\operatorname{tr}M$.`],
   rubric: rubric({
@@ -355,8 +355,8 @@ const mod: TheoremModule = {
       t`$(d\exp)_0=\mathrm{Id}$ et le théorème d'inversion locale donnent le difféomorphisme local.`,
     ],
     warnings: [
-      'e^{A+B} = e^Ae^B est garanti par la commutation, faux en général.',
-      'L’exponentielle n’est pas injective (e^{2πJ} = I) ni surjective (SL(2, ℝ)).',
+      t`$e^{A+B}=e^Ae^B$ est garanti par la commutation, faux en général.`,
+      t`L’exponentielle n’est pas injective ($e^{2\pi J}=I$) ni surjective ($SL(2,\mathbb R)$).`,
       'L’exponentielle de matrice n’est pas l’exponentielle des coefficients.',
     ],
     usefulFor: 'Passer d’un générateur infinitésimal à une transformation finie : rotations, symétries d’équations, flots invariants.',

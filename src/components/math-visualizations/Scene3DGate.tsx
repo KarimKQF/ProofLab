@@ -37,7 +37,7 @@ export function Scene3DGate({ children, fallback }: { children: ReactNode; fallb
     return (
       <div data-testid="webgl-fallback">
         <p className="mb-2 text-[12.5px] text-miss" role="note">
-          WebGL n’est pas disponible sur ce navigateur : la vue 2D équivalente est affichée.
+          WebGL n’est pas disponible sur ce navigateur : la vue 2D équivalente est affichée.
         </p>
         {fallback}
       </div>
@@ -47,7 +47,7 @@ export function Scene3DGate({ children, fallback }: { children: ReactNode; fallb
     <RenderBoundary
       fallback={
         <div data-testid="webgl-fallback">
-          <p className="mb-2 text-[12.5px] text-miss" role="note">Le rendu 3D a échoué : la vue 2D équivalente est affichée.</p>
+          <p className="mb-2 text-[12.5px] text-miss" role="note">Le rendu 3D a échoué : la vue 2D équivalente est affichée.</p>
           {fallback}
         </div>
       }

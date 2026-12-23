@@ -68,4 +68,7 @@ export const SHARED_CONCEPTS: Concept[] = [
   { id: 'proba-conditionnement', label: 'Conditionner', reminder: t`$\mathbb E[X\mid\mathcal G]$ est une variable aléatoire $\mathcal G$-mesurable, pas un nombre : c'est la projection de $X$ sur $L^2(\mathcal G)$.` },
   { id: 'proba-correlation', label: 'Corrélation et indépendance', reminder: 'Non corrélées n’entraîne pas indépendantes, sauf pour les coordonnées d’un même vecteur gaussien.' },
   { id: 'proba-convergences', label: 'Modes de convergence en probabilités', reminder: t`Presque sûre $\Rightarrow$ en probabilité $\Rightarrow$ en loi. Aucune réciproque n'est vraie en général.` },
+  { id: 'proba-martingales', label: 'Martingale et temps d’arrêt', reminder: t`Un temps d'arrêt ne regarde pas l'avenir, et $\mathbb E[M_\tau]=\mathbb E[M_0]$ demande que $\tau$ soit borné ou le processus arrêté dominé.` },
+  { id: 'proba-ito', label: 'Calcul d’Itô', reminder: t`$(dB_t)^2=dt$ : un accroissement est de taille $\sqrt h$, donc le terme d'ordre $2$ de Taylor ne disparaît pas. L'intégrand se prend à gauche.` },
+  { id: 'proba-changement', label: 'Changement de probabilité', reminder: t`Changer de probabilité change les poids des trajectoires, pas les trajectoires : la dérive bouge, la variation quadratique non.` },
 ];

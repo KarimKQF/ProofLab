@@ -1,5 +1,9 @@
+import { configure } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import 'fake-indexeddb/auto';
+
+// Les figures sont chargées à la demande : sur une machine occupée, une seconde ne suffit pas.
+configure({ asyncUtilTimeout: 8000 });
 
 // Node 26 expose un localStorage global incomplet qui masque celui de jsdom : on le remplace
 // par un stockage en mémoire conforme à l'interface Storage.

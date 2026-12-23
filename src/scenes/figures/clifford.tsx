@@ -61,10 +61,10 @@ export default function Clifford() {
             {alpha > 3 && nom(B2, 'miroir 2')}
             <Arrow a={[0, 0]} b={n1} color={AIDE} width={2} />
             <Arrow a={[0, 0]} b={n2} color={BORD} width={2} />
-            <Label x={n1[0]} y={n1[1]} text="a" dx={-14} dy={-4} italic size={15} />
-            <Label x={n2[0]} y={n2[1]} text="b" dx={-15} dy={2} italic size={15} />
+            <Label x={n1[0]} y={n1[1]} text="a" dx={-14} dy={-4} size={15} />
+            <Label x={n2[0]} y={n2[1]} text="b" dx={-15} dy={2} size={15} />
             {alpha > 3 && <Arc c={[0, 0]} r={1.05} a0={m1} a1={m2} color="var(--text-3)" width={1.6} />}
-            {alpha > 3 && <Label x={1.25 * Math.cos((m1 + m2) / 2)} y={1.25 * Math.sin((m1 + m2) / 2)} text="α" italic size={16} dy={5} anchor="middle" />}
+            {alpha > 3 && <Label x={1.25 * Math.cos((m1 + m2) / 2)} y={1.25 * Math.sin((m1 + m2) / 2)} text="α" size={16} dy={5} anchor="middle" />}
             <Poly points={F} fill={OBJET} stroke={OBJET} opacity={0.55} width={2} />
             {s > 0.02 && <Poly points={premiere} fill={AIDE} stroke={AIDE} opacity={fini ? 0.12 : 0.4} width={fini ? 1.2 : 2} dash={fini ? '4 4' : undefined} />}
             {s > 1.02 && <Poly points={seconde} fill={RESULTAT} stroke={RESULTAT} opacity={0.55} width={2} />}

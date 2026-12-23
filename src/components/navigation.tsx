@@ -35,6 +35,7 @@ export const SECTIONS: NavSection[] = [
       { to: '/carte', label: 'Carte' },
       { to: '/matieres', label: 'Matières' },
       { to: '/operateurs', label: 'Cours d’opérateurs' },
+      { to: '/lecture', label: 'Lire un article' },
       { to: '/dictionnaire', label: 'Dictionnaire' },
     ],
     also: ['/theoreme'],
@@ -46,6 +47,7 @@ export const SECTIONS: NavSection[] = [
     to: '/scenes',
     items: [
       { to: '/scenes', label: 'Scènes guidées' },
+      { to: '/formes', label: 'Galerie de formes' },
       { to: '/atlas', label: 'Atlas visuel' },
       { to: '/labos', label: 'Laboratoires' },
     ],
@@ -59,6 +61,7 @@ export const SECTIONS: NavSection[] = [
     items: [
       { to: '/demontrer', label: 'Choisir un exercice' },
       { to: '/labo/demonstration', label: 'Preuve en blocs' },
+      { to: '/entrainement', label: 'Calculs' },
       { to: '/trouver-erreur', label: 'Trouver l’erreur' },
       { to: '/contre-exemples', label: 'Contre-exemples' },
       { to: '/examen', label: 'Examen' },
@@ -72,6 +75,7 @@ export const SECTIONS: NavSection[] = [
     hint: 'Ce qui est à revoir aujourd’hui',
     to: '/revision',
     items: [
+      { to: '/seance', label: 'Séance du jour' },
       { to: '/revision', label: 'Révisions du jour' },
       { to: '/pieges', label: 'Bilan des pièges' },
     ],
@@ -104,7 +108,7 @@ export function sectionOf(pathname: string): NavSection | undefined {
 
 /** Pages de travail en grand : le menu s'y réduit à ses icônes. */
 export const isFocusPath = (pathname: string): boolean =>
-  /^\/(preuve|preuve-libre|scenes|atlas|labo)\/[^/]+/.test(pathname);
+  /^\/(preuve|preuve-libre|scenes|atlas|labo|entrainement|lecture)\/[^/]+|^\/formes$/.test(pathname);
 
 export function SectionIcon({ id, className = 'w-5 h-5' }: { id: SectionId | 'accueil'; className?: string }) {
   const p = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };

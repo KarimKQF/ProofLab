@@ -46,7 +46,7 @@ export function DimensionLadder() {
           {TITLES.map((t, k) => (
             <li key={k}>
               <button type="button" onClick={() => setI(k)} aria-current={k === i ? 'step' : undefined} className={k === i ? 'rounded border border-accent px-1.5 py-0.5' : 'rounded border border-line px-1.5 py-0.5 text-text-3'}>
-                {k + 1}. {t}
+                {k + 1}. <MathText text={t} />
               </button>
             </li>
           ))}
@@ -86,7 +86,7 @@ export function DimensionLadder() {
             <p>
               <MathText text={String.raw`Ce qui ne se généralise pas : « fermé et borné entraîne compact » est faux en dimension infinie (dans $\ell^2$, $\|e_n-e_m\|=\sqrt2$). La démonstration n'utilise jamais la compacité.`} />
             </p>
-            <Claim status="illustratif">Généralisation par l’énoncé : aucune figure de dimension finie n’est une représentation fidèle de H.</Claim>
+            <Claim status="illustratif"><MathText text="Généralisation par l’énoncé : aucune figure de dimension finie n’est une représentation fidèle de H." /></Claim>
           </div>
         )}
       </div>

@@ -109,9 +109,9 @@ export function ExponentialScene() {
         <Panel title="Temps">
           <Slider label="s" value={s} min={-4} max={4} step={0.01} onChange={setS} format={(v) => fmt(v, 2)} />
           <div className="mt-2 flex gap-1.5">
-            <Button variant="outline" className="text-[12.5px]" onClick={() => setS(Math.PI / 2)}>s = π/2</Button>
-            <Button variant="outline" className="text-[12.5px]" onClick={() => setS(Math.PI)}>s = π</Button>
-            <Button variant="outline" className="text-[12.5px]" onClick={() => setS(1)}>s = 1</Button>
+            <Button variant="outline" className="text-[12.5px]" onClick={() => setS(Math.PI / 2)}><MathText text="s = π/2" /></Button>
+            <Button variant="outline" className="text-[12.5px]" onClick={() => setS(Math.PI)}><MathText text="s = π" /></Button>
+            <Button variant="outline" className="text-[12.5px]" onClick={() => setS(1)}><MathText text="s = 1" /></Button>
           </div>
         </Panel>
         <RelatedPanel theorems={['exponentielle', 'algebre-lie-matricielle']} plates={[32, 33, 34, 40]} />

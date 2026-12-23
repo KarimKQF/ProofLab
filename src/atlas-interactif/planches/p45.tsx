@@ -65,7 +65,7 @@ export default function P45() {
       controls={
         <>
           <Slider label="Point x₀ du graphe" value={x0} min={-2.4} max={2.4} step={0.01} onChange={setX0} format={(x) => f2(x)} />
-          <Slider label="Étirement a en x" value={a} min={0.4} max={2} step={0.01} onChange={setA} format={(x) => f2(x)} />
+          <Slider label="Étirement $a$ en $x$" value={a} min={0.4} max={2} step={0.01} onChange={setA} format={(x) => f2(x)} />
           <Slider label="Étirement b en u" value={b} min={-2} max={2} step={0.01} onChange={setB} format={(x) => f2(x)} />
         </>
       }

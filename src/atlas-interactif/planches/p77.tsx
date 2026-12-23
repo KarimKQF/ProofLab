@@ -32,9 +32,9 @@ export default function P77() {
         <ClippedCurve points={xs(0, 4).map((x) => [x, BASE(x)])} domain={DOM} color={C.blue} width={2.6} />
         <Segment a={[0, -2.0]} b={[2.6, -2.0]} color={C.teal} width={4} />
         <Segment a={[1.4, -2.2]} b={[4, -2.2]} color={C.orange} width={4} />
-        <Label x={0.05} y={-1.9} text="Uᵢ" color={C.teal} size={13} />
+        <Label x={0.05} y={-1.9} text="Uᵢ" color={C.teal} size={13} halo />
         <Label x={3.75} y={-2.1} text="Uⱼ" color={C.orange} size={13} />
-        <Label x={3.82} y={-1.55} text="M" color={C.blue} size={14} italic />
+        <Label x={3.82} y={-1.55} text="M" color={C.blue} size={14} />
         <ClippedCurve points={xs(0, 2.6).map((x) => [x, si(x)])} domain={DOM} color={C.teal} width={2.6} />
         <ClippedCurve points={xs(1.4, 4).map((x) => [x, sj(x)])} domain={DOM} color={C.orange} width={2.6} />
         <Arrow a={[x0, top]} b={[x0, BASE(x0) + 0.08]} color={C.muted} width={1.4} dash="4 3" />

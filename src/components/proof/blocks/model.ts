@@ -4,6 +4,7 @@
  * calcul exact, contradiction, conclusion. Chaque bloc d'étape correspond exactement à une
  * étape (S, P, J) du moteur : le bloc ne change rien à ce qui est validé, il le rend lisible.
  */
+import type { LigneAEcrire } from '@/content/ecriture/types';
 import type { ProofNodeSpec, ProofSpec, RuleSpec } from '@/content/schema';
 import { isGiven, type GraphAnalysis, type NodeId, type PlayerGraph } from '@/core/proof-engine/engine';
 import { checksOf, localsOf, referenceDerivation } from '@/core/proof-engine/reference';
@@ -269,10 +270,10 @@ function lowerFirst(s: string): string {
 
 /**
  * Étapes de l'effacement progressif (laboratoire de démonstration) : on lit la preuve
- * modèle, puis on retrouve ses justifications, puis on reconstruit les étapes effacées,
- * enfin on écrit la démonstration sur une page blanche.
+ * modèle, on retrouve ses justifications, on reconstruit les étapes effacées, on écrit
+ * soi-même les formules clés, enfin on écrit la démonstration sur une page blanche.
  */
-export const FADING_LEVELS = ['lire', 'justifier', 'completer', 'blanche'] as const;
+export const FADING_LEVELS = ['lire', 'justifier', 'completer', 'ecrire', 'blanche'] as const;
 export type FadingLevel = (typeof FADING_LEVELS)[number];
 
 export const FADING_META: Record<FadingLevel, { label: string; help: string }> = {
@@ -287,6 +288,10 @@ export const FADING_META: Record<FadingLevel, { label: string; help: string }> =
   completer: {
     label: 'Reconstruire les étapes effacées',
     help: 'Environ une étape sur deux a été effacée, en partant de la fin. Pour chaque trou, choisis l’affirmation, ses prémisses et sa justification.',
+  },
+  ecrire: {
+    label: 'Écrire les formules',
+    help: 'Le raisonnement est en place, mais ses formules clés ont été effacées. Écris-les toi-même : le jeu vérifie l’égalité exactement, quelle que soit ta façon de l’écrire.',
   },
   blanche: {
     label: 'Page blanche',
@@ -308,6 +313,24 @@ export function fadedSteps(stepNodes: readonly NodeId[], goal: NodeId): NodeId[]
   const out: NodeId[] = [];
   for (let i = candidates.length - 1; i >= 0; i -= 2) out.push(candidates[i]!);
   return out;
+}
+
+/** La même preuve, où certaines lignes ne s'affirment qu'une fois leur formule écrite. */
+export function specAEcrire(spec: ProofSpec, lignes: readonly LigneAEcrire[]): ProofSpec {
+  const parNode = new Map(lignes.map((l) => [l.node, l]));
+  return {
+    ...spec,
+    nodes: spec.nodes.map((n) => {
+      const l = parNode.get(n.id);
+      return l ? { ...n, check: l.check, masked: l.masque } : n;
+    }),
+  };
+}
+
+/** Lignes de la preuve modèle dont la formule est à écrire. */
+export function lignesAEcrire(spec: ProofSpec): NodeId[] {
+  const rules = referenceDerivation(spec);
+  return rules ? checksOf(spec, rules) : [];
 }
 
 /** Point de départ d'une étape de l'effacement progressif, à partir de la preuve modèle. */
@@ -335,5 +358,5 @@ export function fadingSeed(spec: ProofSpec, level: Exclude<FadingLevel, 'blanche
     graph.steps[b.node] = { premises: [...b.premises], justification: b.justification };
   }
   const kept = rules.filter((r) => !faded.has(r.to));
-  return { blocks: [...intros, ...steps], graph, passedChecks: checksOf(spec, kept), masked: [...faded] };
+  return { blocks: [...intros, ...steps], graph, passedChecks: level === 'ecrire' ? [] : checksOf(spec, kept), masked: [...faded] };
 }

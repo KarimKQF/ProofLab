@@ -35,7 +35,7 @@ describe('Studio des modes de convergence', () => {
     renderStudio();
     const before = JSON.stringify(useGame.getState().save);
     fireEvent.change(screen.getByRole('slider', { name: /Rang n/ }), { target: { value: '17' } });
-    fireEvent.change(screen.getByRole('slider', { name: /Point x₀/ }), { target: { value: '0.71' } });
+    fireEvent.change(screen.getByRole('slider', { name: /Point x\s?0/ }), { target: { value: '0.71' } });
     fireEvent.click(document.querySelector('[data-mode-example="pic-n"]')!);
     fireEvent.click(screen.getByRole('button', { name: 'Animer en n' }));
     expect(screen.getAllByTestId('modes-cuts').length).toBeGreaterThan(0);

@@ -79,7 +79,7 @@ export function SettingsPage() {
 
       <Card className="p-5 space-y-3">
         <SectionTitle>Sauvegarde</SectionTitle>
-        <p className="text-sm text-text-2">La progression est stockée localement dans ce navigateur. L’export produit un fichier JSON ; l’import le valide avant de remplacer quoi que ce soit.</p>
+        <p className="text-sm text-text-2">La progression est stockée localement dans ce navigateur. L’export produit un fichier JSON ; l’import le valide avant de remplacer quoi que ce soit.</p>
         <div className="flex flex-wrap gap-2">
           <Button onClick={doExport}>Exporter</Button>
           <Button onClick={() => file.current?.click()}>Importer</Button>
@@ -100,7 +100,7 @@ export function SettingsPage() {
         <div className="pt-2 border-t border-line">
           {confirmReset ? (
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-sm">Effacer toute la progression de cet appareil ?</span>
+              <span className="text-sm">Effacer toute la progression de cet appareil ?</span>
               <Button variant="danger" onClick={() => { reset(); setConfirmReset(false); setMessage({ ok: true, text: 'Progression réinitialisée.' }); }}>Confirmer</Button>
               <Button variant="ghost" onClick={() => setConfirmReset(false)}>Annuler</Button>
             </div>
@@ -113,10 +113,10 @@ export function SettingsPage() {
       <Card className="p-5 space-y-2">
         <SectionTitle>Portée de la vérification</SectionTitle>
         <ul className="text-[13.5px] space-y-1.5 text-text-2">
-          <li><span className="text-text font-medium">Validé :</span> établi par une règle explicite du contenu, ou par un calcul exact.</li>
-          <li><span className="text-text font-medium">À justifier :</span> ni établi, ni réfuté : ce lien n’est pas couvert, ou il lui manque une prémisse.</li>
-          <li><span className="text-text font-medium">Incorrect :</span> une erreur réellement caractérisée, souvent avec un contre-exemple.</li>
-          <li>Le vérifieur n’est pas un assistant de preuve formel : il contrôle des règles écrites à la main dans le contenu. La vérité de ces règles est garantie par une relecture, non par la machine.</li>
+          <li><span className="text-text font-medium">Validé :</span> établi par une règle explicite du contenu, ou par un calcul exact.</li>
+          <li><span className="text-text font-medium">À justifier :</span> ni établi, ni réfuté : ce lien n’est pas couvert, ou il lui manque une prémisse.</li>
+          <li><span className="text-text font-medium">Incorrect :</span> une erreur réellement caractérisée, souvent avec un contre-exemple.</li>
+          <li>Le vérifieur n’est pas un assistant de preuve formel : il contrôle des règles écrites à la main dans le contenu. La vérité de ces règles est garantie par une relecture, non par la machine.</li>
         </ul>
       </Card>
     </div>

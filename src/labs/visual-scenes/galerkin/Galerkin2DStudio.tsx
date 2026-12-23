@@ -67,7 +67,7 @@ export function Galerkin2DStudio({ proofComplete }: { proofComplete: boolean }) 
         <div data-testid="g2-surface">
           {surface(grid, u, `Surface de u_n(t, x, y) pour n = ${n}`)}
           <p className="mt-1 text-[12px] text-text-3">
-            uₙ(t) avec n = {n} modes ({activeModes(n)} de coefficient non nul), t = {fr(t, 3)}. Courbes orange : coupes x = x₀ et y = y₀. Hauteur fixe : la décroissance en t se voit.
+            <MathText text="uₙ(t) avec n =" /> {n} modes ({activeModes(n)} <MathText text="de coefficient non nul), t =" /> {fr(t, 3)}<MathText text=". Courbes orange : coupes x = x₀ et y = y₀. Hauteur fixe : la décroissance en t se voit." />
           </p>
         </div>
       ),
@@ -96,7 +96,7 @@ export function Galerkin2DStudio({ proofComplete }: { proofComplete: boolean }) 
                 <Curve points={cy} color="var(--st-proved)" />
               </Plot>
             </figure>
-            <p className="text-[12px] text-text-3 @lg:col-span-2">Trait plein : n = {n} ; tirets : n′ = {n2} (rang de comparaison).</p>
+            <p className="text-[12px] text-text-3 @lg:col-span-2"><MathText text="Trait plein : n =" /> {n} <MathText text="; tirets : n′ =" /> {n2} (rang de comparaison).</p>
           </div>
         );
       },
@@ -125,7 +125,7 @@ export function Galerkin2DStudio({ proofComplete }: { proofComplete: boolean }) 
             <MathText text={String.raw`$u_{n'}(t)-u_n(t)$ pour $n=${n}$, $n'=${n2}$ : $\|u_{n'}-u_n\|^2=\sum_{n<m\le n'}c_m(t)^2=${fmt(Math.max(0, normSq2D(n2, t) - normSq2D(n, t)), 10)}$.`} />
           </p>
           {surface(diffGrid, diff, `Différence entre u_${n2} et u_${n}`, Math.max(1e-9, Math.abs(diffGrid.max), Math.abs(diffGrid.min)) * 1.1)}
-          <Claim status="exact">Parseval : la norme de la différence est la somme des carrés des coefficients omis.</Claim>
+          <Claim status="exact">Parseval : la norme de la différence est la somme des carrés des coefficients omis.</Claim>
         </div>
       ),
     },
@@ -152,7 +152,7 @@ export function Galerkin2DStudio({ proofComplete }: { proofComplete: boolean }) 
                 <dd className="tabular">{fmt(gap.value, 12)}</dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt>Majorant rigoureux du reste au-delà de N</dt>
+                <dt><MathText text="Majorant rigoureux du reste au-delà de N" /></dt>
                 <dd className="tabular">{gap.remainderBound.toExponential(2)}</dd>
               </div>
               <div className="flex justify-between gap-3">
@@ -160,7 +160,7 @@ export function Galerkin2DStudio({ proofComplete }: { proofComplete: boolean }) 
                 <dd className="tabular">{fmt(normSq2D(n, t), 8)} ≤ {fmt(normSq2D(n, 0), 8)} ≤ {fmt(BUBBLE_NORM_SQ, 8)}</dd>
               </div>
             </dl>
-            <Claim status="exact">Coefficients b(k, l) = 32/(π⁶k³l³) pour k, l impairs (calcul exact) ; écarts par Parseval.</Claim>
+            <Claim status="exact"><MathText text="Coefficients b(k, l) = 32/(π⁶k³l³) pour k, l impairs (calcul exact) ; écarts par Parseval." /></Claim>
           </div>
         );
       },
@@ -188,7 +188,7 @@ export function Galerkin2DStudio({ proofComplete }: { proofComplete: boolean }) 
               ? 'Tu as démontré les dix étapes en dimension 1. Le même argument vaut sur le carré avec la base φ_{k,l} : c’est une généralisation, affichée ici, que ce laboratoire ne te fait pas redémontrer.'
               : 'Affichage d’exploration : la convergence uₙ → u n’est pas démontrée par cette figure. La démonstration se joue dans les dix étapes ci-dessus (en dimension 1).'}
           </p>
-          <Claim status="illustratif">Convergence en dimension 2 : illustrée et calculée, non démontrée ici.</Claim>
+          <Claim status="illustratif">Convergence en dimension 2 : illustrée et calculée, non démontrée ici.</Claim>
         </div>
       ),
     },
@@ -209,7 +209,7 @@ export function Galerkin2DStudio({ proofComplete }: { proofComplete: boolean }) 
         <Slider label="Coupe y₀" value={y0} min={0.02} max={0.98} step={0.01} onChange={setY0} format={(v) => fr(v, 2)} />
       </div>
       <MathViewStudio id="galerkin-2d" views={views} initial={['surface', 'coefficients']} weights={{ surface: 1.4, terme: 1.3, comparaison: 1.3, coupes: 1.3, coefficients: 1.1 }} />
-      <p className="text-[12px] text-text-3">Modes (k, l), 1 ≤ k, l ≤ 15, rangés par valeur propre croissante ; u₀ = x(1−x)y(1−y), ‖u₀‖² = 1/900.</p>
+      <p className="text-[12px] text-text-3"><MathText text="Modes (k, l), 1 ≤ k, l ≤ 15, rangés par valeur propre croissante ; u₀ = x(1−x)y(1−y), ‖u₀‖² = 1/900." /></p>
     </div>
   );
 }

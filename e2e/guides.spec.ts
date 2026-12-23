@@ -17,7 +17,7 @@ function watchErrors(page: Page): string[] {
   return errors;
 }
 
-test('accueil : changer d’objectif change la prochaine étape, « Commencer » y mène', async ({ page }) => {
+test('accueil : changer d’objectif change la prochaine étape, « Ouvrir la fiche » y mène', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('/');
   const chemin = page.getByTestId('chemin-objectif');
@@ -30,7 +30,7 @@ test('accueil : changer d’objectif change la prochaine étape, « Commencer »
   await expect(chemin.locator('a').last()).toHaveAttribute('href', /theoreme\/raulot$/);
   const suite = page.getByTestId('continuer');
   const titre = await suite.getByRole('heading', { level: 2 }).innerText();
-  await suite.getByRole('link', { name: 'Commencer' }).click();
+  await suite.getByRole('link', { name: 'Ouvrir la fiche' }).click();
   await expect(page).toHaveURL(/#\/theoreme\//);
   await expect(page.getByRole('heading', { level: 1 })).toContainText(titre.split('\n')[0]!.slice(0, 12));
   // L'objectif est conservé après rechargement.

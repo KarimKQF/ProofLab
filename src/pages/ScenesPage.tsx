@@ -4,6 +4,8 @@ import { Link, useParams } from 'react-router-dom';
 import { SCENE_BY_ID, SCENES } from '@/content/scenes';
 import { coursDeLaScene, FAMILLES, famillePrincipale, famillesDe, type FamilleId } from '@/content/matieres';
 import { DICO_BY_ID } from '@/content/dictionnaire';
+import { formesPourScene } from '@/content/formes';
+import { passagesPourScene } from '@/content/lecture';
 import { plateById, plateImage } from '@/content/atlas';
 import { cx, PageHeader } from '@/components/ui';
 import { MathText } from '@/components/Math';
@@ -29,7 +31,7 @@ export function ScenesPage() {
   return (
     <div className="mx-auto max-w-6xl px-5 py-8 md:px-10">
       <PageHeader title="Scènes guidées">
-        Une question, une figure en grand, quelques gestes. Chaque scène prend deux à trois minutes ; {count} sur {SCENES.length} vue{count > 1 ? 's' : ''}.
+        Une question, une figure en grand, quelques gestes. Chaque scène prend deux à trois minutes ; {count} sur {SCENES.length} vue{count > 1 ? 's' : ''}.
       </PageHeader>
       <ol className="mb-6 grid grid-cols-2 gap-x-5 gap-y-2 text-[13.5px] md:grid-cols-4">
         {LECTURE.map(([t, b], i) => (
@@ -85,6 +87,8 @@ export function ScenePage() {
   const next = SCENES[(i + 1) % SCENES.length]!;
   const notions = info.notions.filter((n) => DICO_BY_ID.has(n));
   const plates = (info.plates ?? []).map(plateById).filter((p) => p !== undefined);
+  const formes = formesPourScene(id);
+  const passages = passagesPourScene(id);
   return (
     <div className="mx-auto max-w-[1440px] px-4 py-5 md:px-8" key={id}>
       <header className="mb-4">
@@ -109,6 +113,26 @@ export function ScenePage() {
                   <TermChip key={n} id={n} />
                 ))}
               </div>
+            </div>
+          )}
+          {formes.length > 0 && (
+            <div>
+              <p className="mb-1.5 text-[13px] text-text-3">Dans la galerie de formes</p>
+              <ul className="flex flex-wrap gap-1.5 text-[13px]">
+                {formes.map((f) => (
+                  <li key={f.id}><Link to={`/formes?forme=${f.id}`} className="inline-block rounded-lg border border-line px-2.5 py-1 hover:border-accent hover:text-accent">{f.nom}</Link></li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {passages.length > 0 && (
+            <div data-testid="passages-lies">
+              <p className="mb-1.5 text-[13px] text-text-3">Dans la lecture de l’article</p>
+              <ul className="flex flex-wrap gap-1.5 text-[13px]">
+                {passages.map((p) => (
+                  <li key={p.id}><Link to={`/lecture/${p.id}`} className="inline-block rounded-lg border border-line px-2.5 py-1 hover:border-accent hover:text-accent"><MathText text={p.titre} /></Link></li>
+                ))}
+              </ul>
             </div>
           )}
           {plates.length > 0 && (

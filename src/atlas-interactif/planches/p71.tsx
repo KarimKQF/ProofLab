@@ -26,7 +26,7 @@ export default function P71() {
         <ClippedCurve points={xs.map((x) => [x, 0.6 + bump(x, 1.2)])} domain={D} color={C.teal} width={1.4} dash="5 4" />
         <ClippedCurve points={xs.map((x) => [x, h(x)])} domain={D} color={C.orange} width={2.2} />
       </Plot>
-      <Caption>Fond plat : le profil translaté reste dans la même situation.</Caption>
+      <Caption>Fond plat : le profil translaté reste dans la même situation.</Caption>
     </div>
   );
   const surf = (x: number) => zb(x) + h(x);
@@ -37,7 +37,7 @@ export default function P71() {
         <Poly points={[[0, 0], ...xs.map((x) => [x, zb(x)] as [number, number]), [4, 0]]} fill={C.orange} opacity={0.35} stroke={C.orange} />
         <ClippedCurve points={xs.map((x) => [x, surf(x)])} domain={D} color={C.teal} width={2.2} />
       </Plot>
-      <Caption>Fond fixe : en translatant l’eau, on la déplace par rapport à l’obstacle.</Caption>
+      <Caption>Fond fixe : en translatant l’eau, on la déplace par rapport à l’obstacle.</Caption>
     </div>
   );
   const source = simpson((x) => G * h(x) * zbp(x), 0, 4, 400);

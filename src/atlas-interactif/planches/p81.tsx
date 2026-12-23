@@ -63,7 +63,7 @@ export default function P81() {
   };
   const cam: [number, number, number] = [5.2, -5.6, 3.4];
   const sphere = (r: number, color: string, label: string) => (
-    <Scene3D label={label} camera={cam} height={280} labels={[{ id: 'aire', p: [0, 0, -r - 0.55], text: `K = ${f2(1 / (r * r), 3)}`, color }]}>
+    <Scene3D label={label} camera={cam} height={280} labels={[{ id: 'aire', p: [0, 0, -r - 0.95], text: `K = ${f2(1 / (r * r), 3)}`, color }]}>
       <Globe r={r} color={color} opacity={0.7} />
     </Scene3D>
   );
@@ -94,7 +94,7 @@ export default function P81() {
       controls={
         <>
           <Slider label="Rayon R" value={R} min={0.4} max={1.2} step={0.01} onChange={setR} format={(v) => f2(v)} />
-          <Slider label="Ellipsoïde : demi-axe a" value={a} min={0.4} max={2.2} step={0.01} onChange={setA} format={(v) => f2(v)} />
+          <Slider label="Ellipsoïde : demi-axe $a$" value={a} min={0.4} max={2.2} step={0.01} onChange={setA} format={(v) => f2(v)} />
           <Slider label="Ellipsoïde : demi-axe b" value={b} min={0.4} max={2.2} step={0.01} onChange={setB} format={(v) => f2(v)} />
           <Slider label="Ellipsoïde : demi-axe c" value={c} min={0.4} max={2.2} step={0.01} onChange={setC} format={(v) => f2(v)} />
         </>

@@ -9,6 +9,7 @@ import { useEffect, useMemo } from 'react';
 import { BufferAttribute, BufferGeometry, Color, CurvePath, DoubleSide, LineCurve3, Matrix4, Quaternion, TubeGeometry, Vector3 } from 'three';
 import type { Grid } from '@/core/visual-reasoning/sections';
 import { gridX, gridY } from '@/core/visual-reasoning/sections';
+import { useGame } from '@/storage/store';
 import { segmentsFor, useQuality } from './quality';
 
 export type V3 = [number, number, number];
@@ -27,6 +28,12 @@ export const C3 = {
   u: '#9085e9',
 };
 
+/** L'encre neutre `C3.x`, claire sur fond sombre, devient sombre dans le thème clair. */
+function useTeinte(color: string): string {
+  const clair = useGame((s) => s.save.settings.theme) === 'light';
+  return clair && color === C3.x ? C3.xLight : color;
+}
+
 const Y = new Vector3(0, 1, 0);
 
 /** Position, orientation et longueur d'un cylindre allant de a à b. */
@@ -41,11 +48,12 @@ function along(a: readonly number[], b: readonly number[]) {
 
 export function Point3({ p, color, size = 0.11 }: { p: readonly number[]; color: string; size?: number }) {
   const q = useQuality();
+  const teinte = useTeinte(color);
   const seg = segmentsFor(q, 16);
   return (
     <mesh position={v3(p)}>
       <sphereGeometry args={[size, seg, seg]} />
-      <meshStandardMaterial color={color} />
+      <meshStandardMaterial color={teinte} />
     </mesh>
   );
 }
@@ -54,12 +62,13 @@ export function Point3({ p, color, size = 0.11 }: { p: readonly number[]; color:
 export function Segment3({ a, b, color, dashed = false, width = 2 }: { a: readonly number[]; b: readonly number[]; color: string; dashed?: boolean; width?: number }) {
   const r = 0.012 * width;
   const g = useMemo(() => along(a, b), [a, b]);
+  const teinte = useTeinte(color);
   if (g.len < 1e-9) return null;
   if (!dashed) {
     return (
       <mesh position={g.mid} quaternion={g.quat}>
         <cylinderGeometry args={[r, r, g.len, 8]} />
-        <meshBasicMaterial color={color} />
+        <meshBasicMaterial color={teinte} />
       </mesh>
     );
   }
@@ -74,7 +83,7 @@ export function Segment3({ a, b, color, dashed = false, width = 2 }: { a: readon
         return (
           <mesh key={i} position={c} quaternion={g.quat}>
             <cylinderGeometry args={[r, r, Math.min(dash, g.len), 6]} />
-            <meshBasicMaterial color={color} />
+            <meshBasicMaterial color={teinte} />
           </mesh>
         );
       })}
@@ -88,6 +97,7 @@ export function Segment3({ a, b, color, dashed = false, width = 2 }: { a: readon
  */
 export function Arrow3({ a, b, color, width = 1 }: { a: readonly number[]; b: readonly number[]; color: string; width?: number }) {
   const g = useMemo(() => along(a, b), [a, b]);
+  const teinte = useTeinte(color);
   if (g.len < 1e-6) return null;
   const k = width * Math.min(1, Math.max(0.42, g.len / 1.4));
   const head = Math.min(0.24 * k, g.len * 0.4);
@@ -98,7 +108,7 @@ export function Arrow3({ a, b, color, width = 1 }: { a: readonly number[]; b: re
       <Segment3 a={g.A.toArray()} b={shaftEnd.toArray()} color={color} width={1.9 * k} />
       <mesh position={headCenter} quaternion={g.quat}>
         <coneGeometry args={[0.07 * k, head, 18]} />
-        <meshStandardMaterial color={color} roughness={0.55} />
+        <meshStandardMaterial color={teinte} roughness={0.55} />
       </mesh>
     </group>
   );
@@ -230,10 +240,11 @@ export function Polyline3({ points, color, width = 2 }: { points: readonly (read
     return new TubeGeometry(path, Math.max(8, (points.length - 1) * 2), 0.012 * width, 6, false);
   }, [points, width]);
   useEffect(() => () => geometry?.dispose(), [geometry]);
+  const teinte = useTeinte(color);
   if (!geometry) return null;
   return (
     <mesh geometry={geometry}>
-      <meshBasicMaterial color={color} />
+      <meshBasicMaterial color={teinte} />
     </mesh>
   );
 }

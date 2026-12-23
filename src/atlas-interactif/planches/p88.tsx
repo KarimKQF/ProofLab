@@ -35,8 +35,8 @@ export default function P88() {
         <Segment a={[0, 0]} b={[q, p]} color={C.orange} width={1.8} />
         <Arc c={[0, 0]} r={0.35} a0={0} a1={thw} color={C.orange} width={1.4} />
         <Dot x={q} y={p} color={C.orange} r={5} />
-        <Label x={0.42 * Math.cos(thw / 2)} y={0.42 * Math.sin(thw / 2)} text="θ" color={C.orange} size={13} dx={4} italic />
-        <Label x={0} y={-2.15} text="I = (q² + p²)/2" color={C.muted} size={12} anchor="middle" italic />
+        <Label x={0.42 * Math.cos(thw / 2)} y={0.42 * Math.sin(thw / 2)} text="θ" color={C.orange} size={13} dx={4} />
+        <Label x={0} y={-2.15} text="I = (q² + p²)/2" color={C.muted} size={12} anchor="middle" />
       </Plot>
       <Caption>{String.raw`Cercle de rayon $\sqrt{2I}$ ; le point $(q,p)$ tourne dans le sens indirect.`}</Caption>
     </div>
@@ -54,9 +54,9 @@ export default function P88() {
           <Dot key={t0} x={t} y={theta(t0, t)} color={i === 0 ? C.teal : C.orange} r={4.5} />
         ))}
         <Arrow a={[2.3, theta(STARTS[0]!, 2.3) + 0.55]} b={[2.3, theta(STARTS[0]!, 2.3) + 0.08]} color={C.muted} width={1.2} />
-        <Label x={2.3} y={theta(STARTS[0]!, 2.3) + 0.65} text={Math.abs(w - 1) < 1e-9 ? 'θ(t) = θ₀ − t' : `θ(t) = θ₀ − ${f2(w, 2)} t`} color={C.teal} size={12} anchor="middle" italic />
+        <Label x={2.3} y={theta(STARTS[0]!, 2.3) + 0.65} text={Math.abs(w - 1) < 1e-9 ? 'θ(t) = θ₀ − t' : `θ(t) = θ₀ − ${f2(w, 2)} t`} color={C.teal} size={12} anchor="middle" />
       </Plot>
-      <Caption>Angle déplié sur la droite : deux départs sur le même niveau donnent deux droites parallèles.</Caption>
+      <Caption>Angle déplié sur la droite : deux départs sur le même niveau donnent deux droites parallèles.</Caption>
     </div>
   );
   return (

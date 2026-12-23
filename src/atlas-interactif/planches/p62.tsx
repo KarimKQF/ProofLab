@@ -6,6 +6,7 @@
 import { useState } from 'react';
 import { PlateScene } from '../PlateScene';
 import { Arrow, C, Caption, DraggablePoint, f2, Plot, Poly, Segment } from '../kit2d';
+import { MathText } from '@/components/Math';
 
 const DOM: [number, number, number, number] = [-1.8, 1.8, -1.8, 1.8];
 
@@ -50,7 +51,7 @@ export default function P62() {
         { title: 'La 2-forme lit l’aire orientée', render: () => area },
       ]}
       identity={String.raw`$\theta_{(q,p)}(V)=p\big(d\pi(V)\big)$, $\quad\omega=-d\theta=\sum_idq^i\wedge dp_i$.`}
-      controls={<p className="text-[13px] text-text-2">Déplace le point (q, p), l’extrémité de V, puis les vecteurs V et W du second panneau.</p>}
+      controls={<p className="text-[13px] text-text-2"><MathText text="Déplace le point (q, p), l’extrémité de V, puis les vecteurs V et W du second panneau." /></p>}
       observations={[
         { id: 'vertical', text: String.raw`Rends $V$ vertical (dans la fibre) : $d\pi(V)=0$ et $\theta(V)=0$.`, done: Math.abs(Vq) < 0.03 },
         { id: 'p-nul', text: String.raw`Place le point sur $p=0$ : $\theta$ s'annule sur tout vecteur.`, done: Math.abs(pt[1]) < 0.03 },

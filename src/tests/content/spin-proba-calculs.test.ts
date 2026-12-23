@@ -328,6 +328,54 @@ const RHO = Math.asinh(3 / 4);
 /** Courbure moyenne de la sphère géodésique hyperbolique : dérivée logarithmique de son aire. */
 const HhypSphere = d((r) => Math.log(4 * Math.PI * Math.sinh(r) ** 2), RHO);
 
+/** Espérance de f(G) pour G gaussienne centrée de variance v. */
+const gaussien = (f: (x: number) => number, v = 1): number => {
+  const s = Math.sqrt(v);
+  return quad((x) => (f(s * x) * Math.exp(-0.5 * x * x)) / Math.sqrt(2 * Math.PI), -14, 14, 160);
+};
+/** Double intégrale de min(s,t) sur [0,T]² : covariance du mouvement brownien. */
+const covBrown = (T: number): number => quad((s) => quad((x) => x, 0, s, 8) + s * (T - s), 0, T, 12);
+/** Variance de Σ poids(t)·accroissement : les accroissements sont indépendants. */
+const varianceParAccroissements = (poids: (t: number) => number, T: number, n: number): number =>
+  Array.from({ length: n }, (_, i) => poids(((i + 0.5) * T) / n) ** 2 * (T / n)).reduce((a, b) => a + b, 0);
+/** Écart-type de la fréquence de piles sur n lancers, par énumération de la loi binomiale. */
+const ecartFrequence = (n: number): number => {
+  let logC = -n * Math.log(2);
+  let v = 0;
+  for (let k = 0; k <= n; k++) {
+    v += Math.exp(logC) * (k / n - 0.5) ** 2;
+    logC += Math.log((n - k) / (k + 1));
+  }
+  return Math.sqrt(v);
+};
+/** Marche équilibrée dans ]−a, b[ : probabilité de sortir en b et durée moyenne, par élimination de Gauss. */
+const sortie = (a: number, b: number): [number, number] => {
+  const n = a + b - 1;
+  const resoudre = (second: number[]) => {
+    const c2 = Array<number>(n).fill(0);
+    const d2 = Array<number>(n).fill(0);
+    for (let i = 0; i < n; i++) {
+      const m = 1 + 0.5 * (i ? c2[i - 1]! : 0);
+      c2[i] = -0.5 / m;
+      d2[i] = (second[i]! + 0.5 * (i ? d2[i - 1]! : 0)) / m;
+    }
+    const x = Array<number>(n).fill(0);
+    for (let i = n - 1; i >= 0; i--) x[i] = d2[i]! - (i < n - 1 ? c2[i]! * x[i + 1]! : 0);
+    return x[a - 1]!;
+  };
+  return [resoudre(Array.from({ length: n }, (_, i) => (i === n - 1 ? 0.5 : 0))), resoudre(Array<number>(n).fill(1))];
+};
+/** Solution en temps 1 de v' = f(v), par Runge–Kutta. */
+const rk = (f: (v: number) => number, v0: number, T: number, n = 4000): number => {
+  let v = v0;
+  const h = T / n;
+  for (let i = 0; i < n; i++) {
+    const k1 = f(v), k2 = f(v + (h / 2) * k1), k3 = f(v + (h / 2) * k2), k4 = f(v + h * k3);
+    v += (h / 6) * (k1 + 2 * k2 + 2 * k3 + k4);
+  }
+  return v;
+};
+
 /* ───────────────────── Un recalcul par contrôle ───────────────────── */
 
 const RECOMPUTED: Record<string, () => number[]> = {
@@ -496,6 +544,80 @@ const RECOMPUTED: Record<string, () => number[]> = {
     const E = (k: number) => quad((x) => x ** k * f(x), -14, 14, 160);
     return [E(4) - E(2) ** 2];
   },
+
+  /* Martingales et mouvement brownien */
+  'theoreme-central-limite.facile#ecart': () => [ecartFrequence(400)],
+  'theoreme-central-limite.facile#variant#ecart': () => [ecartFrequence(1600)],
+  // Fonction caractéristique de la loi de Cauchy en 1/100, par quadrature sur 1000 périodes et queue explicite.
+  'ce-tcl-cauchy#ce': () => {
+    const s = 1 / 100;
+    const h = (y: number) => (1 - Math.cos(y)) / (s * s + y * y);
+    let I = quad(h, 0, 0.02, 40) + quad(h, 0.02, 0.2, 40) + quad(h, 0.2, 2 * Math.PI, 40);
+    for (let k = 1; k < 1000; k++) I += quad(h, 2 * Math.PI * k, 2 * Math.PI * (k + 1), 24);
+    const Y = 2 * Math.PI * 1000;
+    I += (Math.PI / 2 - Math.atan(Y / s)) / s - 2 / Y ** 3;
+    return [-100 * Math.log(1 - ((2 * s) / Math.PI) * I)];
+  },
+  'arret-martingales.facile#p': () => [sortie(3, 7)[0]],
+  'arret-martingales.facile#duree': () => [sortie(3, 7)[1]],
+  'arret-martingales.facile#variant#fin': () => sortie(4, 6),
+  'arret-martingales.difficile#variant-closed#0': () => [(4 * 100 ** 2 * ecartFrequence(100) ** 2) / 40 ** 2],
+  // Marche tuée en 1 : position moyenne au moment de l'arrêt, sachant qu'il a eu lieu avant 400 pas.
+  'ce-arret-premier-passage#ce': () => {
+    let loi = new Map<number, number>([[0, 1]]);
+    let [masse, moment] = [0, 0];
+    for (let n = 0; n < 400; n++) {
+      const suite = new Map<number, number>();
+      for (const [x, q] of loi) for (const pas of [-1, 1]) {
+        if (x + pas === 1) { masse += q / 2; moment += (q / 2) * (x + pas); } else suite.set(x + pas, (suite.get(x + pas) ?? 0) + q / 2);
+      }
+      loi = suite;
+    }
+    return [moment / masse];
+  },
+  'variation-brownienne.facile#var': () => [varianceParAccroissements((x) => (x < 1 ? 2 : 1), 3, 300)],
+  'variation-brownienne.facile#variant#fin': () => [varianceParAccroissements((x) => (x < 2 ? 2 : 1), 5, 500)],
+  'ce-variation-lisse#ce': () => [Array.from({ length: 100 }, (_, i) => ((i + 1) / 100 - i / 100) ** 2).reduce((a, b) => a + b, 0)],
+
+  /* Calcul d'Itô */
+  // I = 2B₂ − ∫B et J = (B₂² − 2)/2 : lois du mouvement brownien, sans l'isométrie.
+  'isometrie-ito.facile#valeurs': () => [
+    4 * 2 - 2 * 2 * quad((s) => s, 0, 2) + covBrown(2),
+    gaussien((x) => ((x * x - 2) / 2) ** 2, 2),
+    gaussien((x) => x * ((x * x - 2) / 2), 2),
+  ],
+  // ∫(1−s)dB = ∫B, et ∫B²dB = B₁³/3 − ∫B.
+  'isometrie-ito.facile#variant#fin': () => [covBrown(1), gaussien((x) => x ** 6) / 9 - (2 / 3) * quad((s) => 3 * s, 0, 1) + covBrown(1)],
+  'ce-ito-droite#ce': () => [Array.from({ length: 50 }, (_, i) => (i + 1) / 50 - Math.min((i + 1) / 50, i / 50)).reduce((a, b) => a + b, 0)],
+  'formule-ito.facile#fin': () => [gaussien((x) => x ** 4, 2)],
+  'formule-ito.facile#variant#fin': () => [gaussien((x) => x ** 6, 2)],
+  'formule-ito.intermediaire#variant-closed#0': () => [covBrown(1)],
+  // E ln X d'une loi log-normale, à partir de ses deux premiers moments (deux équations ordinaires).
+  'formule-ito.difficile#taux': () => {
+    const [mu, sigma] = [0.1, 0.2];
+    return [2 * Math.log(rk((v) => mu * v, 1, 1)) - 0.5 * Math.log(rk((v) => (2 * mu + sigma * sigma) * v, 1, 1))];
+  },
+  'formule-ito.difficile#variant-closed#0': () => [rk((v) => 1 - 4 * v, 0, 8)],
+  'ce-ito-carre#ce': () => [gaussien((x) => (x * x) / 2, 2)],
+  'girsanov.facile#valeurs': () => {
+    const [m, v] = moments((x) => Math.exp(2 * x - 2 - 0.5 * x * x), 2 - 12, 2 + 12);
+    return [m!, v! + m! * m!];
+  },
+  'girsanov.facile#variant#fin': () => {
+    const [m, v] = moments((x) => Math.exp(-0.5 * x - 0.5 - (x * x) / 8), -2 - 24, -2 + 24);
+    return [m!, v! + m! * m!];
+  },
+  'ce-girsanov-amplitude#ce': () => [32 * gaussien((x) => (2 * x) ** 2, 1 / 32)],
+  'feynman-kac.facile#val': () => [gaussien((g) => (2 + g) ** 2, 2)],
+  'feynman-kac.facile#variant#fin': () => [gaussien((g) => (2 + g) ** 3, 2)],
+  // ½u″ = −1 aux différences finies : même système que la marche équilibrée.
+  'feynman-kac.intermediaire#variant-closed#0': () => [sortie(30, 70)[1] / 100],
+  // ln E exp(−∫X), pour ∫X gaussienne de moyenne 2x + 1 et de variance ∬min.
+  'feynman-kac.difficile#valeurs': () => {
+    const F = (x: number) => Math.log(gaussien((g) => Math.exp(-(2 * x + quad((s) => 0.5 * s, 0, 2) + g)), covBrown(2)));
+    return [F(0) - F(1), F(0)];
+  },
+  'ce-fk-convexite#ce': () => [Math.log(gaussien((g) => Math.exp(-3 - g), 2))],
 };
 
 /* ───────────────────── Collecte des contrôles ───────────────────── */
@@ -528,7 +650,7 @@ describe('Géométrie spinorielle et probabilités : recalcul indépendant des c
   const found = controles();
 
   it('chaque contrôle a son recalcul, et chaque résultat porte un contrôle', () => {
-    expect(new Set(found.filter((f) => !f.key.startsWith('ce-')).map((f) => f.key.split('.')[0])).size).toBe(14);
+    expect(new Set(found.filter((f) => !f.key.startsWith('ce-')).map((f) => f.key.split('.')[0])).size).toBe(21);
     expect(found.map((f) => f.key).sort()).toEqual(Object.keys(RECOMPUTED).sort());
   });
 

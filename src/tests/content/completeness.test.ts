@@ -23,7 +23,7 @@ describe('Complétude du parcours', () => {
   it('trois exercices par résultat, et le compte attendu dans chaque parcours', () => {
     expect(EXERCISES.length).toBe(THEOREM_CATALOG.length * 3);
     const parPiste = (track: string) => WORLDS.filter((w) => w.track === track).flatMap((w) => THEOREM_CATALOG.filter((t) => t.world === w.n)).length;
-    expect({ analyse: parPiste('analyse'), lie: parPiste('lie'), spin: parPiste('spin'), proba: parPiste('proba') }).toEqual({ analyse: 34, lie: 11, spin: 11, proba: 3 });
+    expect({ analyse: parPiste('analyse'), lie: parPiste('lie'), spin: parPiste('spin'), proba: parPiste('proba') }).toEqual({ analyse: 34, lie: 11, spin: 11, proba: 10 });
   });
 
   it('chaque résultat a au moins une variante jouable en examen', () => {

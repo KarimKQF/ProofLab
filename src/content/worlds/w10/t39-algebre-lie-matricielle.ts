@@ -89,7 +89,7 @@ const facile: Exercise = {
   steps: ['Dériver la contrainte.', 'Égalité par le niveau régulier.', 'Base et dimension.', 'Stabilité par crochet.'],
   commonErrors: [
     { id: 'e-affine', description: 'Décrire l’algèbre comme I + {antisymétriques}.', concept: 'lie-espace-tangent' },
-    { id: 'e-inclusion', description: 'Se contenter de l’inclusion T_I ⊂ so(3) sans l’égalité.', concept: 'lie-algebre-tangente' },
+    { id: 'e-inclusion', description: t`Se contenter de l’inclusion de l’espace tangent dans $\mathfrak{so}(3)$, sans l’égalité.`, concept: 'lie-algebre-tangente' },
   ],
   hints: [
     t`Dérive $Q(t)^{\mathsf T}Q(t)=I$ par la règle du produit, puis pose $t=0$.`,
@@ -359,7 +359,7 @@ const mod: TheoremModule = {
     proofOutline: [
       'Dériver les contraintes globales le long d’une courbe issue de I donne une inclusion ; le niveau régulier donne l’égalité.',
       t`Le champ invariant à gauche associé à $A$ est $Q\mapsto QA$ ; le calcul $[A^L,B^L](Q)=Q(AB-BA)$ identifie le crochet au commutateur.`,
-      'Les champs invariants associés à T_IH restent tangents au sous-groupe H : leur crochet aussi.',
+      t`Les champs invariants associés à $T_IH$ restent tangents au sous-groupe $H$ : leur crochet aussi.`,
     ],
     warnings: [
       'L’algèbre de Lie est un sous-espace vectoriel, pas le translaté I + 𝔤.',

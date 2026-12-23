@@ -29,12 +29,12 @@ function Balance({ interieur, bord, impossible }: { interieur: number; bord: num
         {Math.abs(v) > 1e-9 && <Poly points={[[x - 0.5, fond], [x + 0.5, fond], [x + 0.5, top], [x - 0.5, top]]} fill={neg ? RESULTAT : color} opacity={0.8} />}
         <Segment a={[x - 0.95, fond]} b={[x + 0.95, fond]} color="var(--text-2)" width={3} />
         <Label x={x} y={fond} text={val} anchor="middle" dy={neg ? 32 : 19} size={15} />
-        <Label x={x} y={-0.55} text={nom} anchor="middle" size={13} color="var(--text-2)" />
+        <Label x={x} y={-0.95} text={nom} anchor="middle" size={13} color="var(--text-2)" />
       </g>
     );
   };
   return (
-    <Plot xDomain={[-3.4, 3.4]} yDomain={[-0.8, 3.4]} width={400} height={400} padding={6} grid={false} ariaLabel={`Balance : intérieur ${f2(interieur)}, bord ${f2(bord)}.${impossible ? ' Équilibre impossible.' : ''}`}>
+    <Plot xDomain={[-3.4, 3.4]} yDomain={[-1.05, 3.4]} width={400} height={400} padding={6} grid={false} ariaLabel={`Balance : intérieur ${f2(interieur)}, bord ${f2(bord)}.${impossible ? ' Équilibre impossible.' : ''}`}>
       <Segment a={[0, -0.1]} b={[0, 2.55]} color="var(--text-3)" width={4} />
       <Segment a={[-0.7, -0.1]} b={[0.7, -0.1]} color="var(--text-3)" width={4} />
       <Segment a={L} b={R} color="var(--text-2)" width={4} />
@@ -66,7 +66,7 @@ export default function BalanceReilly() {
     <GuidedScene
       id="balance-reilly"
       figure={
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid grid-cols-2 gap-2 md:gap-3">
           <Cadre titre={essai === null ? 'Le spineur dans le disque' : 'Un disque dont on suppose le premier niveau'}>
             <Plot xDomain={[-1.45, 1.45]} yDomain={[-1.6, 1.3]} width={400} height={400} padding={6} grid={false} ariaLabel={essai === null ? `Spineur z puissance ${k} dans le disque unité.` : 'Disque unité.'}>
               <Circle c={[0, 0]} r={1} color="none" fill={OBJET} />
@@ -78,7 +78,7 @@ export default function BalanceReilly() {
                   return <Arrow key={`${x},${y}`} a={[x, y]} b={[x + m * Math.cos(k * a), y + m * Math.sin(k * a)]} color={r > 0.9 ? BORD : OBJET} width={r > 0.9 ? 2.4 : 1.8} />;
                 })}
               <Circle c={[0, 0]} r={1} color={BORD} width={3} />
-              <Label x={0} y={-1.49} text={essai === null ? 'bord de courbure moyenne H = 1' : `λ supposé : ${f2(lam)}`} anchor="middle" color="var(--text-2)" />
+              <Label x={0} y={-1.49} text={essai === null ? 'sur le bord, H = 1' : `λ supposé : ${f2(lam)}`} anchor="middle" color="var(--text-2)" />
             </Plot>
           </Cadre>
           <Cadre titre="Les deux côtés de la formule">

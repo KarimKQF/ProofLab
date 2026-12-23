@@ -408,7 +408,7 @@ export const PROBABILITES: DicoEntry[] = [
       { kind: 'attention', text: t`Il dit la forme des fluctuations à l'échelle $1/\sqrt n$. Il ne dit pas que les $X_i$ deviennent gaussiens.` },
     ],
     prerequisites: ['convergence-loi', 'fonction-caracteristique-loi', 'variance'],
-    related: ['resultat-grands-nombres', 'loi-normale', 'intervalle-confiance'],
+    related: ['resultat-theoreme-central-limite', 'resultat-grands-nombres', 'loi-normale', 'intervalle-confiance'],
   },
   {
     id: 'loi-normale',

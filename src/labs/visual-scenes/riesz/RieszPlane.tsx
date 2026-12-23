@@ -7,6 +7,7 @@ import { useMemo } from 'react';
 import { levelLine, unitEllipse } from '@/core/visual-reasoning/riesz-scene';
 import { matVec, scale, type Mat, type Vec } from '@/core/visual-reasoning/linalg';
 import { Dot, DraggablePoint, Plot, Segment, usePlot } from '@/labs/kit';
+import { MathText } from '@/components/Math';
 
 export const RX: [number, number] = [-5, 5];
 /** Repère isotrope : (480 − 68) / 7,2 = (640 − 68) / 10 pixels par unité. */
@@ -94,11 +95,11 @@ export function RieszPlaneFigure({
 export function RieszLegend() {
   return (
     <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-text-3">
-      <span style={{ color: 'var(--st-hyp)' }}>— boule unité de ‖·‖_G</span>
-      <span>– – noyau de ℓ ; ··· lignes ℓ = k‖ℓ‖</span>
-      <span style={{ color: 'var(--st-access)' }}>··· ℓ = ‖ℓ‖, tangente en w/‖w‖_G</span>
-      <span style={{ color: 'var(--st-proved)' }}>→ vecteur de Riesz w</span>
-      <span style={{ color: 'var(--div-pos)' }}>→ solution de Lax–Milgram u</span>
+      <span style={{ color: 'var(--st-hyp)' }}><MathText text="— boule unité de ‖·‖_G" /></span>
+      <span><MathText text="– – noyau de ℓ ; ··· lignes ℓ = k‖ℓ‖" /></span>
+      <span style={{ color: 'var(--st-access)' }}><MathText text="··· ℓ = ‖ℓ‖, tangente en w/‖w‖_G" /></span>
+      <span style={{ color: 'var(--st-proved)' }}><MathText text="→ vecteur de Riesz w" /></span>
+      <span style={{ color: 'var(--div-pos)' }}><MathText text="→ solution de Lax–Milgram u" /></span>
     </div>
   );
 }

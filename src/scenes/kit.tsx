@@ -87,11 +87,14 @@ export function Reglage({
 export function Cadre({ children, titre, className }: { children: ReactNode; titre?: string; className?: string }) {
   return (
     <figure className={cx('min-w-0 rounded-2xl border border-line bg-surface p-3', className)} data-panel={titre ?? 'figure'}>
-      {titre && <figcaption className="mb-1 px-1 text-[13px] text-text-2">{titre}</figcaption>}
+      {titre && <figcaption className="mb-1 px-1 text-[13px] text-text-2"><MathText text={titre} /></figcaption>}
       {children}
     </figure>
   );
 }
+
+/** Formule sur plusieurs lignes, coupée là où elle se lit bien. */
+export const lignes = (...tex: string[]): string => `\\begin{gathered}${tex.join('\\\\[4pt]')}\\end{gathered}`;
 
 /** Droite des valeurs propres : valeurs permises en bleu, valeur essayée en orange. */
 export function Spectre({ titre, valeurs, essai, rayon, ok, marque }: { titre: string; valeurs: number[]; essai: number; rayon: number; ok: boolean; marque?: { x: number; text: string } }) {
@@ -119,10 +122,10 @@ export function Spectre({ titre, valeurs, essai, rayon, ok, marque }: { titre: s
 }
 
 /** Toile 3D d'une scène : hauteur commune, sans axes. */
-export function Toile3D({ label, labels, camera, view, children, hauteur = 'var(--h-scene)' }: { label: string; labels?: Label3[]; camera: [number, number, number]; view?: readonly [number, number, number]; children: ReactNode; hauteur?: string }) {
+export function Toile3D({ label, labels, camera, view, children, hauteur = 'var(--h-scene)', etroit, outils }: { label: string; labels?: Label3[]; camera: [number, number, number]; view?: readonly [number, number, number]; children: ReactNode; hauteur?: string; etroit?: number; outils?: boolean }) {
   return (
     <Scene3DGate fallback={<p className="rounded-2xl border border-line bg-surface p-6 text-[14px] text-text-2">Cette scène est en 3D et ce navigateur ne propose pas WebGL. Le guide reste lisible à droite, avec les valeurs exactes.</p>}>
-      <Canvas3D label={label} labels={labels} height={hauteur} camera={camera} view={view} showAxes={false}>
+      <Canvas3D label={label} labels={labels} height={hauteur} camera={camera} view={view} showAxes={false} etroit={etroit} outils={outils}>
         {children}
       </Canvas3D>
     </Scene3DGate>

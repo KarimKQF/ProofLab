@@ -50,6 +50,37 @@ export const ClosedCheckSchema = z.discriminatedUnion('kind', [
     vars: z.array(z.string()),
     placeholder: z.string().optional(),
   }),
+  /** Formule tapée au clavier (racines, exponentielles, normes, produits scalaires), décidée exactement. */
+  z.object({
+    kind: z.literal('formule'),
+    prompt: Mixed,
+    expected: z.string(),
+    /** Nombres réels de l'énoncé. */
+    vars: z.array(z.string()),
+    /** Ceux qui sont strictement positifs. */
+    positifs: z.array(z.string()).optional(),
+    vecteurs: z.array(z.string()).optional(),
+    formes: z.array(z.object({ nom: z.string(), type: z.enum(['lineaire', 'bilineaire', 'symetrique', 'operateur']) })).optional(),
+    /** Écriture LaTeX des noms, si elle diffère de l'écriture par défaut. */
+    noms: z.record(z.string()).optional(),
+    /** Membre de gauche, en LaTeX : ce que la formule vaut. */
+    gauche: z.string().optional(),
+    /** « i » désigne l'unité imaginaire. */
+    complexe: z.boolean().optional(),
+    /** Écritures justes mais qui ne font que recopier l'énoncé (« scal » : tout produit scalaire). */
+    evite: z.array(z.object({ motif: z.string(), message: Mixed })).optional(),
+    /** Réponses fausses classiques, et ce qu'elles oublient. */
+    pieges: z
+      .array(
+        z.object({
+          valeur: z.string(),
+          message: Mixed,
+          /** Réponse vraie, mais qui n'est pas celle que la preuve utilise. */
+          juste: z.boolean().optional(),
+        }),
+      )
+      .optional(),
+  }),
   z.object({
     kind: z.literal('matrix-spd'),
     prompt: Mixed,

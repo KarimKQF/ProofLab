@@ -149,11 +149,47 @@ body {
   font-size: 1.05em;
 }
 
-.katex-display {
-  margin: 0.7em 0;
+/* Lettre isolée d'un texte (« si X et Y… ») : même dessin et même corps que dans une formule. */
+.lettre {
+  font: italic 1.05em KaTeX_Math, 'Times New Roman', serif;
+  line-height: 1;
+}
+/* Les capitales grecques restent droites, comme dans les formules. */
+.lettre-droite {
+  font: normal 1.05em KaTeX_Main, 'Times New Roman', serif;
+  line-height: 1;
+}
+/* ℝ, 𝒟, 𝔤 : KaTeX range ces dessins sous la lettre ordinaire. */
+.lettre-double {
+  font: normal 1.05em KaTeX_AMS, serif;
+  line-height: 1;
+}
+.lettre-ronde {
+  font: normal 1.05em KaTeX_Caligraphic, serif;
+  line-height: 1;
+}
+.lettre-gothique {
+  font: normal 1.05em KaTeX_Fraktur, serif;
+  line-height: 1;
+}
+
+/* Formule centrée : ses morceaux se suivent, et passent à la ligne un par un sur un écran étroit. */
+.formule-bloc {
+  display: block;
+  margin: 0.6em 0;
   overflow-x: auto;
   overflow-y: hidden;
   padding: 2px 0;
+  text-align: center;
+}
+
+.morceau {
+  display: inline-block;
+  max-width: 100%;
+}
+
+.morceau .base {
+  margin-block: 0.16em;
 }
 
 .prose-math p {
@@ -188,6 +224,11 @@ body {
 }
 
 .tabular {
+  font-variant-numeric: tabular-nums;
+}
+/* Graduations des axes. */
+.chiffres {
+  font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
 
@@ -278,6 +319,7 @@ input[type='range'] {
   background: radial-gradient(120% 100% at 50% 32%, var(--fond-3d-1) 0%, var(--fond-3d-2) 100%);
 }
 .etiquette-3d {
+  font: 500 15px var(--font-serif);
   text-shadow:
     0 0 3px var(--fond-3d-2),
     0 0 3px var(--fond-3d-2),
@@ -400,6 +442,12 @@ input[type='range'] {
 /* Scènes guidées : la figure prend la hauteur utile de l'écran. */
 .scene-figure {
   --h-scene: min(66vh, 640px);
+  /* Figure 3D accompagnée d'un graphique dessous, ou de cartes à côté. */
+  --h-moyenne: min(50vh, 480px);
+  --h-basse: min(44vh, 420px);
+  /* Atelier de la galerie : vignettes et outils au-dessus, réglages dessous. */
+  --h-atelier: min(54vh, 560px);
+  --h-haute: clamp(260px, 68vh, 672px);
 }
 .scene-figure svg[role='img'] {
   display: block;
@@ -408,5 +456,249 @@ input[type='range'] {
 @media (max-width: 1023px) {
   .scene-figure {
     --h-scene: 46vh;
+  }
+}
+/* Galerie : les outils tiennent sur une ligne, qui défile au doigt. */
+@media (max-width: 767px) {
+  .atelier-outils > div {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: -16px;
+    padding: 0 16px 4px;
+  }
+  .atelier-outils button {
+    flex-shrink: 0;
+  }
+}
+/* Téléphone : pendant un geste, les réglages restent collés au bas de l'écran, la figure visible
+   au-dessus. Le panneau reprend sa place dans la page dès qu'on descend jusqu'à lui. */
+@media (max-width: 767px) {
+  .scene-figure {
+    --h-scene: 42vh;
+    --h-moyenne: 29vh;
+    --h-basse: 26vh;
+    --h-atelier: 34vh;
+    --h-haute: 38vh;
+    scroll-margin-top: 96px;
+  }
+  .scene-grille {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .scene-panneau[data-tiroir] {
+    position: sticky;
+    bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+    z-index: 20;
+    margin-inline: -8px;
+    background: var(--bg);
+    border-radius: 18px 18px 0 0;
+  }
+  .scene-panneau[data-tiroir] > div:first-child {
+    max-height: 50vh;
+    overflow-y: auto;
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -12px 28px rgb(0 0 0 / 0.28);
+  }
+  /* Tiroir ramassé : la figure garde la place, et « Suivant » ne sort jamais de l'écran. */
+  .scene-panneau[data-tiroir='geste'] .scene-etapes {
+    padding: 8px 16px 0;
+  }
+  .scene-panneau[data-tiroir='geste'] .scene-corps {
+    padding: 4px 16px 0;
+  }
+  .scene-panneau[data-tiroir='geste'] .scene-numero {
+    display: none;
+  }
+  .scene-panneau[data-tiroir='geste'] .scene-consigne {
+    margin-top: 0;
+    font-size: 17px;
+  }
+  .scene-panneau[data-tiroir='geste'] .scene-reglages {
+    margin-top: 8px;
+    padding: 10px 12px;
+  }
+  .scene-panneau[data-tiroir='geste'] .scene-vu {
+    margin-top: 8px;
+    padding: 9px 12px;
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+  .scene-panneau[data-tiroir='geste'] .scene-pied {
+    position: sticky;
+    bottom: 0;
+    margin: 0 -16px;
+    padding: 8px 16px;
+    background: var(--surface);
+  }
+  .scene-panneau[data-tiroir='geste'] > button {
+    display: none;
+  }
+}
+
+/* Figure d'une preuve sur un écran étroit : un tiroir au bas de l'écran, la ligne en cours visible
+   au-dessus ; et un bouton pour le tirer quand la figure est sortie de l'écran. */
+.tiroir-figure {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 40;
+  max-height: 62vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  border-top: 1px solid var(--line-strong);
+  border-radius: 18px 18px 0 0;
+  background: var(--surface);
+  box-shadow: 0 -14px 34px rgb(0 0 0 / 0.34);
+  animation: monter 0.24s ease-out both;
+  --h-panneau: min(30vh, 280px);
+}
+@keyframes monter {
+  from {
+    transform: translateY(36%);
+    opacity: 0.4;
+  }
+}
+.pilule-figure {
+  position: fixed;
+  right: 14px;
+  bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+  z-index: 35;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: 0 6px 20px -6px rgb(0 0 0 / 0.5);
+}
+.pilule-figure[data-refute='true'] {
+  border-color: var(--st-invalid);
+}
+[data-ligne-preuve] {
+  scroll-margin-top: 106px;
+}
+@media (min-width: 768px) {
+  .tiroir-figure {
+    left: 68px;
+  }
+  .pilule-figure {
+    bottom: 18px;
+  }
+  [data-ligne-preuve] {
+    scroll-margin-top: 18px;
+  }
+}
+@media (min-width: 1030px) {
+  .pilule-figure {
+    display: none;
+  }
+}
+
+/* Lecture guidée d'un article : plan, passage, figure. Sur un écran étroit, la figure vient juste
+   après l'idée ; sur un grand écran, elle reste visible pendant qu'on lit. */
+.lecture {
+  --h-lecture: min(44vh, 400px);
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.lecture-plan {
+  display: none;
+}
+.lecture-corps {
+  display: grid;
+  gap: 22px 38px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'tete' 'figure' 'suite';
+}
+.lecture-tete {
+  grid-area: tete;
+  min-width: 0;
+}
+.lecture-figure {
+  grid-area: figure;
+  min-width: 0;
+}
+.lecture-suite {
+  grid-area: suite;
+  min-width: 0;
+}
+@media (min-width: 1024px) {
+  .lecture-corps {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: 'tete figure' 'suite figure';
+  }
+  .lecture-figure {
+    position: sticky;
+    top: 18px;
+    align-self: start;
+    max-height: calc(100vh - 36px);
+    overflow-y: auto;
+    border-radius: 16px;
+  }
+}
+@media (min-width: 1240px) {
+  .lecture {
+    grid-template-columns: 212px minmax(0, 1fr);
+    gap: 34px;
+  }
+  .lecture-plan {
+    display: block;
+    position: sticky;
+    top: 20px;
+    align-self: start;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+  }
+  .lecture-plan-replie {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .lecture {
+    --h-lecture: 36vh;
+  }
+}
+/* Les cinq étapes de l'article : en ligne sur ordinateur, l'une sous l'autre sur téléphone. */
+.lecture-fil {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+}
+.lecture-fil > li {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  min-width: 0;
+}
+.lecture-fil > li > a {
+  flex: 1 1 0;
+  align-self: stretch;
+  min-width: 0;
+}
+.lecture-fil > li > svg {
+  width: 26px;
+  height: 12px;
+  margin: 0 5px;
+  flex-shrink: 0;
+}
+@media (max-width: 1023px) {
+  .lecture-fil,
+  .lecture-fil > li {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .lecture-fil > li > svg {
+    align-self: center;
+    margin: 9px 0;
+    transform: rotate(90deg);
   }
 }

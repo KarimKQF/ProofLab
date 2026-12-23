@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Button, cx, SectionTitle } from '@/components/ui';
-import { Prose } from '@/components/Math';
+import { MathText, Prose } from '@/components/Math';
 import type { SceneExplanations } from '@/core/visual-reasoning/types';
 
 export interface StudioView {
@@ -143,7 +143,7 @@ export function MathViewStudio({
                 active.includes(v.id) ? 'border-accent text-text bg-surface-3' : 'border-line text-text-2 hover:bg-surface-2',
               )}
             >
-              {v.title}
+              <MathText text={v.title} />
             </button>
           ))}
         </div>
@@ -170,7 +170,7 @@ export function MathViewStudio({
           <div key={v.id} className="contents">
             <div className="@container min-w-0 lg:px-2" style={{ flexBasis: full ? '100%' : `${(widths[i] ?? 1 / shown.length) * 100}%`, flexGrow: 0, flexShrink: 1 }} data-view={v.id}>
               <div className="mb-1.5 flex items-center justify-between gap-2">
-                <SectionTitle>{v.title}</SectionTitle>
+                <SectionTitle><MathText text={v.title} /></SectionTitle>
                 {!full && (
                   <button type="button" className="tabular text-[12px] text-text-3 hover:text-text-2 underline cursor-pointer" onClick={() => setFull(v.id)} aria-label={`Agrandir la vue ${v.title}`}>
                     Plein écran

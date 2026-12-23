@@ -9,6 +9,7 @@ import { useState } from 'react';
 import { PlateScene } from '../PlateScene';
 import { C, Caption, Choice, ClippedCurve, Dot, f2, Label, Plot, Segment, Slider } from '../kit2d';
 import { linspace, simpson, TAU } from '../math';
+import { MathText } from '@/components/Math';
 
 const chi = (m: number, t: number) => {
   let s = 0;
@@ -69,7 +70,7 @@ export default function P83() {
           <Slider label="Fréquence k (vert)" value={k1} min={0} max={6} step={1} onChange={setK1} format={(v) => String(v)} />
           <Slider label="Fréquence l (orange)" value={k2} min={0} max={6} step={1} onChange={setK2} format={(v) => String(v)} />
           <div>
-            <p className="mb-1.5 text-[13px] text-text-2">Degré m de la représentation de SU(2)</p>
+            <p className="mb-1.5 text-[13px] text-text-2"><MathText text="Degré m de la représentation de SU(2)" /></p>
             <Choice options={[0, 1, 2, 3, 4, 5, 6].map((j) => ({ id: j, label: `m = ${j}` }))} value={m} onChange={setM} name="Degré m" />
           </div>
         </>

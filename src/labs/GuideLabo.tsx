@@ -61,7 +61,7 @@ export function GuideLabo({ id, gestes = GUIDES_LABOS[id], className }: { id: st
         <span className="flex gap-2">
           {index > 0 && <Button variant="ghost" onClick={() => aller(index - 1)}>Retour</Button>}
           {!vu ? (
-            <Button variant="primary" onClick={() => setVu(true)}>C’est fait, que voir ?</Button>
+            <Button variant="primary" onClick={() => setVu(true)}>C’est fait, que voir ?</Button>
           ) : dernier ? (
             <Button variant="primary" onClick={() => fermer(true)}>Explorer librement</Button>
           ) : (

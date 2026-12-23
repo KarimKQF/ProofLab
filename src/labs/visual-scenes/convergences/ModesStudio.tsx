@@ -73,7 +73,7 @@ export function ModesStudio() {
         <Dot x={x0} y={Math.max(-yHi, Math.min(yHi, ex.evaluate(n, x0)))} r={4} color="var(--st-miss)" />
       </Plot>
       <p className="mt-1 text-[12.5px] text-text-3">
-        Trait : uₙ pour n = {n}. Tirets : limite candidate <MathText text={`$${ex.candidate}$`} />. {ex.sup(n) > 20 ? 'Hauteur tronquée à l’affichage.' : ''}
+        <MathText text="Trait : uₙ pour n =" /> {n}. Tirets : limite candidate <MathText text={`$${ex.candidate}$`} />. {ex.sup(n) > 20 ? 'Hauteur tronquée à l’affichage.' : ''}
       </p>
     </div>
   );
@@ -86,7 +86,7 @@ export function ModesStudio() {
         <SeriesPlot title={String.raw`$\mu\{|u_k-u|>\varepsilon\}$ (mesure)`} values={ks.map((k) => ex.measureAbove(k, eps))} color="var(--st-proved)" yMax={1} ariaLabel="Mesure de l’ensemble où l’écart dépasse epsilon" />
         <SeriesPlot title={String.raw`$\int_0^1u_k$ (faible, $g=1$)`} values={ks.map((k) => ex.pairing(k))} color="var(--div-pos)" ariaLabel="Intégrale contre la fonction test 1" />
       </div>
-      <Claim status="exact">Chaque point est une formule fermée ; aucune suite finie de points ne démontre une limite.</Claim>
+      <Claim status="exact">Chaque point est une formule fermée ; aucune suite finie de points ne démontre une limite.</Claim>
     </div>
   );
 
@@ -147,7 +147,7 @@ export function ModesStudio() {
           <Scene3DGate fallback={cuts}>
             <Cascade3D ex={ex} n={Math.min(Math.max(n, 6), 24)} x0={x0} theme={theme} />
           </Scene3DGate>
-          <p className="mt-1 text-[12.5px] text-text-3">Chaque courbe est un uₖ (k en profondeur) ; la ligne orange relie les valeurs uₖ(x₀) : c’est la coupe à x fixé. Hauteurs tronquées à l’affichage.</p>
+          <p className="mt-1 text-[12.5px] text-text-3"><MathText text="Chaque courbe est un uₖ (k en profondeur) ; la ligne orange relie les valeurs uₖ(x₀) : c’est la coupe à x fixé. Hauteurs tronquées à l’affichage." /></p>
         </div>
       ),
     },

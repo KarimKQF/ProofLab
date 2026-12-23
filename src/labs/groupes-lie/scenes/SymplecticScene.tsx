@@ -61,7 +61,7 @@ export function SymplecticScene() {
             <span style={{ color: color(id) }}>━</span> {label(id)}
           </span>
         ))}
-        <span>Pointillé : disque initial ; contours colorés : son image après N pas.</span>
+        <span><MathText text="Pointillé : disque initial ; contours colorés : son image après N pas." /></span>
       </p>
     </div>
   );
@@ -73,8 +73,8 @@ export function SymplecticScene() {
           <tr className="text-left text-text-3">
             <th className="font-normal py-1">Schéma</th>
             <th className="font-normal">det d’un pas</th>
-            <th className="font-normal">Aire après N pas</th>
-            <th className="font-normal">Dérive max de H</th>
+            <th className="font-normal"><MathText text="Aire après N pas" /></th>
+            <th className="font-normal"><MathText text="Dérive max de H" /></th>
           </tr>
         </thead>
         <tbody>

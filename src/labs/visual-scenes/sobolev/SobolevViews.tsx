@@ -92,7 +92,7 @@ export function LevelMap({ grid, state, grad, highlight }: { grid: Grid; state: 
         )}
       </Plot>
       <p className="mt-1 text-[12.5px] text-text-3">
-        Courbes de niveau tracées par « marching squares » (écart O(h²) à la vraie courbe) ; la flèche indique la direction du gradient exact, orthogonale à la courbe de niveau passant par le point.
+        <MathText text="Courbes de niveau tracées par « marching squares » (écart O(h²) à la vraie courbe) ; la flèche indique la direction du gradient exact, orthogonale à la courbe de niveau passant par le point." />
       </p>
     </div>
   );
@@ -142,9 +142,9 @@ export function CutsView({ u, state, cap }: { u: (x: number, y: number) => numbe
           {der.xs.map((x, i) => (Number.isFinite(der.approx[i]!) ? <Dot key={i} x={x} y={Math.max(-8, Math.min(8, der.approx[i]!))} r={2.2} color="var(--div-pos)" /> : null))}
         </Plot>
         <p className="mt-1 text-[12.5px] text-text-2" data-testid="fd-error">
-          Écart maximal sur la coupe : {fmt(der.maxError, 6)} (h = {fmt(state.h, 6)}).
+          Écart maximal sur la coupe : {fmt(der.maxError, 6)} <MathText text="(h =" /> {fmt(state.h, 6)}).
         </p>
-        <Claim status="numerique">Différences centrées : erreur O(h²) là où u est régulière ; aucune garantie près d’une singularité.</Claim>
+        <Claim status="numerique"><MathText text="Différences centrées : erreur O(h²) là où u est régulière ; aucune garantie près d’une singularité." /></Claim>
       </figure>
     </div>
   );
@@ -171,7 +171,7 @@ export function TraceView({ state, highlight, onHighlight }: { state: SobolevSta
             className="rounded border px-2 py-0.5 tabular text-[12px] cursor-pointer"
             style={{ borderColor: SIDE_COLOR[sd.id], color: SIDE_COLOR[sd.id], background: highlight === sd.id ? 'var(--surface-3)' : undefined }}
           >
-            {sd.label}
+            <MathText text={sd.label} />
           </button>
         ))}
       </div>
@@ -184,12 +184,12 @@ export function TraceView({ state, highlight, onHighlight }: { state: SobolevSta
         ))}
       </Plot>
       <p className="text-[12.5px] text-text-2">
-        Bord parcouru dans le sens direct : bas (σ ∈ [0, 1]), droite, haut, gauche. Traits : formule exacte de γu. Points : valeurs de u + t·u₀ sur le bord — écart maximal {fmt(maxGap, 12)}.
+        <MathText text="Bord parcouru dans le sens direct : bas (σ ∈ [0, 1]), droite, haut, gauche. Traits : formule exacte de γu. Points : valeurs de u + t·u₀ sur le bord — écart maximal" /> {fmt(maxGap, 12)}.
       </p>
       <p className="text-[12.5px] text-text-2">
         <MathText text={String.raw`Ajouter $t\,u_0$ avec $u_0\in H^1_0(\Omega)$ ne change pas la trace : $\gamma(u+tu_0)=\gamma u$. Réciproquement, deux fonctions de $H^1$ de même trace diffèrent d'un élément de $\ker\gamma=H^1_0(\Omega)$ : c'est le principe du relèvement d'une donnée de Dirichlet.`} />
       </p>
-      <Claim status="exact">Trace en formule fermée (fonctions continues jusqu’au bord : γu est la restriction).</Claim>
+      <Claim status="exact">Trace en formule fermée (fonctions continues jusqu’au bord : γu est la restriction).</Claim>
     </div>
   );
 }
@@ -203,11 +203,11 @@ export function CompareTable({ current }: { current: string }) {
         <thead>
           <tr className="text-left text-text-3">
             <th className="font-normal pr-2">Fonction</th>
-            <th className="font-normal pr-2">H¹</th>
-            <th className="font-normal pr-2">H²</th>
-            <th className="font-normal pr-2">H¹₀</th>
+            <th className="font-normal pr-2"><MathText text="H¹" /></th>
+            <th className="font-normal pr-2"><MathText text="H²" /></th>
+            <th className="font-normal pr-2"><MathText text="H¹₀" /></th>
             <th className="font-normal pr-2">bornée</th>
-            <th className="font-normal">‖∇u‖²</th>
+            <th className="font-normal"><MathText text="‖∇u‖²" /></th>
           </tr>
         </thead>
         <tbody>

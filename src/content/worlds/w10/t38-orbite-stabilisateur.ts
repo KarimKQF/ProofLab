@@ -221,9 +221,9 @@ const intermediaire: Exercise = {
 **Équivalence clé.** $g\cdot x=h\cdot x\iff(h^{-1}g)\cdot x=x\iff h^{-1}g\in G_x\iff gG_x=hG_x$.
 
 **Bijection.** Le sens « $\Leftarrow$ » montre que $gG_x\mapsto g\cdot x$ est bien définie, le sens « $\Rightarrow$ » qu'elle est injective ; elle est surjective par définition de l'orbite.`,
-  steps: ['Sous-groupe.', 'Fermeture par continuité.', 'Équivalence g·x = h·x ⟺ h⁻¹g ∈ G_x.', 'Bonne définition, injectivité, surjectivité.'],
+  steps: ['Sous-groupe.', 'Fermeture par continuité.', t`Équivalence $g\cdot x=h\cdot x\iff h^{-1}g\in G_x$.`, 'Bonne définition, injectivité, surjectivité.'],
   commonErrors: [
-    { id: 'e-distingue', description: 'Croire G_x distingué et munir l’orbite d’une loi de groupe.', concept: 'lie-orbite-quotient' },
+    { id: 'e-distingue', description: t`Croire $G_x$ distingué et munir l’orbite d’une loi de groupe.`, concept: 'lie-orbite-quotient' },
     { id: 'e-ferme', description: 'Oublier que la fermeture du stabilisateur utilise celle du point.', concept: 'fermeture-espace' },
   ],
   hints: [
@@ -236,7 +236,7 @@ const intermediaire: Exercise = {
     methode: 'Sous-groupe, fermeture, puis bijection par l’équivalence clé.',
     validite: 'Chaque implication est démontrée dans le bon sens.',
     justifications: 'Bonne définition et injectivité sont distinguées.',
-    conclusion: 'La bijection G/G_x → G·x est conclue.',
+    conclusion: t`La bijection $G/G_x\to G\cdot x$ est conclue.`,
   }),
   variant: {
     statement: t`Montrer que si $y=g\cdot x$, alors $G_y=gG_xg^{-1}$.`,
@@ -373,8 +373,8 @@ const mod: TheoremModule = {
       'La surjectivité est la définition de l’orbite ; la partie différentielle est admise.',
     ],
     warnings: [
-      'L’orbite est en bijection avec G/G_x, pas avec G.',
-      'G_x n’est pas distingué en général : G/G_x est un ensemble de classes, pas un groupe.',
+      t`L’orbite est en bijection avec $G/G_x$, pas avec $G$.`,
+      t`$G_x$ n’est pas distingué en général : $G/G_x$ est un ensemble de classes, pas un groupe.`,
       'Transitive ne veut pas dire libre : SO(3) agit transitivement sur S² avec des stabilisateurs SO(2).',
     ],
     usefulFor: 'Espaces homogènes (sphères, projectifs, Grassmanniennes), classes de conjugaison, réduction par symétrie.',

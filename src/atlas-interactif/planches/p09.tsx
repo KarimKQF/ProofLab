@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { PlateScene } from '../PlateScene';
 import { Arrow, C, Caption, Choice, Circle, Curve, Dot, DragOnCurve, DraggablePoint, f2, Plot, Segment } from '../kit2d';
 import { linspace, sampleCurve, TAU } from '../math';
+import { MathText } from '@/components/Math';
 
 const eight = (t: number): [number, number] => [Math.sin(t), Math.sin(t) * Math.cos(t)];
 const eightD = (t: number): [number, number] => [Math.cos(t), Math.cos(2 * t)];
@@ -36,7 +37,7 @@ export default function P09() {
         {!(near0 || nearPi) && <Arrow a={g} b={[g[0] + 0.45 * d[0], g[1] + 0.45 * d[1]]} color={C.orange} width={2.2} />}
         <DragOnCurve curve={eight} s={t} range={[0, TAU]} onChange={setT} name="Paramètre t de la courbe en huit" label="γ(t)" color={C.orange} r={5} />
       </Plot>
-      <Caption>Deux paramètres, un point : t = 0 et t = π donnent l’origine.</Caption>
+      <Caption><MathText text="Deux paramètres, un point : t = 0 et t = π donnent l’origine." /></Caption>
     </div>
   );
 
@@ -91,7 +92,7 @@ export default function P09() {
               { id: 'huit', label: String.raw`Huit ouvert $]-\pi,\pi[$` },
             ]}
           />
-          <p className="text-[12.5px] text-text-3">Fais glisser γ(t) le long du huit et le point du plan dans le panneau de droite.</p>
+          <p className="text-[12.5px] text-text-3"><MathText text="Fais glisser γ(t) le long du huit et le point du plan dans le panneau de droite." /></p>
         </>
       }
       observations={[

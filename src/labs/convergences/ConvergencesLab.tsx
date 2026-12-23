@@ -14,6 +14,7 @@ import { MathText, Tex } from '@/components/Math';
 import { SEQUENCE_EXAMPLES, type SequenceExample } from '@/core/math/sequences';
 import { useGame } from '@/storage/store';
 import { Claim, Curve, LabShell, Panel, Plot, Segment, Slider, fr, sample, useLabKeys, usePlot } from '../kit';
+import { avecIndices } from '@/components/etiquettes';
 import { N_MAX, constantLimitValue, evolution, maxIndex, sequenceLetter, valueRange, type Point } from './sequence-view';
 import { ModesStudio } from '../visual-scenes/convergences/ModesStudio';
 
@@ -134,8 +135,8 @@ function Ring({ at, color }: { at: Point | undefined; color: string }) {
 function AxisName({ at, children }: { at: number; children: string }) {
   const { sx, sy, texte } = usePlot();
   return (
-    <text x={sx(at) + 7} y={sy(0) + 4 * texte} fontSize={13 * texte} fontStyle="italic" fontFamily="var(--font-serif)" fill="var(--text-3)">
-      {children}
+    <text x={sx(at) + 7} y={sy(0) + 4 * texte} fontSize={14.5 * texte} fontFamily="var(--font-serif)" fill="var(--text-3)">
+      {avecIndices(children)}
     </text>
   );
 }
@@ -259,7 +260,7 @@ function Deduced({ deduced }: { deduced: ReadonlySet<string> }) {
   return (
     <div className="mt-4 border-t border-line pt-3">
       <p id={id} className="text-[13px] text-text-2">
-        Suites déjà déduites correctement : <span className="font-mono tabular">{done.length} sur {SEQUENCE_EXAMPLES.length}</span>
+        Suites déjà déduites correctement : <span className="font-mono tabular">{done.length} sur {SEQUENCE_EXAMPLES.length}</span>
       </p>
       {done.length > 0 ? (
         <ul aria-labelledby={id} className="mt-1.5 flex flex-wrap gap-1.5">
@@ -335,7 +336,7 @@ function NonLinearity({ onShow }: { onShow: (ex: SequenceExample) => void }) {
             </p>
             <div className="mt-auto pt-3">
               <Button onClick={() => onShow(c.ex)}>
-                Afficher « {metaOf(c.ex).name} »<span aria-hidden>→</span>
+                Afficher « {metaOf(c.ex).name} »<span aria-hidden>→</span>
               </Button>
             </div>
           </div>
@@ -447,7 +448,7 @@ export function ConvergencesLab() {
                   </li>
                 )}
               </ul>
-              <Claim status="illustratif">Tracé échantillonné : il illustre, il ne prouve pas.</Claim>
+              <Claim status="illustratif">Tracé échantillonné : il illustre, il ne prouve pas.</Claim>
             </div>
             <div className="mt-3">
               <Slider label="Indice de la suite" value={n} min={1} max={nMax} onChange={setN} format={(v) => `n = ${v}`} />
@@ -493,7 +494,7 @@ export function ConvergencesLab() {
               ))}
             </ul>
             <div className="mt-2.5 space-y-1">
-              <Claim status="illustratif">Une courbe n’est jamais une preuve : soixante valeurs ne déterminent pas une limite.</Claim>
+              <Claim status="illustratif">Une courbe n’est jamais une preuve : soixante valeurs ne déterminent pas une limite.</Claim>
               {limit !== null && limit !== 0 && (
                 <p className="text-[12px] text-text-3">
                   <MathText text={String.raw`Ici la limite faible n'est pas nulle : on compare $\int ${L}_n g$ à $\int ${L}\,g$, et non à $0$.`} />
@@ -511,7 +512,7 @@ export function ConvergencesLab() {
                 <thead>
                   <tr className="tabular text-[12px] text-text-3">
                     <th scope="col" className="pb-1.5 pr-3 text-left font-normal">Quantité</th>
-                    <th scope="col" className="pb-1.5 pr-3 text-right font-normal">En n = {n}</th>
+                    <th scope="col" className="pb-1.5 pr-3 text-right font-normal"><MathText text="En n =" /> {n}</th>
                     <th scope="col" className="pb-1.5 text-right font-normal">Nature</th>
                   </tr>
                 </thead>
@@ -540,7 +541,7 @@ export function ConvergencesLab() {
           <Panel title="Mode déduction">
             <div role="group" aria-labelledby={questionId}>
               <p id={questionId} className="text-[14.5px] leading-relaxed">
-                Crois-tu que la suite « {meta.name} » converge fortement dans <Spoken text={`$${ex.space}$`} speech={meta.space} /> ?
+                Crois-tu que la suite « {meta.name} » converge fortement dans <Spoken text={`$${ex.space}$`} speech={meta.space} /> ?
               </p>
               <div className="mt-2.5 flex flex-wrap gap-2">
                 {[true, false].map((belief) => (
@@ -564,7 +565,7 @@ export function ConvergencesLab() {
                     <span aria-hidden>{correct ? '✓ ' : '✕ '}</span>
                     {correct ? 'Correct.' : 'Incorrect.'}
                   </strong>{' '}
-                  Ta réponse : {answer ? 'oui' : 'non'}. {verdict}
+                  Ta réponse : {answer ? 'oui' : 'non'}. {verdict}
                 </p>
               )}
             </div>
@@ -577,8 +578,8 @@ export function ConvergencesLab() {
       <NonLinearity onShow={show} />
 
       <section className="mt-6" aria-labelledby="modes-titre">
-        <h2 id="modes-titre" className="font-serif text-xl mb-1">Modes de convergence : presque partout, en mesure, forte, faible</h2>
-        <p className="text-sm text-text-2 mb-3">Six suites, quatre modes, un verdict justifié pour chaque case. La cascade place les courbes en profondeur ; la coupe à x fixé montre la convergence ponctuelle, les quantités exactes montrent les autres modes.</p>
+        <h2 id="modes-titre" className="font-serif text-xl mb-1">Modes de convergence : presque partout, en mesure, forte, faible</h2>
+        <p className="text-sm text-text-2 mb-3"><MathText text="Six suites, quatre modes, un verdict justifié pour chaque case. La cascade place les courbes en profondeur ; la coupe à x fixé montre la convergence ponctuelle, les quantités exactes montrent les autres modes." /></p>
         <ModesStudio />
       </section>
     </LabShell>

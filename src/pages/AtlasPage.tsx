@@ -54,7 +54,7 @@ function PlateCard({ p }: { p: AtlasPlate }) {
             <span>Planche {pad(p.n)}</span>
             <span>{p.part}</span>
           </div>
-          <div className="text-[13.5px] leading-snug mt-0.5">{p.title}</div>
+          <div className="text-[13.5px] leading-snug mt-0.5"><MathText text={p.title} /></div>
           {(linked.length > 0 || scene) && (
             <div className="mt-1.5 flex flex-wrap gap-1">
               {linked.map((e) => (
@@ -115,7 +115,7 @@ export function AtlasPage() {
   return (
     <div className="mx-auto max-w-6xl px-5 py-8 md:px-10">
       <PageHeader title="Atlas visuel">
-        {ATLAS_SOURCE.plates + OPERATOR_PLATES.length} planches à manipuler : {ATLAS_SOURCE.plates} de géométrie de Lie ({ATLAS_SOURCE.author}) et {OPERATOR_PLATES.length} sur les opérateurs. Les dessins d’origine et leurs textes restent consultables.
+        {ATLAS_SOURCE.plates + OPERATOR_PLATES.length} planches à manipuler : {ATLAS_SOURCE.plates} de géométrie de Lie ({ATLAS_SOURCE.author}) et {OPERATOR_PLATES.length} sur les opérateurs. Les dessins d’origine et leurs textes restent consultables.
       </PageHeader>
 
       <div className="mb-7 space-y-3">
@@ -245,7 +245,7 @@ class PlateBoundary extends Component<{ fallback: ReactNode; children: ReactNode
     if (!this.state.failed) return this.props.children;
     return (
       <div data-testid="figure-en-echec">
-        <p className="mb-2 text-[13px] text-miss" role="note">La figure interactive n’a pas pu s’afficher : voici la planche originale.</p>
+        <p className="mb-2 text-[13px] text-miss" role="note">La figure interactive n’a pas pu s’afficher : voici la planche originale.</p>
         {this.props.fallback}
       </div>
     );
@@ -341,7 +341,7 @@ export function PlatePage() {
             <Link to={`/atlas?partie=${plate.part}`} className="hover:text-text">{plate.partTitle}</Link>
             {' › '}planche {plate.n} sur {ATLAS_SOURCE.plates}
           </p>
-          <h1 className="mt-0.5 font-serif text-[27px] leading-tight md:text-[31px]">{plate.title}</h1>
+          <h1 className="mt-0.5 font-serif text-[27px] leading-tight md:text-[31px]"><MathText text={plate.title} /></h1>
           <p className="mt-1 text-[15.5px] text-text-2">
             <TermScope track="lie"><MathText text={plate.question} terms /></TermScope>
           </p>

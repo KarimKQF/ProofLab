@@ -32,8 +32,8 @@ export default function CoupeGaussienne() {
     <GuidedScene
       id="coupe-gaussienne"
       figure={
-        <div className="grid gap-3 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-          <Cadre titre="Le nuage, et la tranche x fixé">
+        <div className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-2 md:gap-3">
+          <Cadre titre="Le nuage, et la tranche $x$ fixé">
             <Plot xDomain={[-D, D]} yDomain={[-D, D]} width={520} height={520} padding={22} grid={false} ariaLabel={`Couple gaussien de corrélation ${f2(rho)}, coupé en x = ${f2(x)}.`}>
               <Segment a={[-D, 0]} b={[D, 0]} color="var(--line)" />
               <Segment a={[0, -D]} b={[0, D]} color="var(--line)" />
@@ -44,27 +44,27 @@ export default function CoupeGaussienne() {
               <Segment a={[x, -D]} b={[x, D]} color={RESULTAT} width={1.8} />
               <Poly points={[[x, -D], ...profil, [x, D]]} fill={RESULTAT} opacity={0.4} />
               <Curve points={profil} color={RESULTAT} width={2.8} />
-              <Label x={D} y={0} text="x" anchor="end" dy={17} italic size={16} color="var(--text-2)" />
-              <Label x={0} y={D} text="y" dx={8} dy={12} italic size={16} color="var(--text-2)" />
+              <Label x={D} y={0} text="x" anchor="end" dy={17} size={16} color="var(--text-2)" />
+              <Label x={0} y={D} text="y" dx={8} dy={12} size={16} color="var(--text-2)" />
             </Plot>
           </Cadre>
-          <Cadre titre="Ce qu’on sait de y">
+          <Cadre titre="Ce qu’on sait de $y$">
             <Plot xDomain={[-D, D]} yDomain={[0, 1.36]} width={360} height={520} padding={24} grid={false} ariaLabel={`Loi de y : écart-type 1 avant, ${f2(s)} après avoir appris x.`}>
               <Segment a={[-D, 0]} b={[D, 0]} color="var(--line-strong)" />
               <Curve points={ys.map((y) => [y, gauss(y)] as P2)} color={OBJET} width={2.2} dash="6 5" />
               <ClippedCurve points={ys.map((y) => [y, gauss(y, rho * x, s)] as P2)} domain={[-D, D, 0, 1.36]} color={RESULTAT} width={3} />
-              <Label x={-D} y={1.28} text="avant : écart-type 1" color="var(--text-2)" dx={16} />
+              <Label x={-D} y={1.28} text="avant : σ = 1" color="var(--text-2)" dx={16} halo />
               <Segment a={[-D, 1.295]} b={[-D + 0.22, 1.295]} color={OBJET} width={3} />
-              <Label x={-D} y={1.19} text={`après : ${f2(s)}`} color="var(--text-2)" dx={16} />
+              <Label x={-D} y={1.19} text={`après : σ = ${f2(s)}`} color="var(--text-2)" dx={16} halo />
               <Segment a={[-D, 1.205]} b={[-D + 0.22, 1.205]} color={RESULTAT} width={3} />
-              <Label x={D} y={0} text="y" anchor="end" dy={17} italic size={16} color="var(--text-2)" />
+              <Label x={D} y={0} text="y" anchor="end" dy={17} size={16} color="var(--text-2)" />
             </Plot>
           </Cadre>
         </div>
       }
       readings={[
         { label: 'Moyenne de $y$ sachant $x$', value: `$\\rho x=${signe(rho * x)}$`, status: 'exact' },
-        { label: 'Écart-type', value: `$\\sqrt{1-\\rho^2}=${f2(s)}$`, status: 'exact' },
+        { label: 'Écart-type', value: `$\\sigma=\\sqrt{1-\\rho^2}=${f2(s)}$`, status: 'exact' },
       ]}
       steps={[
         {

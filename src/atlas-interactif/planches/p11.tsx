@@ -5,7 +5,7 @@
  */
 import { useState } from 'react';
 import { PlateScene } from '../PlateScene';
-import { Arrow, C, Caption, Curve, DraggablePoint, f2, Plot, Segment, Slider } from '../kit2d';
+import { Arrow, avecIndices, C, Caption, Curve, DraggablePoint, f2, Plot, Segment, Slider } from '../kit2d';
 import { linspace } from '../math';
 
 const DOM: [number, number, number, number] = [-1.6, 1.6, -1.6, 1.6];
@@ -53,7 +53,7 @@ export default function P11() {
   const cell = (val: number, x: number, y: number, diag: boolean) => (
     <g key={`${x}${y}`}>
       <rect x={x} y={y} width={78} height={58} rx={4} fill={diag ? '#1a9e96' : '#8a8fa0'} fillOpacity={diag ? 0.28 : 0.12} stroke="var(--line-strong)" />
-      <text x={x + 39} y={y + 35} textAnchor="middle" fontSize={16} fill="var(--text)" fontFamily="var(--font-mono)">
+      <text x={x + 39} y={y + 35} textAnchor="middle" fontSize={16} fill="var(--text)" className="chiffres">
         {f2(val, 2)}
       </text>
     </g>
@@ -61,9 +61,9 @@ export default function P11() {
   const matrices = (
     <div>
       <svg viewBox="0 0 360 170" className="w-full" role="img" aria-label="Matrices A et PAP⁻¹ et leurs traces">
-        <text x={86} y={16} textAnchor="middle" fontSize={13} fill="var(--text-2)">A</text>
+        <text x={86} y={16} textAnchor="middle" fontSize={15} fill="var(--text-2)" fontFamily="var(--font-serif)">{avecIndices('A')}</text>
         {[0, 1, 2, 3].map((i) => cell(A[i]!, 6 + (i % 2) * 82, 24 + Math.floor(i / 2) * 62, i === 0 || i === 3))}
-        <text x={274} y={16} textAnchor="middle" fontSize={13} fill="var(--text-2)">P A P⁻¹</text>
+        <text x={274} y={16} textAnchor="middle" fontSize={15} fill="var(--text-2)" fontFamily="var(--font-serif)">{avecIndices('P A P⁻¹')}</text>
         {[0, 1, 2, 3].map((i) => cell(B[i]!, 194 + (i % 2) * 82, 24 + Math.floor(i / 2) * 62, i === 0 || i === 3))}
       </svg>
       <Caption>{String.raw`Diagonales en vert : $\operatorname{tr}A=${f2(trA, 3).replace(',', '{,}')}$ et $\operatorname{tr}PAP^{-1}=${f2(trB, 3).replace(',', '{,}')}$.`}</Caption>

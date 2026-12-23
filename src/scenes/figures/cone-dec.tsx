@@ -36,7 +36,7 @@ export default function ConeDec() {
     <GuidedScene
       id="cone-dec"
       figure={
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid grid-cols-2 gap-2 md:gap-3">
           <Cadre titre="Le couple (|J|, μ)">
             <Plot xDomain={[-0.15, 2.1]} yDomain={[-0.6, 2.15]} width={420} height={440} padding={28} grid={false} ariaLabel={`Point |J| = ${f2(j)}, μ = ${f2(mu)}, ${dedans ? 'dans le cône' : 'hors du cône'}.`}>
               <Poly points={[[0, 0], [2.1, 2.1], [2.1, 2.15], [0, 2.15]]} fill={AIDE} opacity={0.2} />

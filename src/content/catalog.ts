@@ -21,7 +21,7 @@ export const TRACKS: { id: TrackId; title: string; subtitle: string }[] = [
   { id: 'analyse', title: 'Analyse fonctionnelle et EDP', subtitle: 'Polycopié « Compléments d’analyse fonctionnelle, opérateurs et EDP »' },
   { id: 'lie', title: 'Géométrie de Lie', subtitle: 'Cours « Géométrie différentielle, groupes de Lie, symétries » et son atlas visuel' },
   { id: 'spin', title: 'Géométrie spinorielle', subtitle: 'De la formule de Stokes à l’opérateur de Dirac d’un bord : de quoi lire l’article arXiv 2609.08720' },
-  { id: 'proba', title: 'Probabilités', subtitle: 'Conditionner, moyenner, observer : les probabilités par la mesure et les projections' },
+  { id: 'proba', title: 'Probabilités', subtitle: 'Conditionner et moyenner par projection, puis intégrer contre un mouvement brownien' },
 ];
 
 export interface WorldInfo {
@@ -49,6 +49,8 @@ export const WORLDS: WorldInfo[] = [
   { n: 14, id: 'w14', title: 'Dirac sur un domaine à bord', subtitle: 'Conditions au bord, formule de Reilly, première valeur propre', track: 'spin' },
   { n: 15, id: 'w15', title: 'Lire un article', subtitle: 'Données initiales et théorème de Raulot (2026)', track: 'spin' },
   { n: 16, id: 'w16', title: 'Probabilités par la mesure', subtitle: 'Espérance conditionnelle, grands nombres, conditionnement gaussien', track: 'proba' },
+  { n: 17, id: 'w17', title: 'Martingales et mouvement brownien', subtitle: 'Théorème central limite, temps d’arrêt, variation quadratique', track: 'proba' },
+  { n: 18, id: 'w18', title: 'Calcul d’Itô', subtitle: 'Intégrale stochastique, changement de probabilité, lien avec les EDP', track: 'proba' },
 ];
 
 export interface CatalogEntry {
@@ -146,6 +148,13 @@ export const THEOREM_CATALOG: CatalogEntry[] = [
   { id: 'esperance-conditionnelle', n: 57, world: 16, name: 'Espérance conditionnelle', use: 'Prédire au mieux une variable avec une information partielle.', requires: ['projection'], pdfPage: 14, section: 'chapitre 2', doc: 'cours-proba' },
   { id: 'grands-nombres', n: 58, world: 16, name: 'Loi des grands nombres', use: 'Justifier qu’une moyenne empirique approche une espérance.', requires: [], tools: ['cauchy-schwarz', 'tonelli'], pdfPage: 17, section: 'chapitre 3', doc: 'cours-proba' },
   { id: 'vecteurs-gaussiens', n: 59, world: 16, name: 'Conditionnement gaussien', use: 'Mettre à jour une loi gaussienne après une observation.', requires: ['esperance-conditionnelle'], pdfPage: 20, section: 'chapitre 4', doc: 'cours-proba' },
+  { id: 'theoreme-central-limite', n: 60, world: 17, name: 'Théorème central limite', use: 'Savoir quelle forme prennent les fluctuations d’une moyenne.', requires: ['grands-nombres'], tools: ['convergence-dominee', 'continuite-levy'], section: '', doc: 'complement' },
+  { id: 'arret-martingales', n: 61, world: 17, name: 'Théorème d’arrêt', use: 'Arrêter un jeu équitable sans changer son espérance.', requires: ['esperance-conditionnelle'], tools: ['convergence-dominee'], section: '', doc: 'complement' },
+  { id: 'variation-brownienne', n: 62, world: 17, name: 'Variation quadratique du mouvement brownien', use: 'Mesurer la rugosité d’une trajectoire brownienne.', requires: ['vecteurs-gaussiens'], tools: ['tonelli'], section: '', doc: 'complement' },
+  { id: 'isometrie-ito', n: 63, world: 18, name: 'Isométrie d’Itô', use: 'Construire une intégrale contre le mouvement brownien.', requires: ['variation-brownienne', 'esperance-conditionnelle'], tools: ['densite-escalier'], section: '', doc: 'complement' },
+  { id: 'formule-ito', n: 64, world: 18, name: 'Formule d’Itô', use: 'Dériver une fonction d’un processus, avec le bon terme correctif.', requires: ['isometrie-ito', 'variation-brownienne'], section: '', doc: 'complement' },
+  { id: 'girsanov', n: 65, world: 18, name: 'Théorème de Girsanov', use: 'Supprimer une dérive en changeant de probabilité.', requires: ['formule-ito'], section: '', doc: 'complement' },
+  { id: 'feynman-kac', n: 66, world: 18, name: 'Formule de Feynman–Kac', use: 'Lire la solution d’une EDP comme une espérance.', requires: ['formule-ito'], section: '', doc: 'complement' },
 ];
 
 /** Outils classiques admis : invocables partout, jamais soumis au contrôle de dépendance. */
@@ -179,6 +188,8 @@ export const AUX_TOOLS: Record<string, string> = {
   'sphere-simplement-connexe': 'La sphère S³ est simplement connexe',
   parseval: 'Séries de Fourier : les exponentielles forment une base hilbertienne',
   'probleme-mit': 'Problème au bord MIT pour l’opérateur de Dirac',
+  'continuite-levy': 'Théorème de continuité de Lévy',
+  'densite-escalier': 'Densité des processus en escalier adaptés',
 };
 
 export const CATALOG_BY_ID = new Map(THEOREM_CATALOG.map((t) => [t.id, t]));

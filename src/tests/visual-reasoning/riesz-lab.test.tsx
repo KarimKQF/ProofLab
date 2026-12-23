@@ -34,7 +34,7 @@ describe('Laboratoire B — Riesz et Lax–Milgram', () => {
     expect(conclusion('lm')).toBe('illustrative');
     fireEvent.change(screen.getByLabelText('Déterminant de G'), { target: { value: '7/4' } });
     fireEvent.click(screen.getAllByRole('button', { name: 'Vérifier' })[0]!);
-    fireEvent.click(screen.getByRole('button', { name: 'Dimension finie : continue' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Dimension finie\s: continue$/ }));
     expect(conclusion('riesz')).toBe('etablie');
     // G = A ici : |a(x, y)| ≤ ‖x‖_G ‖y‖_G, donc M² = 1 convient ; α = 1 aussi.
     fireEvent.change(screen.getByLabelText('Valeur de M au carré'), { target: { value: '1' } });

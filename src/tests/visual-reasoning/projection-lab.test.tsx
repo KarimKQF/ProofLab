@@ -36,7 +36,7 @@ describe('Studio de projection', () => {
     expect(screen.getByText(/Le projeté n’est pas encore garanti/)).toBeInTheDocument();
     expect(view('geometrie')).toBeInTheDocument();
     expect(view('equations')).toBeInTheDocument();
-    expect(view('geometrie').textContent).not.toContain('PₖX');
+    expect(view('geometrie').textContent).not.toContain('PkX');
     expect(within(view('equations')).queryByText(/Pour \$x=/)).toBeNull();
     // Seule la distance à z est mesurée.
     expect(document.querySelectorAll('[data-measure]')).toHaveLength(1);
@@ -46,9 +46,9 @@ describe('Studio de projection', () => {
     act(() => useGame.getState().unlockLabKeys('projection', ['disque:K-ferme', 'disque:projection-point']));
     renderLab();
     // Demi-plan (par défaut) : toujours rien.
-    expect(view('geometrie').textContent).not.toContain('PₖX');
+    expect(view('geometrie').textContent).not.toContain('PkX');
     fireEvent.click(document.querySelector('[data-family="disque"]')!);
-    expect(view('geometrie').textContent).toContain('PₖX');
+    expect(view('geometrie').textContent).toContain('PkX');
     expect(document.querySelector('[data-measure="dist"]')).not.toBeNull();
     // Inégalité caractéristique non démontrée : aucun produit scalaire affiché.
     expect(document.querySelector('[data-measure="ip0"]')).toBeNull();

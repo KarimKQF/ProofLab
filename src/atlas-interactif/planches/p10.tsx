@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { PlateScene } from '../PlateScene';
 import { Arrow, C, Caption, Circle, Dot, DragOnCurve, f2, Label, Plot, Segment, Slider } from '../kit2d';
 import { TAU } from '../math';
+import { MathText } from '@/components/Math';
 
 export default function P10() {
   const [c, setC] = useState(1);
@@ -25,9 +26,9 @@ export default function P10() {
         ))}
         {!singular && <Circle c={[0, 0]} r={r} color={C.teal} width={2.6} />}
         {!singular && <Arrow a={p} b={[p[0] + k * grad[0], p[1] + k * grad[1]]} color={C.orange} width={2.4} />}
-        {!singular && <DragOnCurve curve={(s) => [r * Math.cos(s), r * Math.sin(s)]} s={a} range={[0, TAU]} onChange={setA} name="Point p du niveau" label="p" color={C.ink} r={5} />}
+        {!singular && <DragOnCurve curve={(s) => [r * Math.cos(s), r * Math.sin(s)]} s={a} range={[0, TAU]} onChange={setA} name="Point p du niveau" label="p" dx={-20 * Math.cos(a) - 4} dy={20 * Math.sin(a) + 5} color={C.ink} r={5} />}
         {singular && <Dot x={0} y={0} color={C.red} label="dF = 0" r={5} />}
-        <Label x={0} y={0.12} text={singular ? '' : 'F = x² + y²'} color={C.teal} anchor="middle" size={12} italic />
+        <Label x={0} y={0.12} text={singular ? '' : 'F = x² + y²'} color={C.teal} anchor="middle" size={12} />
       </Plot>
       <Caption>{singular ? 'Le niveau 0 se réduit à un point où dF s’annule.' : String.raw`Orange : $dF_p=2p\neq0$, orthogonal au niveau.`}</Caption>
     </div>
@@ -41,8 +42,8 @@ export default function P10() {
         {!singular && <Segment a={[0, 0]} b={[6.28, 0]} color={C.teal} width={2.6} />}
         {!singular && <Arrow a={[a % TAU, 0]} b={[a % TAU, 1.2]} color={C.orange} width={2.2} />}
         {!singular && <Dot x={a % TAU} y={0} color={C.ink} r={4.5} label="p" dy={18} />}
-        <Label x={6.5} y={0.05} text="F − c = 0" color={C.teal} anchor="end" size={11} italic />
-        <Label x={6.5} y={0.88} text="F − c = δ" color={C.muted} anchor="end" size={10} />
+        <Label x={6.28} y={0} dy={-7} text="F − c = 0" color={C.teal} anchor="end" size={12} />
+        <Label x={6.28} y={0.8} dy={-6} text="F − c = δ" color={C.muted} anchor="end" size={12} />
       </Plot>
       <Caption>{singular ? 'Aucune carte adaptée : l’angle θ n’est pas défini à l’origine.' : String.raw`Coordonnées $(\theta,\,F-c)$ : une coordonnée libre le long du niveau.`}</Caption>
     </div>
@@ -59,7 +60,7 @@ export default function P10() {
       controls={
         <>
           <Slider label="Niveau c" value={c} min={0} max={3} step={0.01} onChange={setC} format={(v) => f2(v)} />
-          <p className="text-[12.5px] text-text-3">Fais glisser p le long du niveau.</p>
+          <p className="text-[12.5px] text-text-3"><MathText text="Fais glisser p le long du niveau." /></p>
         </>
       }
       observations={[

@@ -76,8 +76,8 @@ export default function P01() {
           step={0.1}
           r={6}
         />
-        <Label x={Math.PI} y={-0.75} text="θ (0 ≡ 2π)" color={C.orange} anchor="middle" italic />
-        <Label x={-0.65} y={Math.PI} text="φ" color={C.teal} anchor="middle" italic />
+        <Label x={Math.PI} y={-0.75} text="θ (0 ≡ 2π)" color={C.orange} anchor="middle" />
+        <Label x={-0.65} y={Math.PI} text="φ" color={C.teal} anchor="middle" />
       </Plot>
       <Caption>Bords orange recollés entre eux, bords verts entre eux, en suivant les flèches.</Caption>
     </div>
@@ -97,7 +97,7 @@ export default function P01() {
           <Polyline3 key={`t${theta}`} points={Array.from({ length: 49 }, (_, k) => X(theta, (TAU * k) / 48))} color="#1a9e96" width={2.4} />
         ))}
       </Scene3D>
-      <Caption>Petit domaine d’une carte (violet) ; bords orange et verts tracés sur la surface.</Caption>
+      <Caption>Petit domaine d’une carte (violet) ; bords orange et verts tracés sur la surface.</Caption>
     </div>
   );
 

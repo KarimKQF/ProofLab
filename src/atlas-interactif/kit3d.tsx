@@ -36,7 +36,7 @@ export function Scene3D({
   fallback?: ReactNode;
 }) {
   return (
-    <Scene3DGate fallback={fallback ?? <p className="text-[13px] text-text-2">Cette vue est en 3D ; l’onglet « Planche originale » montre le dessin de l’atlas.</p>}>
+    <Scene3DGate fallback={fallback ?? <p className="text-[13px] text-text-2">Cette vue est en 3D ; l’onglet « Planche originale » montre le dessin de l’atlas.</p>}>
       <Canvas3D label={label} labels={labels} height={height} camera={camera} axes={axes} showAxes={showAxes} axisLabels={axisLabels}>
         {children}
       </Canvas3D>
@@ -138,7 +138,7 @@ export function ParamSurface({
 }
 
 /** Parallélogramme c ± s·a ± s·b (morceau de plan tangent), avec son contour. */
-export function Patch3({ c, a, b, s = 0.5, color, opacity = 0.28 }: { c: readonly number[]; a: readonly number[]; b: readonly number[]; s?: number; color: string; opacity?: number }) {
+export function Patch3({ c, a, b, s = 0.5, color, opacity = 0.28, trait = 1 }: { c: readonly number[]; a: readonly number[]; b: readonly number[]; s?: number; color: string; opacity?: number; /** Épaisseur du contour. */ trait?: number }) {
   const corner = (i: number, j: number): V3 => [c[0]! + s * (i * a[0]! + j * b[0]!), c[1]! + s * (i * a[1]! + j * b[1]!), c[2]! + s * (i * a[2]! + j * b[2]!)];
   const quad = [corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1)];
   const geometry = useMemo(() => {
@@ -154,7 +154,7 @@ export function Patch3({ c, a, b, s = 0.5, color, opacity = 0.28 }: { c: readonl
       <mesh geometry={geometry}>
         <meshBasicMaterial color={color} transparent opacity={opacity} side={DoubleSide} depthWrite={false} />
       </mesh>
-      <Polyline3 points={[...quad, quad[0]!]} color={color} width={1} />
+      <Polyline3 points={[...quad, quad[0]!]} color={color} width={trait} />
     </group>
   );
 }

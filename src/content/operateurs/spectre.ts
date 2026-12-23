@@ -141,7 +141,7 @@ export const SPECTRAL_LESSONS: OperatorLesson[] = [
     ] },
     pitfalls: [t`$f(A)u$ n’est pas $f(Au)$ : le premier est linéaire en $u$, le second n’est pas défini en général.`, t`La continuité de $f$ sur un spectre non borné ne garantit ni sa bornitude ni $D(f(A))=H$.`],
     questions: [
-      { id: 'puissance', prompt: t`Pour $Ae_n=ne_n$ et $u_n=n^{-5/4}$, où se trouve $u$ ?`, options: [{ text: t`Dans $D(A^{1/2})$, mais pas dans $D(A)$`, feedback: 'Oui : 5/4>1 mais 5/4≤3/2.' }, { text: t`Dans $D(A)$`, feedback: 'La série de ||Au||² vaut Σn^(−1/2), qui diverge.' }], correctIndex: 0 },
+      { id: 'puissance', prompt: t`Pour $Ae_n=ne_n$ et $u_n=n^{-5/4}$, où se trouve $u$ ?`, options: [{ text: t`Dans $D(A^{1/2})$, mais pas dans $D(A)$`, feedback: t`Oui : $\tfrac54>1$ mais $\tfrac54\le\tfrac32$.` }, { text: t`Dans $D(A)$`, feedback: t`La série de $\|Au\|^2$ vaut $\sum n^{-1/2}$, qui diverge.` }], correctIndex: 0 },
       { id: 'fonction', prompt: t`Pour $A=\operatorname{diag}(1,2)$, $u=(1,3)$ et $f(\lambda)=\lambda^2$, que vaut $f(A)u$ ?`, options: [{ text: '(1,36)', feedback: 'Ce serait le carré appliqué aux coordonnées de Au.' }, { text: '(1,12)', feedback: 'Oui : f(A)=diag(1,4), donc la deuxième coordonnée vaut 4×3.' }], correctIndex: 1 },
     ],
   },

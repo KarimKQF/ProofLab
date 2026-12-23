@@ -107,8 +107,8 @@ export default function P89() {
         <Segment a={[PI, -2.75]} b={[PI, 2.75]} color={C.faint} width={1} dash="5 4" />
         <Dot x={PI} y={0} color={C.orange} r={4} />
         <Dot x={-PI} y={0} color={C.orange} r={4} />
-        <Label x={0.35} y={0.62} text="Libration" color={C.teal} size={12} />
-        <Label x={-2.55} y={1.25} text="Séparatrice" color={C.orange} size={12} />
+        <Label x={0.35} y={0.62} text="Libration" color={C.teal} size={12} halo />
+        <Label x={-2.55} y={1.25} text="Séparatrice" color={C.orange} size={12} halo />
         <Label x={1.9} y={2.45} text="Rotation" color={C.violet} size={12} />
         <Dot x={wrap(qt)} y={pt} color={C.orange} r={5.5} />
         <DraggablePoint

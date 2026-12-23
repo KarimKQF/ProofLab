@@ -9,6 +9,7 @@
  */
 import { Fragment, useMemo, useState, type ReactNode } from 'react';
 import { Button, cx, ProgressBar } from '@/components/ui';
+import { avecIndices } from '@/components/etiquettes';
 import { Tex } from '@/components/Math';
 import { t as tex } from '@/content/authoring';
 import {
@@ -206,7 +207,7 @@ function logTicks(lo: number, hi: number): Tick[] {
 function Axes({ xd, yd, x, y, xTitle, yTitle }: { xd: Pt; yd: Pt; x: Tick[]; y: Tick[]; xTitle?: string; yTitle?: string }) {
   const { sx, sy, texte: k } = usePlot();
   return (
-    <g fontFamily="var(--font-mono)" fontSize={11 * k} fill="var(--text-3)">
+    <g className="chiffres" fontSize={11.5 * k} fill="var(--text-3)">
       {x.map((m) => (
         <g key={`x${m.v}`}>
           <line x1={sx(m.v)} x2={sx(m.v)} y1={sy(yd[0])} y2={sy(yd[1])} stroke="var(--line)" strokeWidth={0.6} />
@@ -220,8 +221,8 @@ function Axes({ xd, yd, x, y, xTitle, yTitle }: { xd: Pt; yd: Pt; x: Tick[]; y: 
         </g>
       ))}
       <rect x={sx(xd[0])} y={sy(yd[1])} width={sx(xd[1]) - sx(xd[0])} height={sy(yd[0]) - sy(yd[1])} fill="none" stroke="var(--line-strong)" strokeWidth={0.8} />
-      {xTitle && <text x={sx(xd[1])} y={sy(yd[0]) + 31 * k} textAnchor="end" fill="var(--text-2)">{xTitle}</text>}
-      {yTitle && <text x={sx(xd[0])} y={sy(yd[1]) - 9 * k} fill="var(--text-2)">{yTitle}</text>}
+      {xTitle && <text x={sx(xd[1])} y={sy(yd[0]) + 31 * k} textAnchor="end" fill="var(--text-2)" fontFamily="var(--font-serif)" fontSize={13 * k}>{avecIndices(xTitle)}</text>}
+      {yTitle && <text x={sx(xd[0])} y={sy(yd[1]) - 9 * k} fill="var(--text-2)" fontFamily="var(--font-serif)" fontSize={13 * k}>{avecIndices(yTitle)}</text>}
     </g>
   );
 }
@@ -405,13 +406,13 @@ function StepSection({ index, solved, onSelect, onShowViz }: { index: number; so
         Étape {step.n} · {step.title}
       </h2>
       <p className="mb-3 mt-0.5 text-sm text-text-2">
-        <span className="text-text-3">À démontrer : </span>
+        <span className="text-text-3">À démontrer : </span>
         <MathText text={step.claim} />
       </p>
       {solved[index] && (
         <div role="status" className="anim-rise mb-3 flex flex-wrap items-center justify-between gap-2 rounded-md border border-line bg-surface px-3 py-2 text-[13.5px]" style={{ borderLeft: '3px solid var(--st-proved)' }}>
           <span>
-            <span style={{ color: 'var(--st-proved)' }}>✓ Étape démontrée.</span> Débloqué : <MathText text={step.vizTitle} />.
+            <span style={{ color: 'var(--st-proved)' }}>✓ Étape démontrée.</span> Débloqué : <MathText text={step.vizTitle} />.
           </span>
           <span className="flex flex-wrap gap-1.5">
             <Button variant="outline" onClick={() => onShowViz(index)}>
@@ -516,7 +517,7 @@ function Exploration({ ctx, solvedTitles }: { ctx: Ctx; solvedTitles: string[] }
       <Chart label={`Approximation de Galerkin u_n et solution de référence à l’instant t = ${fr(t, 3)}`} xd={X01} yd={yd} x={X_TICKS} xTitle="x" series={series} height={290} />
       <label className="mt-1.5 flex cursor-pointer items-center gap-2 text-[12.5px] text-text-3">
         <input type="checkbox" checked={fit} onChange={(e) => setFit(e.target.checked)} />
-        Ajuster l’échelle verticale à l’instant t
+        <MathText text="Ajuster l’échelle verticale à l’instant t" />
       </label>
       <div className="mt-3">
         <Chart
@@ -622,7 +623,7 @@ function VizCard({ step, index, solved, current, onOpen, children }: { step: Gal
       ) : (
         <div className="space-y-2 text-[13.5px]">
           <p>
-            <span className="text-text-3">À démontrer : </span>
+            <span className="text-text-3">À démontrer : </span>
             <MathText text={step.claim} />
           </p>
           {open ? (
@@ -685,7 +686,7 @@ function VizWeak({ ctx }: { ctx: Ctx }) {
       </p>
       <div className="space-y-1">
         <Claim status="numerique">Intégrales par la méthode de Simpson, 1000 sous-intervalles.</Claim>
-        <Claim status="demontre">Formulation faible : étape 1.</Claim>
+        <Claim status="demontre">Formulation faible : étape 1.</Claim>
       </div>
     </div>
   );
@@ -748,7 +749,7 @@ function VizTriplet({ ctx }: { ctx: Ctx }) {
         <Claim status="exact">
           <MathText text={tex`Normes spectrales : $\|v\|_V^2=\sum\lambda_kc_k^2$, $\|v\|_H^2=\sum c_k^2$, $\|v\|_{V'}^2=\sum c_k^2/\lambda_k$, sommes finies.`} />
         </Claim>
-        <Claim status="demontre">Triplet et identification de H à son dual : étape 2.</Claim>
+        <Claim status="demontre"><MathText text="Triplet et identification de H à son dual : étape 2." /></Claim>
       </div>
     </div>
   );
@@ -789,7 +790,7 @@ function VizBasis({ ctx }: { ctx: Ctx }) {
               <tr key={k} className="border-t border-line">
                 <td className="py-1 pr-3">{k}</td>
                 <td className="py-1 pr-3">
-                  {k * k}π² ≈ {fr(lambda(k), 2)}
+                  {k * k}<MathText text="π² ≈" /> {fr(lambda(k), 2)}
                 </td>
                 <td className="py-1 pr-3">{sci(ctx.init.coefficient(k), 4)}</td>
                 <td className="py-1">{sci(ctx.f.coefficient(k, ctx.t), 4)}</td>
@@ -800,7 +801,7 @@ function VizBasis({ ctx }: { ctx: Ctx }) {
       </div>
       <div className="space-y-1">
         <Claim status="exact">Coefficients en formule fermée.</Claim>
-        <Claim status="demontre">Le problème approché équivaut à ce système diagonal : étape 3.</Claim>
+        <Claim status="demontre">Le problème approché équivaut à ce système diagonal : étape 3.</Claim>
       </div>
     </div>
   );
@@ -836,8 +837,8 @@ function VizCoefs({ ctx }: { ctx: Ctx }) {
         )}
       />
       <div className="space-y-1">
-        <Claim status="exact">Formule fermée ; seule son évaluation est numérique.</Claim>
-        <Claim status="demontre">Existence et unicité des coefficients sur [0, T] : étape 4.</Claim>
+        <Claim status="exact">Formule fermée ; seule son évaluation est numérique.</Claim>
+        <Claim status="demontre"><MathText text="Existence et unicité des coefficients sur [0, T] : étape 4." /></Claim>
       </div>
     </div>
   );
@@ -896,16 +897,16 @@ function VizEstimate({ ctx, onCounterexample }: { ctx: Ctx; onCounterexample: ()
           <MathText text={tex`$\sup_t\|u_n\|_H^2+\int_0^T\|u_n\|_V^2\approx${sciTex(poly.left)}$ et $\|u_0\|_H^2+\|f\|_{L^2(0,T;V')}^2\approx${sciTex(poly.right)}$ : `} />
           {poly.left > poly.right ? 'l’inégalité du polycopié est violée.' : 'pas de contradiction sur ces données.'}
         </p>
-        <p className="text-text-3">Supremum estimé sur la grille, donc minoré : une violation constatée est réelle.</p>
+        <p className="text-text-3">Supremum estimé sur la grille, donc minoré : une violation constatée est réelle.</p>
         {!isCounterexample && (
           <Button variant="ghost" className="mt-1 px-0" onClick={onCounterexample}>
-            Charger le contre-exemple u₀ = φ₁, f = 0
+            <MathText text="Charger le contre-exemple u₀ = φ₁, f = 0" />
           </Button>
         )}
       </aside>
       <div className="space-y-1">
-        <Claim status="numerique">Quadrature de Simpson et grille de 31 instants : une vérification, pas une preuve.</Claim>
-        <Claim status="demontre">L’estimation, pour tout t et tout n : étape 5.</Claim>
+        <Claim status="numerique">Quadrature de Simpson et grille de 31 instants : une vérification, pas une preuve.</Claim>
+        <Claim status="demontre"><MathText text="L’estimation, pour tout t et tout n : étape 5." /></Claim>
       </div>
     </div>
   );
@@ -967,13 +968,13 @@ function VizNested({ ctx }: { ctx: Ctx }) {
       />
       <div className="space-y-1">
         {d.exact ? (
-          <Claim status="exact">Limite en somme finie : la donnée ou la fonction test n’a qu’un nombre fini de modes.</Claim>
+          <Claim status="exact">Limite en somme finie : la donnée ou la fonction test n’a qu’un nombre fini de modes.</Claim>
         ) : (
           <Claim status="numerique">
             <MathText text={tex`Limite tronquée à $K=${REFERENCE_ORDER}$ ; erreur $\le${sciTex(d.err)}$ (Cauchy–Schwarz sur les restes).`} />
           </Claim>
         )}
-        <Claim status="demontre">Convergence faible d’une sous-suite : étape 6.</Claim>
+        <Claim status="demontre">Convergence faible d’une sous-suite : étape 6.</Claim>
       </div>
     </div>
   );
@@ -1007,13 +1008,13 @@ function VizError({ ctx }: { ctx: Ctx }) {
             <MathText text={tex`Données à modes finis : écart nul dès $n\ge${order}$.`} />
           </Claim>
         ) : t === 0 ? (
-          <Claim status="exact">Parseval, avec la norme exacte de u₀.</Claim>
+          <Claim status="exact"><MathText text="Parseval, avec la norme exacte de u₀." /></Claim>
         ) : (
           <Claim status="numerique">
             <MathText text={tex`Somme tronquée à $K=${REFERENCE_ORDER}$ ; reste au carré $\le${tail.refined < 1e-300 ? '10^{-300}' : sciTex(tail.refined)}$.`} />
           </Claim>
         )}
-        <Claim status="demontre">Aubin–Lions s’applique, sans être indispensable ici : étape 7.</Claim>
+        <Claim status="demontre">Aubin–Lions s’applique, sans être indispensable ici : étape 7.</Claim>
       </div>
     </div>
   );
@@ -1093,11 +1094,11 @@ function VizResidual({ ctx }: { ctx: Ctx }) {
         <MathText text={tex`Pour $v\in V_m$ fixé, le résidu testé par $v$ est nul dès que $n\ge m$ : c'est ce qui fait passer l'équation à la limite.`} />
       </p>
       <div className="space-y-1">
-        <Claim status="numerique">Dérivées par différence finie sur la formule exacte : contrôle, pas preuve.</Claim>
+        <Claim status="numerique">Dérivées par différence finie sur la formule exacte : contrôle, pas preuve.</Claim>
         <Claim status="exact">
           <MathText text={tex`$\|R_n(t)\|_{V'}^2=\sum_{j>n}f_j(t)^2/\lambda_j$.`} />
         </Claim>
-        <Claim status="demontre">Passage à la limite dans la formulation faible : étape 8.</Claim>
+        <Claim status="demontre">Passage à la limite dans la formulation faible : étape 8.</Claim>
       </div>
     </div>
   );
@@ -1129,7 +1130,7 @@ function VizInitial({ ctx }: { ctx: Ctx }) {
           <MathText text={tex`Parseval : $\|P_nu_0-u_0\|_H^2=\|u_0\|_H^2-\sum_{k\le n}b_k^2$, avec $\|u_0\|_H^2$ exact.`} />
         </Claim>
         {slope !== null && <Claim status="numerique">Pente estimée sur deux points.</Claim>}
-        <Claim status="demontre">u(0) = u₀ dans H : étape 9.</Claim>
+        <Claim status="demontre"><MathText text="u(0) = u₀ dans H : étape 9." /></Claim>
       </div>
     </div>
   );
@@ -1164,10 +1165,10 @@ function VizBilan() {
           </li>
         ))}
       </ul>
-      <p className="text-text-2">Admis, sans démonstration ici : Rellich–Kondrachov, Lions–Magenes, l’extraction faible en espace réflexif, Aubin–Lions. La base spectrale est explicite.</p>
+      <p className="text-text-2">Admis, sans démonstration ici : Rellich–Kondrachov, Lions–Magenes, l’extraction faible en espace réflexif, Aubin–Lions. La base spectrale est explicite.</p>
       <div className="space-y-1">
         <Claim status="demontre">Les dix étapes.</Claim>
-        <Claim status="numerique">Les visualisations illustrent et contrôlent ; elles ne démontrent rien.</Claim>
+        <Claim status="numerique">Les visualisations illustrent et contrôlent ; elles ne démontrent rien.</Claim>
       </div>
     </div>
   );
@@ -1261,7 +1262,7 @@ export function GalerkinLab() {
           <h2 id="galerkin-visualisations" className="font-serif text-xl">
             Visualisations
           </h2>
-          <p className="mb-3 mt-0.5 text-sm text-text-2">Chaque étape démontrée en déverrouille une ; toutes suivent les paramètres de la barre ci-dessus.</p>
+          <p className="mb-3 mt-0.5 text-sm text-text-2">Chaque étape démontrée en déverrouille une ; toutes suivent les paramètres de la barre ci-dessus.</p>
           <div className="grid gap-4 xl:grid-cols-2">
             {GALERKIN_STEPS.map((s, i) => (
               <VizCard key={s.key} step={s} index={i} solved={solved} current={i === selected} onOpen={goToStep}>
@@ -1272,7 +1273,7 @@ export function GalerkinLab() {
         </section>
         <section className="mt-6" aria-labelledby="g2-titre">
           <h2 id="g2-titre" className="font-serif text-xl mb-1">Galerkin en dimension spatiale 2</h2>
-          <p className="mb-3 mt-0.5 text-sm text-text-2">Le même schéma sur le carré : surface, coupes, termes individuels, comparaison de deux rangs, écarts exacts par Parseval.</p>
+          <p className="mb-3 mt-0.5 text-sm text-text-2">Le même schéma sur le carré : surface, coupes, termes individuels, comparaison de deux rangs, écarts exacts par Parseval.</p>
           <Galerkin2DStudio proofComplete={solved.every(Boolean)} />
         </section>
       </div>

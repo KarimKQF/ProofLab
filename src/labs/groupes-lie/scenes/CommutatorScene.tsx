@@ -49,9 +49,9 @@ export function CommutatorScene() {
         <DraggablePoint x={p[0]!} y={p[1]!} onChange={(a, b) => setP([a, b])} name="Point p" label="p" bounds={[x0, x1, y0, y1]} step={0.05} />
       </Plot>
       <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-text-3">
-        <span><span style={{ color: LIE_COLORS.X }}>━</span> flot de X (pointillé : à rebours)</span>
-        <span><span style={{ color: LIE_COLORS.Y }}>━</span> flot de Y</span>
-        <span><span style={{ color: LIE_COLORS.predicted }}>➝</span> t²[X,Y]_p</span>
+        <span><span style={{ color: LIE_COLORS.X }}>━</span> <MathText text="flot de X (pointillé : à rebours)" /></span>
+        <span><span style={{ color: LIE_COLORS.Y }}>━</span> <MathText text="flot de Y" /></span>
+        <span><span style={{ color: LIE_COLORS.predicted }}>➝</span> <MathText text="t²[X,Y]_p" /></span>
         <Claim status={data.exactFlows ? 'exact' : 'numerique'}>{data.exactFlows ? 'flots en forme close' : 'flot de X intégré par Runge–Kutta'}</Claim>
       </p>
     </div>
@@ -65,9 +65,9 @@ export function CommutatorScene() {
       <table className="w-full text-[13px] tabular">
         <thead>
           <tr className="text-text-3 text-left">
-            <th className="font-normal py-1">t</th>
-            <th className="font-normal">e(t)</th>
-            <th className="font-normal">e(t) / e(t/2)</th>
+            <th className="font-normal py-1"><MathText text="t" /></th>
+            <th className="font-normal"><MathText text="e(t)" /></th>
+            <th className="font-normal"><MathText text="e(t) / e(t/2)" /></th>
           </tr>
         </thead>
         <tbody>
@@ -80,7 +80,7 @@ export function CommutatorScene() {
           ))}
         </tbody>
       </table>
-      {data.remainderZero && <p className="text-[12.5px] text-text-3">Pour ce couple, le reste est nul à l’arrondi près : la formule est exacte.</p>}
+      {data.remainderZero && <p className="text-[12.5px] text-text-3">Pour ce couple, le reste est nul à l’arrondi près : la formule est exacte.</p>}
     </div>
   );
 
@@ -109,12 +109,12 @@ export function CommutatorScene() {
           <div className="space-y-2">
             <Slider label="Temps t" value={t} min={0.05} max={1.2} step={0.01} onChange={setT} format={(v) => fmt(v, 2)} />
             <label className="flex items-center gap-2 text-[13px]">
-              <input type="checkbox" checked={showX} onChange={(e) => setShowX(e.target.checked)} /> Champ X
+              <input type="checkbox" checked={showX} onChange={(e) => setShowX(e.target.checked)} /> <MathText text="Champ X" />
             </label>
             <label className="flex items-center gap-2 text-[13px]">
-              <input type="checkbox" checked={showY} onChange={(e) => setShowY(e.target.checked)} /> Champ Y
+              <input type="checkbox" checked={showY} onChange={(e) => setShowY(e.target.checked)} /> <MathText text="Champ Y" />
             </label>
-            <Button variant="outline" className="w-full text-[13px]" onClick={() => setP(pair.p0)}>Replacer p</Button>
+            <Button variant="outline" className="w-full text-[13px]" onClick={() => setP(pair.p0)}><MathText text="Replacer p" /></Button>
           </div>
         </Panel>
         <RelatedPanel theorems={['crochet-lie', 'frobenius']} plates={[7, 8]} />

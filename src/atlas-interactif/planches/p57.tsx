@@ -4,6 +4,7 @@
  * α ∧ ⋆α = (a² + b²) dx∧dy. Sur le cercle : ⟨df, g dθ⟩ = ⟨f, δ(g dθ)⟩ avec δ(g dθ) = −g′.
  */
 import { useState } from 'react';
+import { Texte } from '@/components/etiquettes';
 import { PlateScene } from '../PlateScene';
 import { Arrow, C, Caption, DraggablePoint, f2, Plot, Poly, Slider } from '../kit2d';
 import { simpson } from '../math';
@@ -36,13 +37,13 @@ export default function P57() {
     <div>
       <svg viewBox="0 0 300 160" className="w-full" role="img" aria-label="d et sa codifférentielle">
         <rect x={20} y={50} width={90} height={44} rx={6} fill="#1a9e96" fillOpacity={0.12} stroke="#1a9e96" />
-        <text x={65} y={77} textAnchor="middle" fontSize={15} fill="var(--text)">Ωᵏ</text>
+        <Texte x={65} y={77} textAnchor="middle" fontSize={16} fill="var(--text)" fontFamily="var(--font-serif)">Ωᵏ</Texte>
         <rect x={190} y={50} width={90} height={44} rx={6} fill="#d8743a" fillOpacity={0.12} stroke="#d8743a" />
-        <text x={235} y={77} textAnchor="middle" fontSize={15} fill="var(--text)">Ωᵏ⁺¹</text>
+        <Texte x={235} y={77} textAnchor="middle" fontSize={16} fill="var(--text)" fontFamily="var(--font-serif)">Ωᵏ⁺¹</Texte>
         <line x1={112} y1={64} x2={186} y2={64} stroke="var(--text-3)" strokeWidth={1.6} markerEnd="url(#f57)" />
-        <text x={149} y={56} textAnchor="middle" fontSize={13} fill="var(--text-2)" fontStyle="italic">d</text>
+        <Texte x={149} y={56} textAnchor="middle" fontSize={15} fill="var(--text-2)" fontFamily="var(--font-serif)">d</Texte>
         <path d="M 188 102 Q 150 140 112 102" fill="none" stroke="#8a6fd6" strokeWidth={1.6} markerEnd="url(#f57)" />
-        <text x={150} y={150} textAnchor="middle" fontSize={13} fill="#8a6fd6" fontStyle="italic">δ = d*</text>
+        <Texte x={150} y={150} textAnchor="middle" fontSize={15} fill="#8a6fd6" fontFamily="var(--font-serif)">δ = d*</Texte>
         <defs>
           <marker id="f57" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
             <path d="M0,0 L8,4 L0,8 Z" fill="var(--text-3)" />
@@ -62,7 +63,7 @@ export default function P57() {
       identity={String.raw`$\alpha\wedge\star\beta=\langle\alpha,\beta\rangle_g\,\mathrm{vol}_g$, $\quad\Delta_H=d\delta+\delta d$ ; dans le plan : $\star dx=dy$, $\star dy=-dx$.`}
       controls={
         <>
-          <Slider label="f = cos θ + a sin 2θ : a" value={a} min={-1} max={1} step={0.01} onChange={setA} format={(v) => f2(v)} />
+          <Slider label="$f=\cos\theta+a\sin2\theta$ : $a$" value={a} min={-1} max={1} step={0.01} onChange={setA} format={(v) => f2(v)} />
           <Slider label="g = sin θ + b cos 3θ : b" value={b} min={-1} max={1} step={0.01} onChange={setB} format={(v) => f2(v)} />
         </>
       }

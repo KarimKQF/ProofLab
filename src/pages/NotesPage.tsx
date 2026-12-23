@@ -101,7 +101,7 @@ function Enonce({ e, note }: { e: EnoncePrive; note: NotePrivee }) {
       {e.note && <p className="mt-2.5 text-[13.5px] text-text-2"><MathText text={e.note} /></p>}
       {e.appuis.length > 0 && (
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-[13px] text-text-3">À connaître :</span>
+          <span className="mr-1 text-[13px] text-text-3">À connaître :</span>
           {e.appuis.map((a, i) => <AppuiChip key={i} a={a} note={note} />)}
         </div>
       )}

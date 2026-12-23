@@ -29,7 +29,7 @@ function Plate({ plate }: { plate: OperatorPlate }) {
         <aside className="space-y-4">
           <Card className="p-4"><SectionTitle className="mb-3">Ce que la figure ne prouve pas</SectionTitle><Prose text={plate.limit} className="text-sm leading-relaxed" terms /></Card>
           <Card className="p-4"><SectionTitle className="mb-3">Du dessin à la preuve</SectionTitle><LinkButton to={`/operateurs/${plate.lessonId}`}>Cours et démonstration</LinkButton><ul className="mt-4 space-y-2 text-sm">{plate.theoremIds.map((id) => <li key={id}><Link to={`/theoreme/${id}`} className="underline"><MathText text={CATALOG_BY_ID.get(id)?.name ?? id} /></Link></li>)}</ul></Card>
-          <Card className="p-4"><SectionTitle className="mb-2">Référence</SectionTitle><p className="text-xs text-text-2">{plate.source}</p><p className="text-xs text-text-3 mt-2">Figure pédagogique originale ; les valeurs numériques affichées sont arrondies.</p></Card>
+          <Card className="p-4"><SectionTitle className="mb-2">Référence</SectionTitle><p className="text-xs text-text-2">{plate.source}</p><p className="text-xs text-text-3 mt-2">Figure pédagogique originale ; les valeurs numériques affichées sont arrondies.</p></Card>
         </aside>
       </div>
       <nav className="flex flex-wrap justify-between gap-3 mt-7" aria-label="Planches sur les opérateurs">{previous ? <LinkButton to={`/atlas/operateurs/${previous.id}`}>← Planche précédente</LinkButton> : <LinkButton to="/atlas">Retour à l’atlas</LinkButton>}{next ? <LinkButton to={`/atlas/operateurs/${next.id}`}>Planche suivante →</LinkButton> : <LinkButton to="/atlas">Retour à l’atlas</LinkButton>}</nav>

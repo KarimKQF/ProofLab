@@ -61,7 +61,7 @@ export function OrbitsScene() {
         <Dot x={torus.pieces[0]![0]![0]!} y={torus.pieces[0]![0]![1]!} color="var(--text)" label="départ" />
         <Dot x={TORUS_TARGET[0]!} y={TORUS_TARGET[1]!} color={LIE_COLORS.bracket} label="cible" />
       </Plot>
-      <p className="mt-1 text-[12px] text-text-3">Carré [0, 2π]² : côtés de même couleur recollés. Orbite tracée sur [0, T].</p>
+      <p className="mt-1 text-[12px] text-text-3"><MathText text="Carré [0, 2π]² : côtés de même couleur recollés. Orbite tracée sur [0, T]." /></p>
     </div>
   );
 
@@ -87,7 +87,7 @@ export function OrbitsScene() {
             title: 'Orbite de conjugaison',
             render: () => (
               <div>
-                <Scene3DGate fallback={<p className="text-[13px] text-text-2">Vue 3D indisponible : la lecture des dimensions reste dans « Équations et mesures ».</p>}>
+                <Scene3DGate fallback={<p className="text-[13px] text-text-2">Vue 3D indisponible : la lecture des dimensions reste dans « Équations et mesures ».</p>}>
                   <ConjugationOrbit3D surface={conj.surface} pointA={conj.pointA} jordan={conj.jordan} samples={conj.samples} degenerate={degenerate} />
                 </Scene3DGate>
                 <p className="mt-1 text-[12px] text-text-3">
@@ -118,7 +118,7 @@ export function OrbitsScene() {
               ] as const
             ).map(([id, label]) => (
               <Button key={id} variant={action === id ? 'primary' : 'outline'} aria-pressed={action === id} onClick={() => setAction(id)} data-action={id} className="justify-start text-[13px]">
-                {label}
+                <MathText text={label} />
               </Button>
             ))}
           </div>
@@ -134,7 +134,7 @@ export function OrbitsScene() {
             <div className="space-y-2">
               <Slider label="λ₁" value={l1} min={-2} max={3} step={0.25} onChange={setL1} format={(v) => fmt(v, 2)} />
               <Slider label="λ₂" value={l2} min={-2} max={3} step={0.25} onChange={setL2} format={(v) => fmt(v, 2)} />
-              <Button variant="outline" className="w-full text-[13px]" onClick={() => setL2(l1)}>Égaliser λ₂ = λ₁</Button>
+              <Button variant="outline" className="w-full text-[13px]" onClick={() => setL2(l1)}><MathText text="Égaliser λ₂ = λ₁" /></Button>
             </div>
           )}
           {action === 'tore' && (
@@ -142,7 +142,7 @@ export function OrbitsScene() {
               <div className="flex flex-wrap gap-1.5" role="group" aria-label="Pente">
                 {SLOPES.map((s) => (
                   <Button key={s.id} variant={slope === s.id ? 'primary' : 'outline'} aria-pressed={slope === s.id} onClick={() => setSlope(s.id)} data-slope={s.id} className="text-[12.5px]">
-                    α = {s.label}
+                    <MathText text="α =" /> {s.label}
                   </Button>
                 ))}
               </div>

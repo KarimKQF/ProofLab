@@ -23,7 +23,7 @@ function formatValue(v: number): string {
 
 const tLabel = (v: number): string => (Math.abs(v - 2 * Math.PI) < 1e-12 ? '2π' : fr(v, 2));
 const clamp = (v: number, a: number, b: number): number => Math.min(b, Math.max(a, v));
-const Var = ({ children }: { children: string }) => <span className="font-serif italic">{children}</span>;
+const Var = ({ children }: { children: string }) => <span className="lettre">{children}</span>;
 
 // ───────────────────── Textes : énoncés du polycopié ─────────────────────
 
@@ -103,7 +103,7 @@ function Cadre() {
             </li>
           ))}
         </ol>
-        <p className="mt-2 text-[12.5px] text-text-3">La condition du théorème porte sur une somme de normes : elle équivaut aux deux bornes séparées.</p>
+        <p className="mt-2 text-[12.5px] text-text-3">La condition du théorème porte sur une somme de normes : elle équivaut aux deux bornes séparées.</p>
         <p className="mt-2 text-[13.5px]"><MathText text={SPECIALISATION} /></p>
       </Panel>
       <div className="space-y-4 min-w-0">
@@ -145,7 +145,7 @@ function FamilyPanel({ family, onFamily, n, onN }: { family: CompactnessFamily; 
                 on ? 'border-accent bg-accent text-bg' : 'border-line-strong text-text hover:bg-surface-3',
               )}
             >
-              <span className="text-[11.5px] opacity-80">{m.name}</span>
+              <MathText className="text-[11.5px] opacity-80" text={m.name} />
               <Tex>{f.label}</Tex>
             </button>
           );
@@ -155,8 +155,8 @@ function FamilyPanel({ family, onFamily, n, onN }: { family: CompactnessFamily; 
         <Slider label={<>Indice <Var>n</Var></>} value={n} min={1} max={N_MAX} onChange={onN} />
       </div>
       <dl className="mt-3 space-y-1 text-[12.5px] text-text-2">
-        <div><dt className="inline text-text-3">Cadre : </dt><dd className="inline"><Tex>{family.setting}</Tex></dd></div>
-        {meta.defs && <div><dt className="inline text-text-3">Notation : </dt><dd className="inline"><MathText text={meta.defs} /></dd></div>}
+        <div><dt className="inline text-text-3">Cadre : </dt><dd className="inline"><Tex>{family.setting}</Tex></dd></div>
+        {meta.defs && <div><dt className="inline text-text-3">Notation : </dt><dd className="inline"><MathText text={meta.defs} /></dd></div>}
       </dl>
     </Panel>
   );
@@ -169,9 +169,9 @@ function ViewHeader({ family, n }: { family: CompactnessFamily; n: number }) {
     <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
       <span className="text-[14px]">
         <Tex>{family.label}</Tex>
-        <span className="ml-2 tabular text-[12px] text-text-3">n = {n}</span>
+        <span className="ml-2 tabular text-[12px] text-text-3"><MathText text="n =" /> {n}</span>
       </span>
-      <Claim status="illustratif">Image échantillonnée : elle ne démontre rien.</Claim>
+      <Claim status="illustratif">Image échantillonnée : elle ne démontre rien.</Claim>
     </div>
   );
 }
@@ -209,7 +209,7 @@ function SpaceTimeView({ family, n }: { family: CompactnessFamily; n: number }) 
           <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-1.5">
             <div aria-hidden className="flex flex-col justify-between text-right tabular text-[12px] leading-none text-text-3">
               <span>{fr(x1)}</span>
-              <span className="font-serif italic">x</span>
+              <Var>x</Var>
               <span>{fr(x0)}</span>
             </div>
             <div className="relative">
@@ -228,9 +228,9 @@ function SpaceTimeView({ family, n }: { family: CompactnessFamily; n: number }) 
             </div>
             <span aria-hidden />
             <div aria-hidden className="mt-1 flex justify-between tabular text-[12px] text-text-3">
-              <span>{tLabel(t0)}</span>
-              <span className="font-serif italic">t</span>
-              <span>{tLabel(t1)}</span>
+              <MathText text={tLabel(t0)} />
+              <Var>t</Var>
+              <MathText text={tLabel(t1)} />
             </div>
           </div>
           <div className="mt-2.5 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 tabular text-[12px] text-text-3">
@@ -325,7 +325,7 @@ function NormsTable({ family, n }: { family: CompactnessFamily; n: number }) {
               <th scope="col" className="pb-1.5 pr-3 font-normal">Quantité</th>
               <th scope="col" className="pb-1.5 pr-3 font-normal">Forme fermée</th>
               <th scope="col" className="whitespace-nowrap pb-1.5 text-right font-normal">
-                Valeur, <span className="font-serif normal-case italic">n</span> = {n}
+                Valeur, <Var>n</Var> = {n}
               </th>
             </tr>
           </thead>
@@ -402,7 +402,7 @@ function IdentificationGame({ family }: { family: CompactnessFamily }) {
   return (
     <Panel title="Identifier les ingrédients" className="min-w-0">
       <p className="mb-3 text-[13px] text-text-2">
-        Famille : <Tex>{family.label}</Tex>
+        Famille : <Tex>{family.label}</Tex>
       </p>
       <fieldset disabled={validated} className="space-y-2">
         <legend className="mb-2 text-[14px]">
@@ -524,7 +524,7 @@ function IdentificationGame({ family }: { family: CompactnessFamily }) {
                 </dl>
               </div>
 
-              <p className="text-[12.5px] text-text-3">En bref : {family.note}</p>
+              <p className="text-[12.5px] text-text-3">En bref : {family.note}</p>
             </div>
           )}
         </div>
@@ -585,8 +585,8 @@ export function CompaciteLab() {
       <Notions />
 
       <section className="mt-6" aria-labelledby="al-titre">
-        <h2 id="al-titre" className="font-serif text-xl mb-1">Aubin–Lions : studio visuel</h2>
-        <p className="text-sm text-text-2 mb-3">Les trois hypothèses, la surface en temps et en espace, ses coupes, les translations en temps. Retirer une hypothèse sépare toujours trois situations : théorème non applicable, conclusion fausse, conclusion vraie mais non garantie.</p>
+        <h2 id="al-titre" className="font-serif text-xl mb-1">Aubin–Lions : studio visuel</h2>
+        <p className="text-sm text-text-2 mb-3">Les trois hypothèses, la surface en temps et en espace, ses coupes, les translations en temps. Retirer une hypothèse sépare toujours trois situations : théorème non applicable, conclusion fausse, conclusion vraie mais non garantie.</p>
         <AubinLionsStudio />
       </section>
     </LabShell>

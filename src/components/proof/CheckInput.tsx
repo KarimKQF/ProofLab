@@ -1,9 +1,10 @@
 /** Saisie d'une réponse fermée, décidée exactement par le moteur symbolique. */
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { evaluateCheck, type CheckResult, type ClosedCheck } from '@/core/math/closed-checks';
 import type { ClosedCheckData } from '@/content/schema';
 import { Button, cx } from '@/components/ui';
 import { MathText } from '@/components/Math';
+import { SaisieFormule } from './SaisieFormule';
 
 const fieldClass = 'rounded-md border border-line-strong bg-surface-2 px-2.5 py-1.5 text-sm font-mono text-text w-full tabular';
 
@@ -11,12 +12,20 @@ export function CheckInput({
   check,
   onResult,
   done = false,
-  buttonLabel = 'Vérifier le calcul',
+  buttonLabel,
+  devoiler = false,
+  onSaisie,
+  onDevoile,
 }: {
   check: ClosedCheckData;
   onResult?: (r: CheckResult) => void;
   done?: boolean;
   buttonLabel?: string;
+  /** Après trois essais, propose de montrer la formule (jamais dans une preuve notée). */
+  devoiler?: boolean;
+  /** Ce qui est écrit dans les champs, à chaque frappe (la figure d'un exercice s'en sert). */
+  onSaisie?: (valeurs: string[]) => void;
+  onDevoile?: () => void;
 }) {
   const id = useId();
   const [value, setValue] = useState('');
@@ -28,6 +37,15 @@ export function CheckInput({
   );
   const [selected, setSelected] = useState<number[]>([]);
   const [result, setResult] = useState<CheckResult | null>(null);
+  const [essais, setEssais] = useState(0);
+
+  // Le parent suit la saisie sans avoir à stabiliser sa fonction.
+  const suivre = useRef(onSaisie);
+  suivre.current = onSaisie;
+  useEffect(() => {
+    if (check.kind === 'rational-vector') suivre.current?.(values);
+    else if (check.kind !== 'matrix-spd' && check.kind !== 'choice') suivre.current?.([value]);
+  }, [check.kind, value, values]);
 
   const submit = () => {
     const c = check as ClosedCheck;
@@ -38,10 +56,13 @@ export function CheckInput({
           ? evaluateCheck(c, { kind: 'rational-vector', values })
           : c.kind === 'expr-equiv'
             ? evaluateCheck(c, { kind: 'expr-equiv', value })
-            : c.kind === 'matrix-spd'
-              ? evaluateCheck(c, { kind: 'matrix-spd', values: matrix })
-              : evaluateCheck(c, { kind: 'choice', selected });
+            : c.kind === 'formule'
+              ? evaluateCheck(c, { kind: 'formule', value })
+              : c.kind === 'matrix-spd'
+                ? evaluateCheck(c, { kind: 'matrix-spd', values: matrix })
+                : evaluateCheck(c, { kind: 'choice', selected });
     setResult(r);
+    if (r.status === 'incorrect') setEssais((n) => n + 1);
     onResult?.(r);
   };
 
@@ -52,21 +73,26 @@ export function CheckInput({
       </div>
 
       {check.kind === 'rational' && (
-        <input aria-label="Valeur exacte" className={fieldClass} value={value} placeholder={check.placeholder ?? 'ex. 3/4'} onChange={(e) => setValue(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && submit()} />
+        <input aria-label="Valeur exacte" autoComplete="off" readOnly={done} className={fieldClass} value={value} placeholder={check.placeholder ?? 'ex. 3/4'} onChange={(e) => setValue(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && submit()} />
       )}
 
       {check.kind === 'expr-equiv' && (
         <input aria-label={`Expression en ${check.vars.join(', ')}`} className={fieldClass} value={value} placeholder={check.placeholder ?? `Expression en ${check.vars.join(', ')}`} onChange={(e) => setValue(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && submit()} />
       )}
 
+      {check.kind === 'formule' && <SaisieFormule check={check} value={value} onChange={setValue} onSubmit={submit} fige={done} />}
+
       {check.kind === 'rational-vector' && (
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {check.expected.map((_, i) => (
-            <label key={i} className="flex-1">
-              <span className="tabular text-[12px] text-text-3">{check.labels?.[i] ?? `x${i + 1}`}</span>
+            <label key={i} className="min-w-[72px] flex-1">
+              <span className="tabular text-[12.5px] text-text-2"><MathText text={check.labels?.[i] ?? `$x_${i + 1}$`} /></span>
               <input
                 className={fieldClass}
                 value={values[i] ?? ''}
+                inputMode="text"
+                autoComplete="off"
+                readOnly={done}
                 aria-label={`Composante ${i + 1}`}
                 onChange={(e) => setValues((v) => v.map((x, j) => (j === i ? e.target.value : x)))}
                 onKeyDown={(e) => e.key === 'Enter' && submit()}
@@ -111,9 +137,25 @@ export function CheckInput({
       )}
 
       {!done && (
-        <Button onClick={submit} variant="outline">
-          {buttonLabel}
-        </Button>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button onClick={submit} variant="outline" data-testid="verifier-calcul">
+            {buttonLabel ?? (check.kind === 'formule' ? 'Vérifier la formule' : 'Vérifier le calcul')}
+          </Button>
+          {devoiler && essais >= 3 && result?.status !== 'valide' && 'expected' in check && (
+            <button
+              type="button"
+              className="cursor-pointer text-[13px] text-text-3 underline underline-offset-4 hover:text-text"
+              onClick={() => {
+                if (check.kind === 'rational-vector') setValues([...check.expected]);
+                else setValue(check.expected as string);
+                onDevoile?.();
+              }}
+              data-testid="montrer-formule"
+            >
+              Montrer la réponse
+            </button>
+          )}
+        </div>
       )}
 
       {result && (
@@ -121,7 +163,7 @@ export function CheckInput({
           role="status"
           className={cx('text-sm', result.status === 'valide' ? 'text-hyp' : result.status === 'incorrect' ? 'text-invalid' : 'text-miss')}
         >
-          <span className="font-semibold">{result.status === 'valide' ? 'Validé. ' : result.status === 'incorrect' ? 'Incorrect. ' : 'Illisible. '}</span>
+          <span className="font-semibold">{result.status === 'valide' ? 'Validé. ' : result.status === 'incorrect' ? 'Incorrect. ' : result.status === 'autre-forme' ? 'Pas encore. ' : 'Illisible. '}</span>
           <MathText text={result.message} />
         </p>
       )}

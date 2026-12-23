@@ -78,7 +78,7 @@ describe('Laboratoire G — Groupes de Lie', () => {
     expect(measure('dimStab').textContent).toMatch(/1/);
     fireEvent.click(document.querySelector('[data-action="conjugaison"]')!);
     expect(measure('dimStab').textContent).toMatch(/2/);
-    fireEvent.click(screen.getByRole('button', { name: 'Égaliser λ₂ = λ₁' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Égaliser λ ?2 = λ ?1$/ }));
     expect(measure('dimOrbit').textContent).toMatch(/0/);
     expect(measure('jordan').textContent).toMatch(/2/);
     fireEvent.click(document.querySelector('[data-action="tore"]')!);

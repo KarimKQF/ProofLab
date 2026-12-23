@@ -8,12 +8,15 @@ import {
   importSave,
   loadSave,
   persistSave,
+  RETRAIT,
   type Draft,
+  type EtapeSeance,
   type ErrorEvent,
   type ErrorKind,
   type ExamRecord,
   type NotionOrigin,
   type SaveData,
+  type Seance,
   type Settings,
 } from './save';
 import { emptyExerciseProgress } from '@/core/progression/mastery';
@@ -66,6 +69,24 @@ function withError(s: SaveData, concept: string, ref: string, exerciseRef: strin
   };
 }
 
+/** Change l'état d'une étape de la séance ; quand il n'en reste plus, la séance se ferme et le jour est inscrit. */
+function avecEtape(s: SaveData, i: number, etat: EtapeSeance['etat'], now: number): SaveData {
+  if (!s.seance?.etapes[i] || s.seance.etapes[i]!.etat === etat) return s;
+  const etapes = s.seance.etapes.map((e, j) => (j === i ? { ...e, etat } : e));
+  const finie = etapes.every((e) => e.etat !== 'a-faire');
+  return {
+    ...s,
+    seance: { ...s.seance, etapes, fin: finie ? (s.seance.fin ?? now) : null },
+    seances: finie && etapes.some((e) => e.etat === 'fait') ? { ...s.seances, [s.seance.jour]: now } : s.seances,
+  };
+}
+
+/** Coche l'étape de la séance qui vient d'être menée au bout, s'il y en a une. */
+function coche(s: SaveData, now: number, test: (e: EtapeSeance) => boolean): SaveData {
+  const i = s.seance ? s.seance.etapes.findIndex((e) => e.etat !== 'fait' && test(e)) : -1;
+  return i < 0 ? s : avecEtape(s, i, 'fait', now);
+}
+
 interface GameState {
   ready: boolean;
   save: SaveData;
@@ -90,8 +111,17 @@ interface GameState {
   recordExam: (rec: ExamRecord) => void;
   /** Scène guidée menée jusqu'au bout : simple repère de lecture, aucune preuve n'est comptée. */
   markSceneSeen: (id: string) => void;
+  /** Une hypothèse a été retirée sur la figure d'un résultat : ne coche que l'étape « voir » d'une séance. */
+  marquerRetrait: (theoremId: string) => void;
+  /** Passage de la lecture guidée compris : sa question a reçu une réponse juste. */
+  marquerPassage: (id: string) => void;
   /** Objectif suivi sur l'accueil (null : celui proposé par défaut). */
   setGoal: (id: string | null) => void;
+  /** Exercice à nombres nouveaux mené jusqu'au bout. */
+  recordCalcul: (theoremId: string, seul: boolean) => void;
+  setSeance: (s: Seance | null) => void;
+  /** Coche ou passe une étape à la main ; les activités menées au bout cochent la leur toutes seules. */
+  marquerEtape: (i: number, etat: EtapeSeance['etat']) => void;
 
   importFrom: (text: string) => { ok: boolean; error?: string };
   reset: () => void;
@@ -179,8 +209,10 @@ export const useGame = create<GameState>((set, get) => {
               ? outcome.maxHintLevel
               : Math.min(prev.bestHintLevel, outcome.maxHintLevel)
             : prev.bestHintLevel;
+        const ref = exerciseId + (opts?.variant ? ':variante' : '');
+        const next = outcome.solved && !outcome.solutionViewed ? coche(s, now, (e) => e.genre === 'demontrer' && e.ref === ref) : s;
         return {
-          ...s,
+          ...next,
           exercises: {
             ...s.exercises,
             [exerciseId]: {
@@ -257,7 +289,10 @@ export const useGame = create<GameState>((set, get) => {
       update((s) => {
         const card = s.notions[id];
         if (!card) return s;
-        return { ...s, notions: { ...s.notions, [id]: reviewNotion(card, q, now) } };
+        const next = { ...s, notions: { ...s.notions, [id]: reviewNotion(card, q, now) } };
+        // L'étape « se souvenir » est faite quand toutes ses notions ont été revues depuis le début.
+        const revue = (n: string) => (next.notions[n]?.reviews ?? 0) > 0 && next.notions[n]!.srs.lastReview >= (s.seance?.debut ?? 0);
+        return coche(next, now, (e) => e.genre === 'revoir' && e.ref.split(' ').every(revue));
       });
     },
 
@@ -316,10 +351,43 @@ export const useGame = create<GameState>((set, get) => {
 
     markSceneSeen: (id) => {
       const now = get().now();
-      update((s) => (s.seenScenes[id] ? s : { ...s, seenScenes: { ...s.seenScenes, [id]: now } }));
+      update((s) => {
+        const next = coche(s, now, (e) => e.genre === 'voir' && e.ref === id);
+        // Une scène revue pendant une séance rafraîchit sa date ; sinon on garde la première.
+        return next === s && s.seenScenes[id] ? s : { ...next, seenScenes: { ...s.seenScenes, [id]: now } };
+      });
+    },
+
+    marquerPassage: (id) => {
+      const now = get().now();
+      update((s) => (s.lecture[id] ? s : { ...s, lecture: { ...s.lecture, [id]: now } }));
     },
 
     setGoal: (id) => update((s) => (s.goal === id ? s : { ...s, goal: id })),
+
+    recordCalcul: (theoremId, seul) => {
+      const now = get().now();
+      update((s) => {
+        const c = s.calculs[theoremId] ?? { fois: 0, seul: 0, dernier: now };
+        return { ...coche(s, now, (e) => e.genre === 'calculer' && e.ref === theoremId), calculs: { ...s.calculs, [theoremId]: { fois: c.fois + 1, seul: c.seul + (seul ? 1 : 0), dernier: now } } };
+      });
+    },
+
+    setSeance: (seance) => update((s) => ({ ...s, seance })),
+
+    marquerRetrait: (theoremId) => {
+      const now = get().now();
+      update((s) => {
+        const next = coche(s, now, (e) => e.genre === 'voir' && e.ref === RETRAIT + theoremId);
+        // Comme une scène : la date évite de le reproposer à la séance suivante.
+        return next === s ? s : { ...next, seenScenes: { ...s.seenScenes, [RETRAIT + theoremId]: now } };
+      });
+    },
+
+    marquerEtape: (i, etat) => {
+      const now = get().now();
+      update((s) => avecEtape(s, i, etat, now));
+    },
 
     importFrom: (text) => {
       const result = importSave(text);

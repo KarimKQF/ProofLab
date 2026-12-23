@@ -34,13 +34,13 @@ export function TrapsPage() {
   return (
     <div className="max-w-6xl mx-auto px-5 md:px-10 py-9">
       <PageHeader title="Bilan des pièges">
-        Les erreurs commises en construisant une preuve, manquées dans « Trouver l’erreur » ou dans les contre-exemples, regroupées par concept. Pour chacun : le rappel, les pièges précis rencontrés, les fiches à relire et des exercices pour s’entraîner.
+        Les erreurs commises en construisant une preuve, manquées dans « Trouver l’erreur » ou dans les contre-exemples, regroupées par concept. Pour chacun : le rappel, les pièges précis rencontrés, les fiches à relire et des exercices pour s’entraîner.
       </PageHeader>
 
       {report.total === 0 ? (
         <Card className="p-5" data-testid="bilan-vide">
           <p className="text-[14px] text-text-2">
-            Aucune erreur enregistrée pour l’instant. Les pièges où tu tombes en construisant une preuve, et les erreurs que tu manques dans « Trouver l’erreur », apparaîtront ici avec de quoi les travailler.
+            Aucune erreur enregistrée pour l’instant. Les pièges où tu tombes en construisant une preuve, et les erreurs que tu manques dans « Trouver l’erreur », apparaîtront ici avec de quoi les travailler.
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <LinkButton to="/carte" variant="primary">Ouvrir la carte</LinkButton>
@@ -85,14 +85,14 @@ export function TrapsPage() {
                 </ul>
                 {report.beforeLog > 0 && (
                   <p className="mt-3 text-[12px] text-text-3">
-                    {report.beforeLog} erreur{report.beforeLog > 1 ? 's' : ''} plus ancienne{report.beforeLog > 1 ? 's' : ''} ne {report.beforeLog > 1 ? 'sont comptées' : 'est comptée'} que par concept : le détail par nature et par étape commence au 16 novembre 2026.
+                    {report.beforeLog} erreur{report.beforeLog > 1 ? 's' : ''} plus ancienne{report.beforeLog > 1 ? 's' : ''} ne {report.beforeLog > 1 ? 'sont comptées' : 'est comptée'} que par concept : le détail par nature et par étape commence au 16 novembre 2026.
                   </p>
                 )}
               </Card>
               <Card className="p-5">
                 <SectionTitle className="mb-2">Pour aller plus loin</SectionTitle>
                 <ul className="space-y-1.5 text-[13.5px]">
-                  <li><Link className="hover:underline" to="/revision">Révisions : exercices et notions à revoir</Link></li>
+                  <li><Link className="hover:underline" to="/revision">Révisions : exercices et notions à revoir</Link></li>
                   <li><Link className="hover:underline" to="/trouver-erreur">Trouver l’erreur dans une démonstration</Link></li>
                   <li><Link className="hover:underline" to="/contre-exemples">Contre-exemples</Link></li>
                 </ul>
@@ -178,7 +178,7 @@ function ConceptCard({ report, open }: { report: ConceptReport; open: (theoremId
                   <MathText text={EXERCISE_BY_ID.get(i.exerciseId)?.title ?? i.exerciseId} />
                   {i.variant ? ' (variante)' : ''}
                 </Link>
-                <span className="text-[12px] text-text-3"> · trouver l’erreur : {FLAW_LABEL[i.kind].toLowerCase()}</span>
+                <span className="text-[12px] text-text-3"> · trouver l’erreur : {FLAW_LABEL[i.kind].toLowerCase()}</span>
               </li>
             ))}
           </ul>

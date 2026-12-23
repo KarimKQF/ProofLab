@@ -53,7 +53,7 @@ export function ComparePanel({ dim, x, onX }: { dim: 2 | 3; x: Vec; onX: (v: Vec
               <div className="grid gap-3 @md:grid-cols-2">
                 <figure data-compare="avec">
                   <figcaption className="mb-1 text-[13px] text-hyp">
-                    Avec l’hypothèse : <MathText text={dim === 2 ? String.raw`$K=\overline B(0,2)$` : String.raw`$K=\overline B(0,2)\subset\mathbb R^3$`} />
+                    Avec l’hypothèse : <MathText text={dim === 2 ? String.raw`$K=\overline B(0,2)$` : String.raw`$K=\overline B(0,2)\subset\mathbb R^3$`} />
                   </figcaption>
                   <Plot xDomain={win.x} yDomain={win.y} height={H2} ariaLabel="Ensemble vérifiant l’hypothèse, avec le projeté de x">
                     <Region2D K={{ kind: 'disque', center: [0, 0], r: 2 }} closed />
@@ -61,11 +61,11 @@ export function ComparePanel({ dim, x, onX }: { dim: 2 | 3; x: Vec; onX: (v: Vec
                     <Dot x={to2(pWith)[0]} y={to2(pWith)[1]} r={5.5} color="var(--st-miss)" label="PₖX" />
                     <Dot x={X[0]} y={X[1]} r={6} color="var(--text)" label="x" />
                   </Plot>
-                  <p className="mt-1 text-[12.5px] text-text-2">Le théorème s’applique : le projeté existe et il est unique.</p>
+                  <p className="mt-1 text-[12.5px] text-text-2">Le théorème s’applique : le projeté existe et il est unique.</p>
                 </figure>
                 <figure data-compare="sans">
                   <figcaption className="mb-1 text-[13px] text-miss">
-                    Sans l’hypothèse : <MathText text={withoutLabel(cmp.without.kind)} />
+                    Sans l’hypothèse : <MathText text={withoutLabel(cmp.without.kind)} />
                   </figcaption>
                   <Plot xDomain={win.x} yDomain={win.y} height={H2} ariaLabel="Ensemble privé de l’hypothèse, avec les points les plus proches s’il en existe">
                     <WithoutRegion2D S={{ kind: withoutKind, ...S2 }} />
@@ -78,19 +78,19 @@ export function ComparePanel({ dim, x, onX }: { dim: 2 | 3; x: Vec; onX: (v: Vec
                   <p className="mt-1 text-[12.5px]" data-verdict={verdict.attained ? (verdict.unique ? 'unique' : 'non-unique') : 'non-atteint'}>
                     <span className={verdict.attained && verdict.unique ? 'text-text-2' : 'text-miss'}>{verdict.text}</span>
                   </p>
-                  <p className="text-[12.5px] text-text-3">Infimum de la distance : {fmt(verdict.infimum, 4)}</p>
+                  <p className="text-[12.5px] text-text-3">Infimum de la distance : {fmt(verdict.infimum, 4)}</p>
                 </figure>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <Claim status="exact">Verdict par formule fermée de la distance à l’ensemble.</Claim>
                 <Button variant="ghost" className="px-1.5 py-0.5 text-[12.5px]" onClick={() => onX(dim === 2 ? [4, 1.5] : [3, 1.5, 1])}>
-                  Placer x hors de l’ensemble
+                  <MathText text="Placer x hors de l’ensemble" />
                 </Button>
                 <Button variant="ghost" className="px-1.5 py-0.5 text-[12.5px]" onClick={() => onX(center)}>
-                  Placer x au centre
+                  <MathText text="Placer x au centre" />
                 </Button>
               </div>
-              {dim === 3 && <p className="text-[12px] text-text-3">Coupe par le plan contenant le centre et x : fidèle ici, car les deux ensembles sont invariants par rotation autour du centre.</p>}
+              {dim === 3 && <p className="text-[12px] text-text-3"><MathText text="Coupe par le plan contenant le centre et x : fidèle ici, car les deux ensembles sont invariants par rotation autour du centre." /></p>}
             </>
           );
         })()
@@ -102,7 +102,7 @@ export function ComparePanel({ dim, x, onX }: { dim: 2 | 3; x: Vec; onX: (v: Vec
           <p>
             <MathText text={String.raw`Contre-exemple : $C([-1,1])$ muni du produit scalaire de $L^2$ ; l'hyperplan fermé $\{u:\int_0^1u=0\}$ n'a aucun point à distance minimale de la fonction $1$.`} />
           </p>
-          <p className="text-text-3 text-[12.5px]">Aucune figure fidèle n’est possible : l’espace est de dimension infinie. Le contre-exemple est analytique.</p>
+          <p className="text-text-3 text-[12.5px]">Aucune figure fidèle n’est possible : l’espace est de dimension infinie. Le contre-exemple est analytique.</p>
           <Claim status="exact">Énoncé démontré analytiquement (pas de calcul numérique).</Claim>
         </div>
       )}

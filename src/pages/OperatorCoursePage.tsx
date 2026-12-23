@@ -44,12 +44,12 @@ function CourseOverview() {
   return (
     <div className="max-w-6xl mx-auto px-6 md:px-10 py-9">
       <PageHeader title="Opérateurs et théorie spectrale">
-        Des transformations du plan aux opérateurs sur les espaces de fonctions : comprendre les définitions, suivre les démonstrations et manipuler leurs représentations géométriques.
+        Des transformations du plan aux opérateurs sur les espaces de fonctions : comprendre les définitions, suivre les démonstrations et manipuler leurs représentations géométriques.
       </PageHeader>
       <Card className="p-5 mb-6">
         <SectionTitle className="mb-2">Comment suivre ce parcours</SectionTitle>
         <p className="text-sm leading-relaxed">Commence par la norme et les domaines, puis étudie le spectre et ses décompositions. Chaque leçon associe un cours, un exemple détaillé, une démonstration et des questions avec correction. Les liens conduisent aux preuves jouables déjà présentes dans le laboratoire et à l’atlas interactif.</p>
-        <p className="text-sm text-text-2 mt-3">Le théorème spectral général est présenté par une mesure à valeurs projections. Les preuves d’exemples sont détaillées ; les étapes admises de la construction générale sont signalées. Le problème matriciel généralisé est un complément distinct.</p>
+        <p className="text-sm text-text-2 mt-3">Le théorème spectral général est présenté par une mesure à valeurs projections. Les preuves d’exemples sont détaillées ; les étapes admises de la construction générale sont signalées. Le problème matriciel généralisé est un complément distinct.</p>
         <div className="mt-4"><LinkButton to={`/operateurs/${OPERATOR_LESSONS[0]!.id}`} variant="primary">Commencer le parcours</LinkButton></div>
       </Card>
       <ol className="grid md:grid-cols-2 gap-4">

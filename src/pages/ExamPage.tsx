@@ -64,7 +64,7 @@ export function ExamPage() {
   return (
     <div className="max-w-3xl mx-auto px-6 md:px-10 py-9">
       <PageHeader title="Examen">
-        Énoncés nouveaux, aucun indice automatique, grille à cinq critères : Hypothèses, Méthode, Validité des étapes, Justifications, Conclusion.
+        Énoncés nouveaux, aucun indice automatique, grille à cinq critères : Hypothèses, Méthode, Validité des étapes, Justifications, Conclusion.
       </PageHeader>
       <Card className="p-5">
         <div className="grid gap-4 sm:grid-cols-2">
@@ -89,7 +89,7 @@ export function ExamPage() {
           <input type="checkbox" className="mt-1" checked={withRedaction} onChange={(e) => setWithRedaction(e.target.checked)} />
           <span>
             Ajouter une question de rédaction libre
-            <span className="block text-[12.5px] text-text-3">Évaluée par toi sur la grille après l’épreuve : correction pédagogique, non formelle, comptée à part.</span>
+            <span className="block text-[12.5px] text-text-3">Évaluée par toi sur la grille après l’épreuve : correction pédagogique, non formelle, comptée à part.</span>
           </span>
         </label>
         <p className="text-[13px] text-text-2 mt-3">
@@ -202,7 +202,7 @@ function ExamRun({ items, minutes, startedAt, onExit }: { items: ExamItem[]; min
     return (
       <div className="max-w-4xl mx-auto px-6 md:px-10 py-9">
         <PageHeader eyebrow="Examen terminé" title={`${mean} / 100`}>
-          Note des preuves construites, calculée à partir de leur structure. Une preuve « validée » suit des règles explicites ; ce n’est pas une preuve formelle. La rédaction libre est évaluée à part.
+          Note des preuves construites, calculée à partir de leur structure. Une preuve « validée » suit des règles explicites ; ce n’est pas une preuve formelle. La rédaction libre est évaluée à part.
         </PageHeader>
         <div className="space-y-4">
           {items.map((item, i) => {
@@ -219,7 +219,7 @@ function ExamRun({ items, minutes, startedAt, onExit }: { items: ExamItem[]; min
                 <Card className="p-5" key={item.exercise.id}>
                   <div className="flex flex-wrap justify-between gap-2 mb-1">
                     {head}
-                    <span className="text-[13px] font-medium text-miss">Rédaction : évaluation pédagogique, non formelle</span>
+                    <span className="text-[13px] font-medium text-miss">Rédaction : évaluation pédagogique, non formelle</span>
                   </div>
                   <Prose text={item.exercise.variant.statement} className="text-[15px] mb-3" />
                   <SectionTitle className="mb-1">Ta rédaction</SectionTitle>

@@ -37,7 +37,7 @@ describe('Guides des planches d’opérateurs', () => {
   });
 
   it('les réglages cités portent exactement ce nom, et les formules se lisent', () => {
-    const source = readFileSync('src/components/operator-atlas/scenes.tsx', 'utf-8');
+    const source = readFileSync('src/components/operator-atlas/scenes.tsx', 'utf-8').replaceAll('\u00a0', ' ');
     for (const [id, gestes] of Object.entries(GUIDES_OPERATEURS))
       for (const g of gestes) {
         for (const [, nom] of g.faire.matchAll(/« ([^»]+) »/g)) expect(source.includes(nom!), `${id} : « ${nom} »`).toBe(true);
@@ -118,7 +118,7 @@ describe('Affirmations des guides d’opérateurs, recalculées', () => {
     for (const t of [0.1, 0.7]) for (const n of [1, 5, 12]) expect(Math.exp(-n * 2 * t)).toBeCloseTo(Math.exp(-n * t) ** 2, 12);
     ouvrir('semi-groupes');
     regler(/Paramètre t/, 0.025);
-    expect(resultat()).toMatch(/T\(t\) − I‖ sur ℓ² = 1/);
+    expect(resultat()).toMatch(/Sur ℓ2, ∥T\(t\)−I∥=\s*1/);
   });
 
   it('problème généralisé : valeurs propres 1/b et 4, double pour b = 1/4', () => {

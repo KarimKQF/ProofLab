@@ -48,7 +48,7 @@ export default function P41() {
       controls={
         <>
           <Slider label="Poids k" value={k} min={-3} max={4} step={1} onChange={setK} format={(x) => String(x)} />
-          <Slider label="Second élément h = e^{iη} : η" value={h} min={0} max={6.28} step={0.01} onChange={setH} format={(x) => f2(x)} />
+          <Slider label="Second élément $h=e^{i\eta}$ : $\eta$" value={h} min={0} max={6.28} step={0.01} onChange={setH} format={(x) => f2(x)} />
         </>
       }
       observations={[

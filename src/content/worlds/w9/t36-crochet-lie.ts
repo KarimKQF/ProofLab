@@ -267,7 +267,7 @@ const intermediaire: Exercise = {
     hypotheses: 'Les champs sont écrits comme des champs linéaires, jacobiennes identifiées.',
     methode: 'Formule en coordonnées, puis contrôle par le commutateur des flots.',
     validite: 'Les produits matriciels et la composition sont exacts.',
-    justifications: 'Le renversement du crochet par M ↦ X_M est expliqué.',
+    justifications: t`Le renversement du crochet par $M\mapsto X_M$ est expliqué.`,
     conclusion: t`$[X,Y]=-x\partial_x+y\partial_y$ et $C_t(1,0)=(1-t^2,t^3)$ sont conclus.`,
   }),
   variant: {
@@ -385,7 +385,7 @@ const difficile: Exercise = {
     methode: 'Composition de quatre développements de Taylor, puis identification.',
     validite: 'Les compensations d’ordre 1 et 2 sont correctement suivies.',
     justifications: 'Le crochet en coordonnées est établi par Schwarz.',
-    conclusion: 'Le développement C_t(p) = p + t²[X,Y]_p + O(t³) est conclu, avec le bon signe.',
+    conclusion: t`Le développement $C_t(p)=p+t^2[X,Y]_p+O(t^3)$ est conclu, avec le bon signe.`,
   }),
   variant: {
     statement: t`Montrer que si les flots de $X$ et $Y$ commutent pour $|t|$ petit, alors $[X,Y]=0$.`,

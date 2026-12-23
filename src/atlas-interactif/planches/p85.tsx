@@ -11,6 +11,7 @@ import { PlateScene } from '../PlateScene';
 import { C, Caption, ClippedCurve, Dot, f2, Label, Plot, Segment, Slider } from '../kit2d';
 import { Globe, Point3, Polyline3, Scene3D } from '../kit3d';
 import { linspace, sph, TAU } from '../math';
+import { MathText } from '@/components/Math';
 
 /** Point de S³_r de paramètres (θ, φ, ψ), projeté stéréographiquement depuis (0, 0, 0, r). */
 function project(r: number, th: number, ph: number, psi: number): [number, number, number] {
@@ -44,7 +45,7 @@ export default function P85() {
         <Label x={0.06} y={1.6} text="|z₂|" color={C.muted} size={12} />
         <Label x={r * Math.cos(0.9)} y={r * Math.sin(0.9)} text="‖z‖ = r" color={C.teal} size={12} dx={6} dy={-4} />
       </Plot>
-      <Caption>Coupe en modules du niveau : un quart de cercle de rayon r.</Caption>
+      <Caption><MathText text="Coupe en modules du niveau : un quart de cercle de rayon r." /></Caption>
     </div>
   );
   const fibers = (

@@ -8,6 +8,7 @@ import { PlateScene } from '../PlateScene';
 import { Arc, C, Caption, Choice, Circle, ClippedCurve, Dot, DragOnCurve, f2, Label, Plot, Segment, Slider } from '../kit2d';
 import { Globe, Plane3, Point3, Polyline3, Scene3D } from '../kit3d';
 import { sph, TAU } from '../math';
+import { MathText } from '@/components/Math';
 
 const GAP = 0.13;
 
@@ -38,8 +39,8 @@ export default function P02() {
         <Circle c={[0, 0]} r={1} color={C.blue} width={1.6} />
         <Circle c={[-1.13, 0]} r={0.045} color={C.orange} width={2} />
         <Circle c={[1.26, 0]} r={0.045} color={C.teal} width={2} />
-        <Label x={0} y={0.32} text="U = S¹ ∖ {(−1, 0)}" color={C.orange} anchor="middle" size={12} italic />
-        <Label x={0} y={-0.38} text="V = S¹ ∖ {(1, 0)}" color={C.teal} anchor="middle" size={12} italic />
+        <Label x={0} y={0.32} text="U = S¹ ∖ {(−1, 0)}" color={C.orange} anchor="middle" size={12} />
+        <Label x={0} y={-0.38} text="V = S¹ ∖ {(1, 0)}" color={C.teal} anchor="middle" size={12} />
         <DragOnCurve curve={(s) => [Math.cos(s), Math.sin(s)]} s={a} range={[0, TAU]} onChange={setA} name="Point p sur le cercle" label="p" color={C.violet} />
       </Plot>
       <Caption>Les arcs sont décalés pour la lecture.</Caption>
@@ -75,7 +76,7 @@ export default function P02() {
         {imgOk && <Point3 p={img} color="#d8743a" size={0.07} />}
         <Polyline3 points={imgOk ? [[0, 0, sign], P, img] : [[0, 0, sign], P]} color="#d8743a" width={1.6} />
       </Scene3D>
-      <Caption>La droite issue du pôle traverse p puis rencontre le plan z = 0.</Caption>
+      <Caption><MathText text="La droite issue du pôle traverse p puis rencontre le plan z = 0." /></Caption>
     </div>
   );
 
@@ -101,7 +102,7 @@ export default function P02() {
           />
           <Slider label="Colatitude de p (coupe et espace)" value={alpha} min={0.02} max={TAU - 0.02} step={0.01} onChange={setAlpha} format={(v) => `${Math.round((v * 180) / Math.PI)}°`} />
           <Slider label="Longitude de p (espace)" value={beta} min={0} max={TAU} step={0.01} onChange={setBeta} format={(v) => `${Math.round((v * 180) / Math.PI)}°`} />
-          <p className="text-[12.5px] text-text-3">Sur le cercle de gauche, fais glisser p ; ses deux angles de carte s’affichent à droite.</p>
+          <p className="text-[12.5px] text-text-3"><MathText text="Sur le cercle de gauche, fais glisser p ; ses deux angles de carte s’affichent à droite." /></p>
         </>
       }
       observations={[

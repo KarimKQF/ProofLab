@@ -12,6 +12,10 @@ import { CATALOG_BY_ID } from '@/content/catalog';
 import { DICO_BY_ID } from '@/content/dictionnaire';
 import { sceneLoader, SCENES_DESSINEES } from '@/scenes/registry';
 import { ceinture, ecartSuite, facteurAire, gauss, loiSomme, moyenne, moyenneSur, quatVec, reflechir, suite, transportTriangle, varianceDe, type V3 } from '@/scenes/math';
+import { feuille } from '@/scenes/figures/recollements';
+import { fibre } from '@/scenes/figures/hopf';
+import { passages } from '@/scenes/figures/droite-tore';
+import { toursDuChamp } from '@/scenes/figures/peigner';
 import { emptySave } from '@/storage/save';
 import { useGame } from '@/storage/store';
 
@@ -152,6 +156,57 @@ describe('Calculs des scènes', () => {
     expect(suite(0.5, 1, 3)).toEqual([-2.5, -1.5, -0.5, 0.5, 1.5, 2.5]);
     expect(suite(0, 1, 2)).toEqual([-2, -1, 0, 1, 2]);
     expect(ecartSuite(1.45, 0.5, 1)).toBeCloseTo(0.05, 9);
+  });
+
+  it('recollements : les bords collés se superposent à la fin, et seulement à la fin', () => {
+    const fin = { cylindre: 1, moebius: 1, tore: 2, klein: 2 } as const;
+    for (const forme of ['cylindre', 'moebius', 'tore', 'klein'] as const) {
+      const f = feuille(forme, fin[forme]);
+      const retourne = forme === 'moebius' || forme === 'klein' ? -1 : 1;
+      for (const y of [-0.8, -0.2, 0.35, 1]) proche(f(-Math.PI, y), f(Math.PI, retourne * y));
+      if (fin[forme] === 2) for (const x of [-2, 0.4, 2.7]) proche(f(x, -1), f(x, 1));
+      const avant = feuille(forme, fin[forme] - 0.3);
+      expect(Math.hypot(...avant(-Math.PI, 0.35).map((v, i) => v - avant(Math.PI, retourne * 0.35)[i]!))).toBeGreaterThan(0.3);
+    }
+  });
+
+  it('peigner : l’épi unique compte double, le total des indices vaut 2', () => {
+    expect(toursDuChamp('epi', 1)).toBeCloseTo(2, 9);
+    expect(toursDuChamp('tourner', 1)).toBeCloseTo(1, 9);
+    expect(toursDuChamp('couler', 1)).toBeCloseTo(1, 9);
+  });
+
+  it('droite sur le tore : pente p/q refermée, pente irrationnelle à trois longueurs de trous au plus', () => {
+    expect(passages(3 / 2, 30).x).toEqual([0, 0.5]);
+    expect(passages(5 / 3, 30).trou).toBeCloseTo(1 / 3, 8);
+    let avant = 1;
+    for (const n of [5, 12, 30, 80, 200]) {
+      const { x, trou } = passages(Math.SQRT2, n);
+      expect(x).toHaveLength(n + 1);
+      const trous = x.map((v, i) => (i ? v - x[i - 1]! : v + 1 - x.at(-1)!));
+      expect(new Set(trous.map((v) => Math.round(v * 1e6))).size).toBeLessThanOrEqual(3);
+      expect(trou).toBeLessThan(avant);
+      avant = trou;
+    }
+    expect(avant).toBeLessThan(0.01);
+  });
+
+  it('Hopf : chaque fibre est un cercle, qui traverse une seule fois le disque bordé par la fibre du pôle nord', () => {
+    for (let k = 0; k < 12; k++) {
+      const [x, y, z] = fibre(1e-9, 0, (2 * Math.PI * k) / 12);
+      expect(Math.hypot(x, y)).toBeCloseTo(1, 6);
+      expect(z).toBeCloseTo(0, 6);
+    }
+    for (const [th, ph] of [[0.6, 0], [1.2, 2], [2, 4.5], [2.7, 1]] as const) {
+      const n = 2000;
+      const p = Array.from({ length: n + 1 }, (_, i) => fibre(th, ph, (2 * Math.PI * (i + 0.5)) / n));
+      // Cocyclicité : quatre points quelconques vérifient l'égalité de Ptolémée.
+      const d = (i: number, j: number) => Math.hypot(...p[i]!.map((v, m) => v - p[j]![m]!));
+      expect((d(100, 600) * d(1100, 1700) + d(600, 1100) * d(100, 1700)) / (d(100, 1100) * d(600, 1700))).toBeCloseTo(1, 9);
+      let traversees = 0;
+      for (let i = 0; i < n; i++) if (p[i]![2] * p[i + 1]![2] < 0 && Math.hypot(p[i]![0], p[i]![1]) < 1) traversees++;
+      expect(traversees).toBe(1);
+    }
   });
 
   it('lois des sommes : masse 1, moyennes et variances additives', () => {

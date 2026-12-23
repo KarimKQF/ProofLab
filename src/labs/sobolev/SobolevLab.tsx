@@ -107,10 +107,10 @@ export function SobolevLab() {
           </Panel>
           <Panel title="Réglages">
             <div className="space-y-2">
-              <Slider label="x₀ (coupe et point)" value={x0} min={0.02} max={0.98} step={0.01} onChange={setX0} format={(v) => fr(v, 2)} />
-              <Slider label="y₀ (coupe et point)" value={y0} min={0.02} max={0.98} step={0.01} onChange={setY0} format={(v) => fr(v, 2)} />
-              <Slider label="Ajouter t·u₀, u₀ = 16x(1−x)y(1−y) ∈ H¹₀" value={t} min={-1} max={1} step={0.05} onChange={setT} format={(v) => fr(v, 2)} />
-              <Slider label="Pas h = 10^k des différences centrées" value={logH} min={-4} max={-1} step={0.5} onChange={setLogH} format={(v) => `10^${fr(v, 1)}`} />
+              <Slider label="$x_0$ (coupe et point)" value={x0} min={0.02} max={0.98} step={0.01} onChange={setX0} format={(v) => fr(v, 2)} />
+              <Slider label="$y_0$ (coupe et point)" value={y0} min={0.02} max={0.98} step={0.01} onChange={setY0} format={(v) => fr(v, 2)} />
+              <Slider label="Ajouter $t\,u_0$, avec $u_0=16\,x(1-x)y(1-y)\in H^1_0$" value={t} min={-1} max={1} step={0.05} onChange={setT} format={(v) => fr(v, 2)} />
+              <Slider label="Pas $h$ des différences centrées" value={logH} min={-4} max={-1} step={0.5} onChange={setLogH} format={(v) => String(Number((10 ** v).toPrecision(2))).replace('.', ',')} />
               <label className="flex items-center justify-between gap-2 text-[13px]">
                 Résolution de la grille
                 <select value={resolution} onChange={(e) => setResolution(Number(e.target.value) as 32 | 64)} className="rounded border border-line-strong bg-surface-2 px-1.5 py-0.5">
@@ -121,7 +121,7 @@ export function SobolevLab() {
             </div>
           </Panel>
           <Panel title="Démontrer">
-            <p className="text-[13px] text-text-2 mb-2">Ce laboratoire illustre l’énoncé ; la démonstration se joue dans le moteur de preuve.</p>
+            <p className="text-[13px] text-text-2 mb-2">Ce laboratoire illustre l’énoncé ; la démonstration se joue dans le moteur de preuve.</p>
             <LinkButton to="/theoreme/trace" className="w-full">Fiche du théorème de trace</LinkButton>
           </Panel>
         </div>

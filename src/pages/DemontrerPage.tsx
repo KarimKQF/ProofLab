@@ -13,6 +13,7 @@ import { useGame } from '@/storage/store';
 
 const MODES = [
   { to: '/labo/demonstration', title: 'Preuve en blocs', body: 'Écrire la démonstration d’un résultat, du modèle à la page blanche.' },
+  { to: '/entrainement', title: 'Calculs', body: 'Des nombres nouveaux à chaque fois, et une figure qui trace ta réponse.' },
   { to: '/trouver-erreur', title: 'Trouver l’erreur', body: 'Une étape est fausse : la désigner et dire pourquoi.' },
   { to: '/contre-exemples', title: 'Contre-exemples', body: 'Retirer une hypothèse et construire ce qui casse.' },
   { to: '/examen', title: 'Examen', body: 'Énoncés nouveaux, sans indice, notés sur cinq critères.' },
@@ -35,10 +36,10 @@ export function DemontrerPage() {
   return (
     <div className="mx-auto max-w-6xl px-5 py-8 md:px-10">
       <PageHeader title="Démontrer">
-        Une étape n’est « établie » que si le moteur a validé sa justification. Choisis un exercice ouvert, ou une autre façon de travailler.
+        Une étape n’est « établie » que si le moteur a validé sa justification. Choisis un exercice ouvert, ou une autre façon de travailler.
       </PageHeader>
 
-      <ul className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {MODES.map((m) => (
           <li key={m.to}>
             <Link to={m.to} className="tuile h-full p-4">
@@ -96,7 +97,7 @@ export function DemontrerPage() {
           </li>
         ))}
       </ul>
-      {rows.length === 0 && <p className="text-[14px] text-text-2">Aucun résultat ouvert dans cette matière. Coche « Montrer aussi les résultats verrouillés » pour les voir.</p>}
+      {rows.length === 0 && <p className="text-[14px] text-text-2">Aucun résultat ouvert dans cette matière. Coche « Montrer aussi les résultats verrouillés » pour les voir.</p>}
     </div>
   );
 }

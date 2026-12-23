@@ -60,6 +60,13 @@ export const COURS_DES_RESULTATS: Record<string, string> = {
   'esperance-conditionnelle': 'probabilites hilbert mesure',
   'grands-nombres': 'probabilites mesure statistique',
   'vecteurs-gaussiens': 'probabilites statistique algebre-lineaire',
+  'theoreme-central-limite': 'probabilites fourier statistique',
+  'arret-martingales': 'processus probabilites',
+  'variation-brownienne': 'processus probabilites',
+  'isometrie-ito': 'processus hilbert',
+  'formule-ito': 'processus calcul-differentiel',
+  girsanov: 'processus probabilites mesure',
+  'feynman-kac': 'processus edp probabilites',
 };
 
 /** Les 90 planches de l'atlas de géométrie de Lie, dans l'ordre (indice 0 = planche 1). */

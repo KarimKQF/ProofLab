@@ -332,7 +332,7 @@ const mod: TheoremModule = {
     sourceProof: 'complete',
     proofOutline: [
       t`Par la règle de chaîne, $\frac{dB}{dt}=\frac{\partial L}{\partial q^i}\eta^i+p_i\frac{d\eta^i}{dt}=\Big(\frac{\partial L}{\partial q^i}-\frac{dp_i}{dt}\Big)\eta^i+\frac{d}{dt}(p_i\eta^i)$.`,
-      'Sur une solution d’Euler–Lagrange, le premier terme s’annule : d/dt (p_i η^i − B) = 0.',
+      t`Sur une solution d’Euler–Lagrange, le premier terme s’annule : $\frac{d}{dt}\bigl(p_i\eta^i-B\bigr)=0$.`,
     ],
     warnings: [
       'Symétrie des équations et symétrie variationnelle sont deux notions distinctes.',

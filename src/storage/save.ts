@@ -111,6 +111,42 @@ const NotionCardSchema = z.object({
   lapses: z.number().int(),
 });
 
+/** Exercices à nombres nouveaux d'un résultat. Ils n'ouvrent aucun résultat et ne comptent pas comme preuve. */
+const CalculSchema = z.object({
+  /** Exercices menés jusqu'au bout. */
+  fois: z.number().int(),
+  /** Dont ceux faits sans coup de pouce, sans réponse montrée et sans erreur. */
+  seul: z.number().int(),
+  dernier: z.number(),
+});
+
+export const GENRES_ETAPE = ['revoir', 'voir', 'calculer', 'demontrer'] as const;
+export type GenreEtape = (typeof GENRES_ETAPE)[number];
+/** Repère d'une étape « voir » qui porte sur la figure d'un résultat, et non sur une scène. */
+export const RETRAIT = 'sans:';
+
+/** Programme d'une séance, fixé quand on la commence. */
+const SeanceSchema = z.object({
+  /** Jour local, « 2026-12-22 ». */
+  jour: z.string(),
+  debut: z.number(),
+  fin: z.number().nullable(),
+  etapes: z.array(
+    z.object({
+      genre: z.enum(GENRES_ETAPE),
+      /** Ce sur quoi porte l'étape : exercice (« :variante » en suffixe), notions séparées par une espace, résultat ou scène. */
+      ref: z.string(),
+      to: z.string(),
+      titre: z.string(),
+      /** Pourquoi cette étape a été choisie. */
+      raison: z.string(),
+      minutes: z.number().int(),
+      /** « fait » : l'activité a été menée au bout ; « passe » : laissée de côté. */
+      etat: z.enum(['a-faire', 'fait', 'passe']),
+    }),
+  ),
+});
+
 /** Nombre maximal d'erreurs conservées dans le journal (les plus récentes). */
 export const ERROR_LOG_MAX = 500;
 
@@ -133,6 +169,13 @@ export const SaveSchema = z.object({
   // Ajouts du 22 décembre 2026 : scènes guidées parcourues, et objectif suivi sur l'accueil.
   seenScenes: z.record(z.number()).default({}),
   goal: z.string().nullable().default(null),
+  // Calculs à nombres nouveaux (par résultat), séance du jour, et jours où une séance a été finie.
+  calculs: z.record(CalculSchema).default({}),
+  // Une séance illisible est oubliée : elle ne doit jamais empêcher de charger la progression.
+  seance: SeanceSchema.nullable().default(null).catch(null),
+  seances: z.record(z.number()).default({}),
+  // Lecture guidée : passages dont la question a reçu une réponse juste, avec la date.
+  lecture: z.record(z.number()).default({}),
 });
 
 export type SaveData = z.infer<typeof SaveSchema>;
@@ -143,6 +186,9 @@ export type ErrorEvent = SaveData['errorLog'][number];
 export type HuntRecord = SaveData['errorHunt'][string];
 export type NotionCard = SaveData['notions'][string];
 export type NotionOrigin = NotionCard['origin'];
+export type Calcul = SaveData['calculs'][string];
+export type Seance = NonNullable<SaveData['seance']>;
+export type EtapeSeance = Seance['etapes'][number];
 
 export const defaultSettings = (): Settings => ({
   theme: 'dark',
@@ -170,6 +216,10 @@ export const emptySave = (now: number): SaveData => ({
   notions: {},
   seenScenes: {},
   goal: null,
+  calculs: {},
+  seance: null,
+  seances: {},
+  lecture: {},
 });
 
 export function ensureExercise(save: SaveData, id: string): ExerciseProgress {

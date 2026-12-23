@@ -8,6 +8,7 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PlateScene } from '../PlateScene';
 import { Arrow, C, Caption, Circle, DragOnCurve, f2, Label, Plot, Slider, useTexte } from '../kit2d';
+import { avecIndices } from '@/components/etiquettes';
 import { TAU } from '../math';
 import { MathText } from '@/components/Math';
 
@@ -79,8 +80,8 @@ export default function P23() {
               <text x={x + W / 2} y={y + 19 * t} textAnchor="middle" fontSize={13 * t} fill="var(--text)">
                 {n.title}
               </text>
-              <text x={x + W / 2} y={y + 36 * t} textAnchor="middle" fontSize={11 * t} fill="var(--text-2)" fontStyle="italic">
-                {n.id === 'variete' ? 'p ∈ M' : n.id === 'directions' ? 'v ∈ TₚM' : n.id === 'mesures' ? 'α ∈ T*ₚM' : n.id === 'deplacement' ? 'flot et transport' : 'formes et Stokes'}
+              <text x={x + W / 2} y={y + 36 * t} textAnchor="middle" fontSize={12 * t} fill="var(--text-2)" fontFamily="var(--font-serif)">
+                {avecIndices({ variete: 'p ∈ M', directions: 'v ∈ T_{p}M', mesures: 'α ∈ T^{*}_{p}M', deplacement: 'flot et transport' }[n.id] ?? 'formes et Stokes')}
               </text>
             </g>
           );
@@ -90,7 +91,7 @@ export default function P23() {
         <p className="font-semibold" style={{ color: node.color }}>
           {node.title} : <MathText text={`$${node.tex}$`} />
         </p>
-        <p className="mt-1 text-text-2">{node.text}</p>
+        <p className="mt-1 text-text-2"><MathText text={node.text} /></p>
         <p className="mt-1.5 flex flex-wrap gap-1.5">
           {node.plates.map((n) => (
             <Link key={n} to={`/atlas/${n}`} className="rounded border border-line px-1.5 py-0.5 tabular text-[12px] hover:border-line-strong">
@@ -109,7 +110,7 @@ export default function P23() {
       <Plot xDomain={[-1.6, 1.6]} yDomain={[-1.6, 1.6]} width={300} height={300} grid={false} ariaLabel="Un point, une direction, une mesure sur le cercle">
         <Circle c={[0, 0]} r={1} color={C.blue} width={2} />
         <Arrow a={p} b={[p[0] + v[0], p[1] + v[1]]} color={C.teal} width={2.6} />
-        <Label x={p[0] + v[0] * 1.15} y={p[1] + v[1] * 1.15} text="v" color={C.teal} italic />
+        <Label x={p[0] + v[0] * 1.15} y={p[1] + v[1] * 1.15} text="v" color={C.teal} />
         <DragOnCurve curve={(s) => [Math.cos(s), Math.sin(s)]} s={a} range={[0, TAU]} onChange={setA} name="Point p" label="p" color={C.blue} r={5} />
       </Plot>
       <Caption>{String.raw`$v=c\,Jp\in T_pS^1$ et $\alpha=d\theta$ : on lit $\alpha(v)=c$.`}</Caption>

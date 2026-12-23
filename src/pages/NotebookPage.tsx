@@ -80,7 +80,7 @@ export function NotebookPage() {
                       <Prose text={t.statement} className="text-[14.5px]" terms={{ exclude: [`resultat-${t.id}`] }} />
                     </>
                   ) : (
-                    <p className="text-sm text-text-3">Énoncé masqué : ce résultat n’est pas encore ouvert.</p>
+                    <p className="text-sm text-text-3">Énoncé masqué : ce résultat n’est pas encore ouvert.</p>
                   )}
                 </Card>
                 </TermScope>

@@ -334,7 +334,7 @@ const intermediaire: Exercise = {
           conclusion: 'x-phase',
           verdict: 'incorrect',
           concept: 'hypotheses-theoreme',
-          message: t`Sans le facteur $2^{1-\alpha}$, la majoration est fausse pour $|a-b|$ grand.`,
+          message: t`Sans le facteur $2^{1-\alpha}$, la majoration est fausse : pour $\alpha=\frac12$ et $|a-b|=\pi$, le membre de gauche vaut $2$ et celui de droite $\sqrt\pi\approx 1{,}77$.`,
           counterexample: t`$\alpha=\frac14$, $a-b=\pi$ : $|e^{ia}-e^{ib}|=2$, alors que $\pi^{1/4}<2$.`,
         },
         {

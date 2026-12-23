@@ -3,8 +3,8 @@
 Cinq fonctions ajoutées le 16 novembre 2026 :
 
 1. le mode **Trouver l’erreur** : une démonstration complète contient une étape fautive, à désigner et à qualifier ;
-2. une **démonstration jouable pour chaque résultat** (59 aujourd’hui) dans le laboratoire H ;
-3. l’**effacement progressif** dans le laboratoire H : preuve modèle, justifications à retrouver, étapes effacées, page blanche ;
+2. une **démonstration jouable pour chaque résultat** (66 aujourd’hui) dans le laboratoire H ;
+3. l’**effacement progressif** dans le laboratoire H : preuve modèle, justifications à retrouver, étapes effacées, formules à écrire, page blanche ;
 4. la **révision des notions** du dictionnaire, par répétition espacée ;
 5. le **bilan des pièges** : où l’on se trompe, de quelle façon, et sur quoi s’entraîner.
 
@@ -21,13 +21,13 @@ On part de la **démonstration de référence** d’un exercice ou de sa variant
 | Hypothèse non vérifiée | retrait déclaré nécessaire d’une propriété établie (`removable`, `necessary`) | la propriété n’est jamais établie : ses étapes disparaissent, et celles qui l’utilisaient la perdent de leurs prémisses |
 | Résultat indisponible (circularité) | justification qui invoque un résultat indisponible (`theorem` hors de `allowedTheorems`) | elle remplace la justification de l’étape visée par son piège, sinon de l’étape de théorème correspondante, sinon de la conclusion |
 
-**Garantie, vérifiée par le moteur à la construction et par les tests** : toutes les lignes sont validées par une règle du contenu, sauf exactement les lignes désignées comme fautives. Une démonstration fautive qui ne la respecte pas est écartée. Sur le contenu actuel : 675 démonstrations fautives possibles ; 422 sont jouées (au plus une de chaque nature par exercice et par variante), sur les 59 résultats et les quatre natures.
+**Garantie, vérifiée par le moteur à la construction et par les tests** : toutes les lignes sont validées par une règle du contenu, sauf exactement les lignes désignées comme fautives. Une démonstration fautive qui ne la respecte pas est écartée. Sur le contenu actuel : 734 démonstrations fautives possibles ; 461 sont jouées (au plus une de chaque nature par exercice et par variante), sur les 66 résultats et les quatre natures.
 
 ### Jeu (`src/pages/ErrorHuntPage.tsx`)
 
 - Liste par monde et par résultat ; les résultats verrouillés sur la carte le sont aussi ici. Chaque démonstration fautive contient la preuve complète d’un exercice : mieux vaut l’avoir résolu d’abord.
 - Le joueur désigne l’étape, puis la nature de l’erreur. Une étape correcte désignée est refusée (« elle découle de ce qu’elle cite par une règle explicite ») ; une bonne étape avec une mauvaise nature est signalée comme telle.
-- Après réussite, ou « Montrer l’erreur » : explication et contre-exemple du contenu, et la correction (justification qui convient, propriété à établir d’abord).
+- Après réussite, ou « Montrer l’erreur » : explication et contre-exemple du contenu, et la correction (justification qui convient, propriété à établir d’abord). Pour 111 d’entre elles, une figure s’ouvre aussi sur un cas où l’étape se casse, ou dit que l’affirmation est vraie et que c’est sa raison qui ne va pas (`docs/PANNEAU_GEOMETRIQUE.md`).
 - Enregistrement : `errorHunt[id]` (tentatives, trouvée, du premier coup). Une erreur **manquée** (étape correcte désignée, ou réponse affichée) est comptée contre son concept et journalisée, sans toucher à la progression des exercices.
 
 ## 2. Une démonstration jouable par résultat
@@ -54,16 +54,17 @@ Quinze résultats n’avaient que des exercices d’application. Chacun a désor
 
 Statut affiché : « Complément, absent du document source » quand la démonstration détaille un plan ou une idée, « Démonstration du polycopié » ou « du cours » quand elle suit la preuve du document. Tout est « testé automatiquement » (structure, pièges, hypothèses nécessaires), rien n’est relu par un humain ni vérifié formellement.
 
-`src/tests/content/demonstrations.test.ts` applique la validation des exercices (but dérivable, distracteurs non dérivables et expliqués, hypothèses retirables réellement nécessaires, aucun résultat indisponible, LaTeX, vocabulaire), exige un piège de circularité pour toute justification qui invoque le résultat lui-même, et vérifie que **les 45 résultats** ont au moins une démonstration jouable.
+`src/tests/content/demonstrations.test.ts` applique la validation des exercices (but dérivable, distracteurs non dérivables et expliqués, hypothèses retirables réellement nécessaires, aucun résultat indisponible, LaTeX, vocabulaire), exige un piège de circularité pour toute justification qui invoque le résultat lui-même, et vérifie que **tous les résultats** ont au moins une démonstration jouable.
 
 ## 3. Effacement progressif (laboratoire H)
 
-Quatre étapes, au-dessus de l’atelier (`FADING_LEVELS` dans `src/components/proof/blocks/model.ts`) :
+Cinq étapes, au-dessus de l’atelier (`FADING_LEVELS` dans `src/components/proof/blocks/model.ts`) :
 
 1. **Lire la preuve modèle** : la démonstration de référence, en blocs figés et rédigée, avec une lecture guidée.
 2. **Retrouver les justifications** : affirmations et prémisses en place, chaque « car » à choisir puis vérifier.
 3. **Reconstruire les étapes effacées** : une étape sur deux est effacée, en partant de la fin (la conclusion reste) ; son texte est masqué partout (repère seul, guide compris) tant qu’elle n’est pas reconstruite. Choisir une autre affirmation valide dans un trou est signalé.
-4. **Page blanche** : l’atelier habituel, avec son brouillon.
+4. **Écrire les formules** : dans la preuve modèle, une à trois formules clés sont à taper au clavier, et décidées exactement (`docs/CALCULS_FORMULES_SEANCE.md`). L’étape n’existe que si la démonstration a une formule à écrire (66 sur 89).
+5. **Page blanche** : l’atelier habituel, avec son brouillon.
 
 Une démonstration jamais ouverte commence à l’étape 1 ; une page blanche déjà commencée reprend où elle en était. L’étape courante et les étapes réussies sont conservées dans ce navigateur (`prooflab:effacement:<démonstration>`). Comme tout le laboratoire, rien n’entre dans la progression.
 

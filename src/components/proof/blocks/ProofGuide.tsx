@@ -90,7 +90,7 @@ export function ProofGuide({
   return (
     <div className="space-y-5" data-testid="guide-preuve">
       <section>
-        <p className="mb-2 text-[13.5px] font-medium">Quelle méthode ?</p>
+        <p className="mb-2 text-[13.5px] font-medium">Quelle méthode ?</p>
         <ul className="space-y-2 text-[13.5px]">
           {methods.map((m) => (
             <li key={m.id} className="rounded-md bg-surface-2 px-3 py-2" data-methode={m.id}>
@@ -119,7 +119,7 @@ export function ProofGuide({
 
       {!coaching && hints && (
         <section>
-          <p className="mb-2 text-[13.5px] font-medium">Bloqué ? Trois indices, du plus vague au plus précis</p>
+          <p className="mb-2 text-[13.5px] font-medium">Bloqué ? Trois indices, du plus vague au plus précis</p>
           <div className="space-y-2.5">
             {[1, 2, 3].map((level) => (
               <div key={level}>
@@ -142,13 +142,13 @@ export function ProofGuide({
               </div>
             ))}
           </div>
-          {hintLevel > 0 && <p className="mt-2 text-xs text-text-3">Les indices restent disponibles : ils déterminent seulement si la réussite compte comme autonome.</p>}
+          {hintLevel > 0 && <p className="mt-2 text-xs text-text-3">Les indices restent disponibles : ils déterminent seulement si la réussite compte comme autonome.</p>}
         </section>
       )}
 
       {analysis.goalReached && (
         <p className="text-[13px] text-proved" role="status">
-          Le but est établi : chaque bloc de la chaîne repose sur une règle explicite.
+          Le but est établi : chaque bloc de la chaîne repose sur une règle explicite.
         </p>
       )}
     </div>
@@ -188,7 +188,7 @@ function Coaching({
 
       <div className="space-y-2">
         <Button className="w-full justify-start" onClick={() => setForward((v) => !v)} aria-expanded={forward} data-testid="que-etablir">
-          Que puis-je établir maintenant ?
+          Que puis-je établir maintenant ?
         </Button>
         {forward && (
           <ul className="space-y-2 text-[13px] anim-rise" data-testid="etapes-possibles">
@@ -199,7 +199,7 @@ function Coaching({
                 <li key={s.node} className="rounded-md border border-line p-2" data-etape-possible={s.node}>
                   {s.needsIntro.length > 0 && (
                     <p className="mb-1 text-miss">
-                      Introduis d’abord : <MathText text={txt(s.needsIntro[0]!)} />
+                      Introduis d’abord : <MathText text={txt(s.needsIntro[0]!)} />
                     </p>
                   )}
                   <p>
@@ -250,10 +250,10 @@ function Coaching({
                   {!done && st && depth === chain.length - 1 && (
                     <div className="mt-1">
                       {st.missing.length === 0 ? (
-                        <p className="text-text-2">Toutes ses prémisses sont établies : il ne reste qu’à poser le bloc.</p>
+                        <p className="text-text-2">Toutes ses prémisses sont établies : il ne reste qu’à poser le bloc.</p>
                       ) : (
                         <>
-                          <p className="text-text-2">Pour cela, il manque :</p>
+                          <p className="text-text-2">Pour cela, il manque :</p>
                           <ul className="mt-0.5 space-y-0.5">
                             {st.missing.map((m) => (
                               <li key={m}>

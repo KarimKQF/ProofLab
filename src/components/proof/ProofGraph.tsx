@@ -238,7 +238,7 @@ export function ProofGraph({
 
       <div className="space-y-1.5 text-[12px] text-text-3" data-testid="legende-graphe">
         <p>
-          <span className="text-text-2">Lecture :</span> une flèche A → B signifie que B est obtenue à partir de A. Les hypothèses utilisées par une étape sont rappelées sur sa carte (H1, H2…). Survole ou sélectionne une étape pour voir ce dont elle dépend et ce qu’elle sert à établir.
+          <span className="text-text-2">Lecture :</span> <MathText text="une flèche A → B signifie que B est obtenue à partir de A. Les hypothèses utilisées par une étape sont rappelées sur sa carte (H1, H2…). Survole ou sélectionne une étape pour voir ce dont elle dépend et ce qu’elle sert à établir." />
         </p>
         <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <LineSample color="var(--st-proved)" /> étape établie
@@ -247,7 +247,7 @@ export function ProofGraph({
         </p>
       </div>
       {graph.placed.length === 0 && (
-        <p className="text-[13px] text-text-2">Pose une proposition depuis la banque : elle apparaîtra ici, reliée à ce dont elle dépend, jusqu’au but en bas.</p>
+        <p className="text-[13px] text-text-2">Pose une proposition depuis la banque : elle apparaîtra ici, reliée à ce dont elle dépend, jusqu’au but en bas.</p>
       )}
     </div>
   );

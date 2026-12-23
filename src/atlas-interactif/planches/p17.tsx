@@ -48,7 +48,7 @@ export default function P17() {
         <DragOnCurve curve={(s) => [Math.cos(s), Math.sin(s)]} s={p} range={[0, TAU]} onChange={setP} name="Premier point" color={C.ink} r={5} />
         <DragOnCurve curve={(s) => [Math.cos(s), Math.sin(s)]} s={q} range={[0, TAU]} onChange={setQ} name="Second point" color={C.ink} r={5} />
       </Plot>
-      <Caption>Vert : l’arc le plus court, mesuré le long du cercle. Orange : la corde, mesurée dans le plan.</Caption>
+      <Caption>Vert : l’arc le plus court, mesuré le long du cercle. Orange : la corde, mesurée dans le plan.</Caption>
     </div>
   );
 
@@ -60,7 +60,7 @@ export default function P17() {
         { title: 'Longueur intrinsèque sur le cercle', render: () => arc },
       ]}
       identity={String.raw`$L_g(\gamma)=\displaystyle\int\sqrt{g_{\gamma(t)}(\gamma'(t),\gamma'(t))}\,dt$, $\quad d_g(p,q)=\inf_\gamma L_g(\gamma)$.`}
-      controls={<Slider label="Coefficient a de la seconde métrique" value={a} min={0.25} max={6} step={0.05} onChange={setA} format={(x) => f2(x)} />}
+      controls={<Slider label="Coefficient $a$ de la seconde métrique" value={a} min={0.25} max={6} step={0.05} onChange={setA} format={(x) => f2(x)} />}
       observations={[
         { id: 'deux', text: 'Un même vecteur a deux longueurs : sa norme dépend de la métrique choisie.', done: Math.abs(n1 - n2) > 0.3 },
         { id: 'antipodes', text: String.raw`Place les deux points aux antipodes : l'arc vaut $\pi$, la corde $2$.`, done: Math.abs(d - Math.PI) < 0.03 },

@@ -1,11 +1,25 @@
 /** Une vignette par résultat du jeu et par scène guidée : l'idée de l'énoncé en un dessin. */
 import type { ReactNode } from 'react';
+import { DESSINS_VARIETES } from './dessins-varietes';
 import { A, ar, c, cb, e, g, gr, l, L, M, O, p, t, T, V } from './trait';
 
 const TAU = 2 * Math.PI;
 const cloche = (x0: number, s: number, h: number, base = 80) => (x: number) => base - h * Math.exp(-(((x - x0) / s) ** 2));
 
+/** Marche au hasard reproductible : ordonnées successives, départ y0, pas d'amplitude a. */
+const marche = (graine: number, n: number, y0: number, a: number): number[] => {
+  let s = graine;
+  const ys = [y0];
+  for (let i = 0; i < n; i++) {
+    s = (s * 16807) % 2147483647;
+    ys.push(ys[i]! + a * (s / 2147483647 - 0.5) * 2);
+  }
+  return ys;
+};
+const trajet = (ys: number[], x0: number, dx: number) => ys.map((y, i) => `${i ? 'L' : 'M'} ${(x0 + dx * i).toFixed(1)} ${y.toFixed(1)}`).join(' ');
+
 export const DESSINS: Record<string, ReactNode> = {
+  ...DESSINS_VARIETES,
   // ───────── Géométrie hilbertienne ─────────
   projection: g(e(62, 56, 36, 28, A, A, 2, 0.14), l(132, 22, 92, 40, O, 2, '5 4'), c(132, 22, 4.4, O), c(92, 40, 4.4, V), l(92, 40, 58, 58, T, 1.6), t(140, 18, 'x', O), t(112, 52, 'Px', V)),
   riesz: g(...[0, 1, 2, 3, 4].map((i) => l(18 + 26 * i, 84, 46 + 26 * i, 16, L, 1.3)), ar(52, 56, 112, 80 - 1, A, 2.6), c(52, 56, 3, O), t(118, 74, 'f', A, 15)),
@@ -79,6 +93,15 @@ export const DESSINS: Record<string, ReactNode> = {
   'grands-nombres': g(l(16, 50, 146, 50, O, 1.8, '6 4'), p(gr((x) => 50 - (420 / (x - 6)) * Math.sin((x * x) / 150 + 1), 18, 146, 200), A, 2), p(gr((x) => 50 - 420 / (x - 6), 22, 146), L, 1.2), p(gr((x) => 50 + 420 / (x - 6), 22, 146), L, 1.2)),
   'vecteurs-gaussiens': g(...[1, 0.68, 0.36].map((k) => e(76, 52, 52 * k, 24 * k, k === 0.36 ? A : 'none', k === 1 ? L : A, 1.8, 0.2, -28)), l(100, 10, 100, 92, O, 2.2), p(cb((u) => [100 + 26 * Math.exp(-((u / 13) ** 2)), 40 + u], -28, 28), V, 2.4)),
   'theoreme-central-limite': g(...[8, 18, 34, 50, 60, 52, 36, 18, 8].map((h, i) => p(`M ${26 + 12 * i} 82 V ${82 - h} H ${36 + 12 * i} V 82 Z`, A, 1, A, 0.3)), p(gr(cloche(79, 26, 62, 82), 16, 144), O, 2.4), l(14, 82, 146, 82)),
+  'arret-martingales': g(l(14, 20, 146, 20, O, 1.8, '6 4'), l(14, 82, 146, 82, O, 1.8, '6 4'), p('M 16 58 L 26 48 L 36 58 L 46 68 L 56 58 L 66 48 L 76 38 L 86 48 L 96 30 L 104 20', A, 2.4), l(104, 20, 146, 20, T, 3), c(104, 20, 4.6, V), t(104, 40, 'τ', V, 15)),
+  'variation-brownienne': (() => {
+    const ys = [62, 44, 58, 40, 52, 28, 42, 34];
+    return g(...ys.slice(1).map((y, i) => { const h = Math.abs(y - ys[i]!); return p(`M ${20 + 17 * i} ${Math.min(y, ys[i]!)} h ${h} v ${h} h ${-h} Z`, O, 1, O, 0.24); }), p(trajet(ys, 20, 17), A, 2.4), l(14, 88, 146, 88));
+  })(),
+  'isometrie-ito': g(p('M 16 60 H 42 V 36 H 68 V 70 H 94 V 28 H 120 V 52 H 144', O, 2.6), p(trajet(marche(20261222, 64, 58, 7), 16, 2), A, 1.4), l(14, 88, 146, 88)),
+  'formule-ito': g(p(gr((x) => 84 - 0.0165 * (x - 80) ** 2, 16, 144), A, 2.6), l(34, 84 - 0.0165 * 46 ** 2, 126, 84 - 0.0165 * 46 ** 2, T, 1.8, '5 4'), c(34, 84 - 0.0165 * 46 ** 2, 3.6, T), c(126, 84 - 0.0165 * 46 ** 2, 3.6, T), ar(80, 82, 80, 84 - 0.0165 * 46 ** 2, O, 2.6), t(98, 72, '½f″', O, 13)),
+  girsanov: g(...[3, 11, 29, 47, 83].map((s, k) => p(trajet(marche(s * 7919, 32, 52, 7).map((y, i) => y + (k - 2) * 0.62 * i), 16, 4), k < 2 ? A : L, k < 2 ? 2.6 - 0.7 * k : 0.9)), l(16, 52, 144, 18, O, 2, '6 4')),
+  'feynman-kac': g(...[5, 17, 31, 59].map((s, k) => p(trajet(marche(s * 6151, 26, 54, 8).map((y, i) => y + (k - 1.5) * 0.5 * i), 22, 4), T, 1.2)), p(cb((u) => [128 + 14 * Math.exp(-((u / 15) ** 2)), 52 + u], -38, 38), O, 2.6), l(126, 12, 126, 92, L, 1.2), c(22, 54, 4.6, A)),
   // ───────── Scènes sans résultat attitré ─────────
   'transport-sphere': g(c(80, 50, 38, A, A, 1.6, 0.08), p(cb((u) => [80 - 38 * Math.sin(u) * 0.5, 50 - 38 * Math.cos(u)], 0, 1.75), T, 2.2), p(cb((u) => [80 + 38 * Math.sin(u) * 0.7, 50 - 38 * Math.cos(u)], 0, 1.75), T, 2.2), p(cb((u) => [80 + 38 * Math.cos(u), 54 + 10 * Math.sin(u)], 0.78, 2.1), T, 2.2), ar(80, 12, 66, 24, O, 2.4), ar(80, 12, 97, 20, V, 2.4)),
 };

@@ -5,7 +5,9 @@
  */
 import type { ReactNode } from 'react';
 import type { SectionShape } from '@/core/visual-reasoning/projection-scene';
+import { avecIndices } from '@/components/etiquettes';
 import { Dot, Plot, Segment, usePlot } from '@/labs/kit';
+import { MathText } from '@/components/Math';
 
 export const SECTION_H = 480;
 const RATIO = (640 - 68) / (SECTION_H - 68);
@@ -106,7 +108,7 @@ export function ProjectionSection({
         {z2 && <Dot x={z2[0]} y={z2[1]} r={5} color="var(--st-proved)" label="z₁" />}
         <Dot x={x2[0]} y={x2[1]} r={6} color="var(--text)" label="x" />
       </SectionPlot>
-      <p className="mt-1.5 text-[12.5px] text-text-3">{SHAPE_TEXT[shape.kind]} Repère orthonormé du plan : e₂ dirigé selon x − PₖX, e₁ selon la composante de z₁ − PₖX orthogonale à e₂.</p>
+      <p className="mt-1.5 text-[12.5px] text-text-3">{SHAPE_TEXT[shape.kind]} <MathText text="Repère orthonormé du plan : e₂ dirigé selon x − PₖX, e₁ selon la composante de z₁ − PₖX orthogonale à e₂." /></p>
     </div>
   );
 }
@@ -117,8 +119,8 @@ function HalfPlaneBoundary({ win, p2 }: { win: { x: [number, number]; y: [number
   return (
     <g>
       <line x1={sx(win.x[0])} x2={sx(win.x[1])} y1={sy(p2[1])} y2={sy(p2[1])} stroke="var(--st-access)" strokeWidth={1} strokeDasharray="3 4" />
-      <text x={sx(win.x[1]) - 6} y={sy(p2[1]) - 6} textAnchor="end" fontSize={11.5 * texte} fill="var(--st-access)" fontFamily="var(--font-mono)">
-        ⟨x−PₖX, z−PₖX⟩ = 0
+      <text x={sx(win.x[1]) - 6} y={sy(p2[1]) - 6} textAnchor="end" fontSize={13 * texte} fill="var(--st-access)" fontFamily="var(--font-serif)">
+        {avecIndices('⟨x − PₖX, z − PₖX⟩ = 0')}
       </text>
     </g>
   );

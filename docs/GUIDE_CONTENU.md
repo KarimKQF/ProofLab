@@ -33,7 +33,7 @@ Une preuve est un graphe : **nœud = assertion**, **arête = justification**.
 - `traps` : erreurs réellement caractérisées. `verdict: 'incorrect'` seulement si l'on peut dire pourquoi c'est faux (contre-exemple ou erreur identifiée) ; sinon `'a-justifier'`. Chaque piège pointe un `concept`.
 - `distractor: true` : proposition plausible, non dérivable, avec au moins un piège qui explique l'erreur.
 - `removable` : hypothèse ou propriété à retirer pour observer ce qui cesse d'être valable, avec un contre-exemple **vérifié** (`necessary: true` exige que le but ne soit plus dérivable). Au moins une par exercice lorsque c'est pertinent.
-- `check` et `masked` : valeur à calculer exactement (`rational`, `rational-vector`, `expr-equiv`, `matrix-spd`, `choice`) ; le texte masqué ne doit pas révéler la valeur.
+- `check` et `masked` : valeur à calculer exactement (`rational`, `rational-vector`, `formule`, `expr-equiv`, `matrix-spd`, `choice`) ; le texte masqué ne doit pas révéler la valeur.
 - `unlocks` : réservé aux laboratoires.
 
 Taille raisonnable : 8 à 25 nœuds, 2 à 6 pièges ou distracteurs, au moins une justification séduisante et fausse. La grammaire de preuve doit être **spécifique à l'exercice** : pas de justification générique du type « d'après le cours ».
@@ -58,9 +58,18 @@ Les résultats 35 à 45 (`worlds/w9` à `w11`) citent le cours de géométrie de
 
 ## Parcours spinoriel et probabilités
 
-Les résultats 46 à 59 (`worlds/w12` à `w16`) suivent la même règle de recalcul que le parcours Lie, dans `src/tests/content/spin-proba-calculs.test.ts`. Sources : `lie(page, …)`, `article(page, …)`, `proba(page, …)` ou `complement(…)`. Conventions de signe (normale sortante, $v\cdot v=-|v|^2$, opérateur du bord) : `docs/PARCOURS_SPIN_PROBA.md`. La condition dominante s'écrit $\mu\ge|J|$, sans vocabulaire physique.
+Les résultats 46 à 66 (`worlds/w12` à `w18`) suivent la même règle de recalcul que le parcours Lie, dans `src/tests/content/spin-proba-calculs.test.ts`. Sources : `lie(page, …)`, `article(page, …)`, `proba(page, …)` ou `complement(…)`. Conventions de signe (normale sortante, $v\cdot v=-|v|^2$, opérateur du bord) : `docs/PARCOURS_SPIN_PROBA.md`. La condition dominante s'écrit $\mu\ge|J|$, sans vocabulaire physique.
 
 Tout nouveau résultat se classe dans `src/content/matieres/classement-jeu.ts` (un ou plusieurs cours, le principal d'abord) et reçoit une vignette (`src/components/vignettes/dessins-resultats.tsx`) ; un test refuse un oubli.
+
+## Ce qu'un nouveau résultat reçoit aussi
+
+Les tests exigent, pour chaque résultat du catalogue :
+
+- une **figure de preuve** pour au moins une de ses démonstrations (`src/panneau/`) : `docs/PANNEAU_GEOMETRIQUE.md`, section 5 ;
+- un **calcul à nombres nouveaux**, avec sa figure et son recalcul indépendant (`src/content/entrainement/`) : `docs/CALCULS_FORMULES_SEANCE.md`, section 3.
+
+Si la démonstration contient une formule qui mérite d'être tapée, l'ajouter à `src/content/ecriture/` (même document, section 2).
 
 ## LaTeX dans les gabarits
 

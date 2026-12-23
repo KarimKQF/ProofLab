@@ -6,6 +6,9 @@ import { Button, Card, cx, PageHeader, SectionTitle } from '@/components/ui';
 import { MathText, Prose } from '@/components/Math';
 import { CheckInput } from '@/components/proof/CheckInput';
 import { attentionPoints, findTexIssues, freeProofVerdict } from '@/core/proof-engine/free-proof';
+import { FigureVoisine } from '@/panneau/FigureVoisine';
+import { cleVoisine, fichierDuPanneau } from '@/panneau/registre';
+import { FigureDeLEnonce } from '@/panneau/SansHypothese';
 import { flushPersist, useGame } from '@/storage/store';
 import { NotFoundPage } from './NotFoundPage';
 
@@ -113,6 +116,14 @@ function FreeProof({ exercise, variant }: { exercise: Exercise; variant: boolean
     return () => ctrl.abort();
   }, []);
 
+  // La figure de l'énoncé, à côté du texte : elle ne dit rien des étapes de la preuve modèle.
+  const spec = variant ? exercise.variant.proof : exercise.proof;
+  const propre = Boolean(spec && fichierDuPanneau(key));
+  const voisine = cleVoisine(key);
+  const illustree = propre || voisine !== undefined;
+  const [droite, setDroite] = useState<'apercu' | 'figure'>(() => (propre && !text.trim() ? 'figure' : 'apercu'));
+  const [figureVue, setFigureVue] = useState(droite === 'figure');
+
   const texIssues = useMemo(() => findTexIssues(text), [text]);
   const points = useMemo(() => (submitted ? attentionPoints(text, exercise, statement) : []), [submitted, text, exercise, statement]);
   const verdict = freeProofVerdict(Object.values(failures).filter(Boolean).length);
@@ -170,24 +181,61 @@ function FreeProof({ exercise, variant }: { exercise: Exercise; variant: boolean
             placeholder={'Soit $x\\in H$. Par hypothèse…'}
             className="flex-1 min-h-80 w-full resize-y rounded-md border border-line-strong bg-surface-2 p-3 font-mono text-[13px] leading-relaxed text-text"
           />
-          <div className="flex items-center justify-between mt-2.5">
+          <div className="mt-2.5 flex items-center justify-between gap-3">
             <span className="text-xs text-text-3">Enregistré automatiquement sur cet appareil.</span>
-            <Button variant="primary" onClick={() => setSubmitted(true)} disabled={text.trim().length === 0}>
+            <Button variant="primary" className="shrink-0" onClick={() => setSubmitted(true)} disabled={text.trim().length === 0}>
               Évaluer la rédaction
             </Button>
           </div>
         </Card>
 
         <Card className="p-3.5 overflow-auto">
-          <SectionTitle className="mb-1.5">Aperçu</SectionTitle>
+          {illustree ? (
+            <div className="mb-2.5 flex gap-1 border-b border-line" role="tablist" aria-label="À côté de ta démonstration">
+              {(['figure', 'apercu'] as const).map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  id={`onglet-${id}`}
+                  aria-selected={droite === id}
+                  aria-controls={`cote-${id}`}
+                  data-cote={id}
+                  onClick={() => {
+                    setDroite(id);
+                    if (id === 'figure') setFigureVue(true);
+                  }}
+                  className={cx('-mb-px cursor-pointer border-b-2 px-2.5 pb-2 text-[13.5px]', droite === id ? 'border-accent font-medium' : 'border-transparent text-text-2 hover:text-text')}
+                >
+                  {id === 'figure' ? 'Figure' : 'Aperçu'}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <SectionTitle className="mb-1.5">Aperçu</SectionTitle>
+          )}
+          {illustree && figureVue && (
+            <div id="cote-figure" role="tabpanel" aria-labelledby="onglet-figure" hidden={droite !== 'figure'} data-testid="figure-preuve-libre">
+              {propre && spec ? (
+                <>
+                  <p className="mb-2.5 text-[13px] text-text-2">Déforme la figure, retire une hypothèse : elle montre ce que l’énoncé demande, pas comment le démontrer.</p>
+                  <FigureDeLEnonce cle={key} spec={spec} />
+                </>
+              ) : (
+                <FigureVoisine cle={voisine!} />
+              )}
+            </div>
+          )}
+          <div id="cote-apercu" role={illustree ? 'tabpanel' : undefined} aria-labelledby={illustree ? 'onglet-apercu' : undefined} hidden={illustree && droite !== 'apercu'}>
           {text.trim() ? <Prose text={text} className="text-[15px]" /> : <p className="text-sm text-text-3">L’aperçu de ta rédaction apparaîtra ici.</p>}
           {texIssues.length > 0 && (
             <ul className="mt-3 space-y-1 text-[13px] text-miss" role="status">
               {texIssues.map((i, n) => (
-                <li key={n}>Formule à reprendre : <code className="font-mono">{i.tex}</code></li>
+                <li key={n}>Formule à reprendre : <code className="font-mono">{i.tex}</code></li>
               ))}
             </ul>
           )}
+          </div>
         </Card>
       </div>
 
@@ -214,7 +262,7 @@ function FreeProof({ exercise, variant }: { exercise: Exercise; variant: boolean
                 <p className="text-xs text-text-3 mt-2">Indices de relecture, sans effet sur ta progression. Une preuve correcte peut en déclencher.</p>
               </>
             ) : (
-              <p className="text-[13.5px] text-text-2 mt-3">Aucun point d’attention relevé : cela ne signifie pas que la preuve est correcte.</p>
+              <p className="text-[13.5px] text-text-2 mt-3">Aucun point d’attention relevé : cela ne signifie pas que la preuve est correcte.</p>
             )}
 
             {closed.length > 0 && (
@@ -243,7 +291,7 @@ function FreeProof({ exercise, variant }: { exercise: Exercise; variant: boolean
               </div>
             ) : (
               <p className="text-[13px] text-text-2">
-                Désactivé. L’application fonctionne entièrement sans IA ; l’activation se fait localement par une variable d’environnement (voir le README).
+                Désactivé. L’application fonctionne entièrement sans IA ; l’activation se fait localement par une variable d’environnement (voir le README).
               </p>
             )}
           </Card>
@@ -275,7 +323,7 @@ function FreeProof({ exercise, variant }: { exercise: Exercise; variant: boolean
               ))}
             </ul>
             <p className="mt-3 font-serif text-xl tabular">{total} / 100</p>
-            <p className="text-xs text-text-3">Note personnelle, sans effet sur la maîtrise : seule une preuve validée structurellement fait progresser le parcours.</p>
+            <p className="text-xs text-text-3">Note personnelle, sans effet sur la maîtrise : seule une preuve validée structurellement fait progresser le parcours.</p>
 
             <div className="mt-4">
               <Button variant="ghost" className="px-0" onClick={() => setShowSolution((v) => !v)} aria-expanded={showSolution}>

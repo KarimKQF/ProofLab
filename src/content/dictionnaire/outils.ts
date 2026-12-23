@@ -341,4 +341,32 @@ export const OUTILS: DicoEntry[] = [
     prerequisites: ['operateur-dirac', 'projecteur'],
     related: ['resultat-conditions-bord', 'resultat-borne-bord', 'condition-bord-chirale'],
   },
+  {
+    id: 'outil-continuite-levy',
+    term: 'Théorème de continuité de Lévy',
+    domain: 'outils',
+    cours: 'probabilites fourier',
+    forms: ['théorème de continuité de lévy', 'continuité de lévy'],
+    definition: t`Si $\mathbb E[e^{i\xi X_n}]\to\mathbb E[e^{i\xi X}]$ pour tout $\xi\in\mathbb R$, alors $X_n$ converge en loi vers $X$.`,
+    complements: [
+      { kind: 'retenir', text: t`Il suffit donc de vérifier une limite de nombres complexes, à $\xi$ fixé.` },
+      { kind: 'attention', text: t`La limite doit être une fonction caractéristique (ou au moins être continue en $0$). Pour $X_n\sim\mathcal N(0,n)$, la limite vaut $1$ en $0$ et $0$ ailleurs : pas de convergence en loi.` },
+    ],
+    prerequisites: ['fonction-caracteristique-loi', 'convergence-loi'],
+    related: ['resultat-theoreme-central-limite'],
+  },
+  {
+    id: 'outil-densite-escalier',
+    term: 'Densité des processus en escalier adaptés',
+    domain: 'outils',
+    cours: 'processus hilbert',
+    forms: ['densité des processus en escalier adaptés'],
+    definition: t`Pour tout processus $H$ adapté (progressivement mesurable) avec $\mathbb E\int_0^TH_s^2\,ds<\infty$, il existe des processus en escalier adaptés et bornés $H^n$ tels que $\mathbb E\int_0^T|H^n_s-H_s|^2\,ds\to0$.`,
+    complements: [
+      { kind: 'montrer', text: t`On borne $H$, puis on le remplace par ses moyennes sur l'intervalle qui précède : la moyenne prise à gauche garde l'adaptation.` },
+      { kind: 'exemple', text: t`Si $H$ est continu et borné, $H^n_s=H_{t_i}$ sur $]t_i,t_{i+1}]$ convient, par convergence dominée.` },
+    ],
+    prerequisites: ['processus-escalier', 'densite'],
+    related: ['resultat-isometrie-ito', 'argument-densite'],
+  },
 ];

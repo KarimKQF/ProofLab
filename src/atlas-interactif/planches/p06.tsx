@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { PlateScene } from '../PlateScene';
 import { Arrow, C, Caption, Curve, DraggablePoint, f2, Label, Plot, Slider } from '../kit2d';
 import { linspace } from '../math';
+import { MathText } from '@/components/Math';
 
 const DOM: [number, number, number, number] = [-1.6, 1.6, -1.6, 1.6];
 
@@ -27,8 +28,8 @@ function Panel({ a, v, onV }: { a: number; v: [number, number]; onV?: (x: number
           <DraggablePoint x={v[0]} y={v[1]} onChange={onV} name="Vecteur v" color={C.blue} label="v" bounds={DOM} step={0.05} r={6} />
         </>
       )}
-      <Label x={k * grad[0] + 0.05} y={k * grad[1] + 0.05} text="grad f" color={C.orange} size={12} italic />
-      <Label x={1.05} y={-1.45} text="f = x + y" color={C.teal} size={12} italic />
+      <Label x={k * grad[0] + 0.05} y={k * grad[1] + 0.05} text="grad f" color={C.orange} size={12} halo />
+      <Label x={1.05} y={-1.45} text="f = x + y" color={C.teal} size={12} halo />
     </Plot>
   );
 }
@@ -46,14 +47,14 @@ export default function P06() {
     <PlateScene
       n={6}
       panels={[
-        { title: 'Métrique euclidienne', render: () => <div><Panel a={1} v={v} /><Caption>Violet : vecteurs de longueur 0,6 pour g. Orange : le gradient.</Caption></div> },
-        { title: 'Métrique étirée en x', render: () => <div><Panel a={a} v={v} onV={(x, y) => setV([x, y])} /><Caption>Le cercle unité devient une ellipse ; le gradient tourne.</Caption></div> },
+        { title: 'Métrique euclidienne', render: () => <div><Panel a={1} v={v} /><Caption><MathText text="Violet : vecteurs de longueur 0,6 pour g. Orange : le gradient." /></Caption></div> },
+        { title: 'Métrique étirée en x', render: () => <div><Panel a={a} v={v} onV={(x, y) => setV([x, y])} /><Caption>Le cercle unité devient une ellipse ; le gradient tourne.</Caption></div> },
       ]}
       identity={String.raw`$df_p(v)=g_p(\operatorname{grad}_gf,\,v)$, $\quad\operatorname{grad}_gf=g^{-1}df$, $\quad(F^*\alpha)_p(v)=\alpha_{F(p)}(dF_p\,v)$.`}
       controls={
         <>
-          <Slider label="Étirement a de la métrique g = diag(a, 1)" value={a} min={0.25} max={4} step={0.05} onChange={setA} format={(x) => f2(x)} />
-          <p className="text-[12.5px] text-text-3">Déplace v dans le panneau de droite : les deux membres de l’identité restent égaux.</p>
+          <Slider label="Étirement $a$ de la métrique $g=\operatorname{diag}(a,1)$" value={a} min={0.25} max={4} step={0.05} onChange={setA} format={(x) => f2(x)} />
+          <p className="text-[12.5px] text-text-3"><MathText text="Déplace v dans le panneau de droite : les deux membres de l’identité restent égaux." /></p>
         </>
       }
       observations={[

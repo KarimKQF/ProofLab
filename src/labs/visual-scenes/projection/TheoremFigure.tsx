@@ -6,6 +6,7 @@
 import type { TheoremAnimation } from '@/core/visual-reasoning/projection-scene';
 import type { Vec } from '@/core/visual-reasoning/linalg';
 import { fmt } from '@/core/visual-reasoning/types';
+import { avecIndices } from '@/components/etiquettes';
 import { Claim, Dot, MathText, Segment, usePlot } from '@/labs/kit';
 import { CircleAround, zColor } from './Scene2D';
 
@@ -20,9 +21,8 @@ function Seq({ pts, color, labels = 3, prefix }: { pts: P2[]; color: string; lab
         <g key={i} className="anim-rise" style={{ animationDelay: `${i * 0.12}s` }}>
           <circle cx={sx(p[0])} cy={sy(p[1])} r={Math.max(2.5, 5 - i * 0.35)} fill={color} />
           {i < labels && (
-            <text x={sx(p[0]) + 7 * texte} y={sy(p[1]) + 14 * texte} fontSize={12 * texte} fill={color} fontFamily="var(--font-mono)">
-              {prefix}
-              {sub[i]}
+            <text x={sx(p[0]) + 7 * texte} y={sy(p[1]) + 14 * texte} fontSize={13.5 * texte} fill={color} fontFamily="var(--font-serif)">
+              {avecIndices(prefix + sub[i])}
             </text>
           )}
         </g>
@@ -37,8 +37,8 @@ function Ring({ at, color, label }: { at: P2; color: string; label?: string }) {
     <g>
       <circle cx={sx(at[0])} cy={sy(at[1])} r={6} fill="none" stroke={color} strokeWidth={2} />
       {label && (
-        <text x={sx(at[0]) + 9 * texte} y={sy(at[1]) - 8 * texte} fontSize={12.5 * texte} fill={color} fontFamily="var(--font-mono)">
-          {label}
+        <text x={sx(at[0]) + 9 * texte} y={sy(at[1]) - 8 * texte} fontSize={14 * texte} fill={color} fontFamily="var(--font-serif)">
+          {avecIndices(label)}
         </text>
       )}
     </g>
@@ -116,7 +116,7 @@ export function TheoremOverlay({ stage, anim, x, to2 }: { stage: number; anim: T
 /** Données chiffrées de l'étape (formules fermées évaluées) ; jamais présentées comme une preuve. */
 export function TheoremCaption({ stage, anim }: { stage: number; anim: TheoremAnimation }) {
   if (anim.inside) {
-    return <p className="text-[13px] text-miss" data-testid="theorem-caption">x appartient à K : P_Kx = x et d = 0. Place x hors de K pour voir la suite minimisante.</p>;
+    return <p className="text-[13px] text-miss" data-testid="theorem-caption"><MathText text="x appartient à K : P_Kx = x et d = 0. Place x hors de K pour voir la suite minimisante." /></p>;
   }
   const rows: string[] = [];
   if (stage === 0) rows.push(String.raw`$d=\inf_{z\in K}\|x-z\|=${fmt(anim.d, 4)}$`);
@@ -136,7 +136,7 @@ export function TheoremCaption({ stage, anim }: { stage: number; anim: TheoremAn
           <MathText text={r} />
         </p>
       ))}
-      <Claim status="illustratif">Figure d’un exemple ; la démonstration est le graphe ci-dessous.</Claim>
+      <Claim status="illustratif">Figure d’un exemple ; la démonstration est le graphe ci-dessous.</Claim>
     </div>
   );
 }
